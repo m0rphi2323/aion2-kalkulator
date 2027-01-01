@@ -26,7 +26,7 @@ button:hover{border-color:var(--lil)}button.p,[aria-pressed=true]{background:var
 select,input[type=number],input[type=text],textarea{width:100%;min-height:var(--t);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:var(--fi)}
 input[type=range]{width:100%;height:calc(var(--t) - 4px);accent-color:var(--lil);margin:0}input[type=checkbox]{width:18px;height:18px;accent-color:var(--act);flex:none;margin:0}
 :focus-visible{outline:3px solid var(--lil);outline-offset:2px}label.c{display:flex;gap:8px;align-items:center;min-height:var(--t)}
-.w{max-width:1600px;margin:auto;padding-inline:max(16px,2.4vw)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}html[lang=en] .de,html[lang=de] .en{display:none}.lg{display:flex}.lg button:first-child{border-radius:8px 0 0 8px;border-right:0}.lg button:last-child{border-radius:0 8px 8px 0}.up{color:var(--up)}.dn{color:var(--dn)}
+.w{max-width:1900px;margin:auto;padding-inline:max(16px,2.4vw)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}html[lang=en] .de,html[lang=de] .en{display:none}.lg{display:flex}.lg button:first-child{border-radius:8px 0 0 8px;border-right:0}.lg button:last-child{border-radius:0 8px 8px 0}.up{color:var(--up)}.dn{color:var(--dn)}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -40,7 +40,7 @@ header{padding-block:10px 4px}.hd,.bar{display:flex;flex-wrap:wrap;gap:6px 14px;
 .pop>div{position:absolute;z-index:8;top:calc(100% + 5px);right:0;width:min(330px,calc(100vw - 32px));background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 12px 34px #0007}
 .dot{width:15px;height:15px;border-radius:50%;background:var(--act);flex:none}.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-block:10px}.sw button{padding:0;min-height:36px;border:2px solid transparent;color:transparent;font-size:0}.sw [aria-pressed=true]{background:var(--c)!important;border-color:var(--ink)!important}.sw button{background:var(--c)}.sw input{width:100%;height:36px;min-height:36px;padding:2px;border-radius:7px;border:1px solid var(--line);background:none;cursor:pointer}
 .sv{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-block:5px}.sv>span{flex:1;overflow-wrap:anywhere}.sv button{min-height:28px}@media(pointer:coarse){.sv button{min-height:40px}}#svlist{max-height:46vh;overflow-y:auto;margin-top:8px}
-@media(max-width:560px){.pop{position:static}.pop>div{left:16px;right:16px;top:auto;width:auto}header{position:relative}}
+@media(max-width:560px){.bar form{flex-wrap:wrap}.bar form #ncname{order:-1;flex:1 1 100%}.bar form button{flex:1}.pop{position:static}.pop>div{left:16px;right:16px;top:auto;width:auto}header{position:relative}}
 .cls{display:flex;gap:4px;overflow-x:auto;padding-block:8px 4px;scrollbar-width:thin}
 .cls button{display:flex;flex:1 0 auto;align-items:center;gap:6px;padding:2px 9px 2px 6px;justify-content:center}.cls svg{width:20px;height:20px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -64,22 +64,31 @@ main{display:grid;gap:14px;padding-block:12px 24px;grid-template-columns:minmax(
 <style>
 .gear{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tools select{width:auto;flex:1 1 210px}
-.doll{align-self:start;background:radial-gradient(ellipse 34% 46% at 50% 46%,color-mix(in oklab,var(--act) 38%,transparent),transparent);display:grid;grid-template-columns:minmax(0,1fr) clamp(96px,11vw,200px) minmax(0,1fr);gap:4px 8px}.doll .fig{grid-column:2;grid-row:1/11;align-self:stretch;display:flex;align-items:center}.fig svg{width:100%;height:auto;overflow:visible}
-.slot{display:flex;border-radius:4px;background:var(--pan);border:1px solid transparent}.ic{display:grid;place-items:center;width:30px;height:30px;border-radius:3px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.on .q5{background:color-mix(in oklab,var(--her) 24%,var(--bg));box-shadow:inset 0 0 0 1px var(--her)}.on .q4{background:color-mix(in oklab,var(--uni) 20%,var(--bg));box-shadow:inset 0 0 0 1px var(--uni)}.on .q3{box-shadow:inset 0 0 0 1px #4aa3ff}.on .q2{box-shadow:inset 0 0 0 1px var(--up)}
-.slot.r .pick{grid-template-columns:30px minmax(0,1fr)}.slot.l{grid-column:1}.slot.r{grid-column:3}
-.slot .pick{flex:1;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px;align-items:center;text-align:left;background:none;border:0;padding:3px 0 3px 7px;min-height:42px;font-weight:400}
+.doll{align-self:start;background:radial-gradient(ellipse 34% 46% at 50% 46%,color-mix(in oklab,var(--act) 38%,transparent),transparent);display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,11.5vw,290px) minmax(0,1fr);gap:4px 8px}.doll .fig{grid-column:2;grid-row:1/11;align-self:stretch;display:flex;align-items:center}.fig svg{width:160%;flex:none;margin-inline:-30%;height:auto;overflow:visible}.slot{z-index:1}
+.slot{display:flex;border-radius:4px;background:var(--pan);border:1px solid transparent}.ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:3px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.on .q5{background:color-mix(in oklab,var(--her) 24%,var(--bg));box-shadow:inset 0 0 0 1px var(--her)}.on .q4{background:color-mix(in oklab,var(--uni) 20%,var(--bg));box-shadow:inset 0 0 0 1px var(--uni)}.on .q3{box-shadow:inset 0 0 0 1px #4aa3ff}.on .q2{box-shadow:inset 0 0 0 1px var(--up)}
+.slot.r .pick{grid-template-columns:44px minmax(0,1fr)}.slot.l{grid-column:1}.slot.r{grid-column:3}
+.slot .pick{flex:1;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 8px;align-items:center;text-align:left;background:none;border:0;padding:3px 0 3px 7px;min-height:42px;font-weight:400}
 .slot .pick svg{width:20px;height:20px;color:var(--mut)}.slot b,.slot small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot b{font-size:13px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.slot small{font-size:12px;line-height:1.25}
 .slot .tog{width:38px;flex:none;background:none;border:0;padding:0;display:grid;place-items:center}.tog i{width:26px;height:16px;border-radius:9px;background:var(--line);position:relative;transition:background .15s}.tog i::after{content:"";position:absolute;inset:2px auto 2px 2px;width:12px;border-radius:50%;background:#fff;transition:translate .15s}
 .on .tog i{background:var(--act)}.on .tog i::after{translate:10px 0}.slot.on .pick svg{color:var(--ink)}.slot:not(.on){background:var(--bg);border:1px dashed var(--line)}.slot.sel{border:1px solid var(--lil);background:var(--pan2)}.g4{color:var(--uni)}.g5{color:var(--her)}
-@media(max-width:560px){.ln{grid-template-columns:minmax(0,1fr) 84px}.ln>select{grid-column:1/-1}.doll{grid-template-columns:repeat(2,minmax(0,1fr))}.doll .fig{grid-column:1/-1;grid-row:auto;justify-content:center;height:150px}.fig svg{height:100%;width:auto}.slot.r{grid-column:2}.slot .pick,.slot.r .pick{grid-template-columns:minmax(0,1fr)}.slot .ic{display:none}}
+@media(max-width:560px){.ln{grid-template-columns:minmax(0,1fr) 84px}.ln>select{grid-column:1/-1}.doll{grid-template-columns:repeat(2,minmax(0,1fr))}.doll .fig{grid-column:1/-1;grid-row:auto;justify-content:center;height:230px}.fig svg{height:100%;width:auto;margin:0}.slot.r{grid-column:2}.slot .pick,.slot.r .pick{grid-template-columns:36px minmax(0,1fr)}.slot .ic{width:36px;height:36px}.slot .qg{position:absolute;right:4px;top:2px;font-size:12px}.slot{position:relative}}
 @media(min-width:1340px){.gear{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)}}
 .ed{background:var(--pan);border-radius:10px;padding:12px;align-self:start;scroll-margin-top:110px}.ed h3 span{display:block;font:700 12.5px Mulish,sans-serif;color:var(--mut);margin-bottom:2px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 14px;margin-top:6px}.f>span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.f b{color:var(--ink)}
 .ln{border-top:1px solid var(--line);padding-block:6px 4px;display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,1fr) 78px;gap:1px 8px;align-items:center}.ln .rd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 14px;font-size:12.5px;color:var(--mut)}.ln .rd b{color:var(--ink)}.ln.sk{grid-template-columns:minmax(0,1fr)}
 .ms{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:5px;margin-top:4px}.sec{margin-top:11px}.sec>.row{justify-content:space-between}.sec .row button{min-height:28px;padding:2px 8px;font-size:12.5px}.sec .row .row{gap:5px}@media(pointer:coarse){.sec .row button{min-height:40px}}
 .box{background:var(--pan);border-radius:10px;padding:12px;margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px 14px;margin-top:9px}.q label{display:block;font-weight:700;font-size:13.5px}.q small{display:block;margin-top:2px}
-.brd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.brd .box{margin:0}.dn2{display:grid;grid-template-columns:minmax(0,1fr) 74px 54px;gap:3px 6px;align-items:center;font-size:13px;margin-top:6px}.dn2 input{min-height:calc(var(--t) - 4px)}.dn2 i{font-style:normal;color:var(--mut);font-size:12.5px}
 .ex{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,2fr) 38px;gap:5px;margin-top:5px}@media(max-width:560px){.ex{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ex select:nth-child(2){grid-column:1/-1;grid-row:2}.ex button{padding:0}}
+.ic,.ap{position:relative;overflow:hidden}.ic img,.ap img,.pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.ap img,.pp img{object-fit:cover}.ic u{position:absolute;right:2px;bottom:0;text-decoration:none;font:800 11.5px Mulish,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}.ap{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:5px;background:var(--pan2)}.ap svg{width:22px;height:22px}.rnd{width:46px;height:46px;border-radius:50%}
+#hits button{display:flex;align-items:center;gap:9px}.qg{align-self:center;min-width:24px;text-align:center;font-size:14px}.edh{display:flex;gap:10px;align-items:center}.edh .ic{width:52px;height:52px}
+.arcs{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:4px}.arcs button{position:relative;padding:0;min-height:74px;overflow:hidden;border-radius:5px}.arcs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.arcs span{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#000d);color:#fff;padding:14px 5px 3px;font-size:12px;text-align:left}.arq{position:relative;padding-left:66px;min-height:60px}.arq .ap{position:absolute;left:0;top:0;width:56px;height:56px}
+@media(max-width:560px){.arcs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bt{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.bt small{color:inherit;opacity:.8;font-weight:400;margin-left:3px}.dmain{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:1180px){.dmain{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}.dbd{padding:8px;align-self:start}.board{display:block;width:100%;max-height:86vh;border-radius:8px;background:radial-gradient(circle,#241a30,#0d0913)}.nd{cursor:pointer;opacity:.38}.nd.o{opacity:1}.nd:hover{opacity:.8}.nd.o:hover{filter:brightness(1.2)}.nd:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.box h3{color:var(--lil);margin:11px 0 3px}.way{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--pan2);border-radius:7px;padding:6px 8px 6px 10px;margin-top:8px}.sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:3px 18px}.sts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding-block:2px}.sts span{display:flex;gap:6px;align-items:center}.sts svg{width:15px;height:15px;flex:none;color:var(--mut)}.sts b{white-space:nowrap}.sts b i{font-style:normal;font-weight:400;color:var(--mut)}.br{display:block;grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.br i{display:block;height:100%;background:var(--up)}
+.sks{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:5px}.sks>div{overflow:hidden;display:flex;gap:8px;align-items:center;background:var(--pan2);border-radius:6px;padding:4px;line-height:1.15}.sks b{flex:none;margin-left:auto;color:var(--up);padding-right:5px}.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 24px}.sumg p,.rr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-block:2.5px}.rr b{text-align:right}.sumg b{white-space:nowrap}
+.pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}.pgs button{display:block;text-align:left;padding:8px 11px;background:var(--pan)!important;color:var(--ink)}.pgs .on{border:2px solid var(--act)!important}.pgs .l{display:flex;justify-content:space-between}.pgs .br{margin-block:5px}.pmain{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.pmain{grid-template-columns:minmax(0,1fr) 290px}}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:10px}.pet{position:relative;background:var(--pan2);border:1px solid var(--line);border-radius:7px;overflow:hidden;display:flex;flex-direction:column}.pp{position:relative;display:block;aspect-ratio:4/3;background:#0d0913}.pet.no img{filter:grayscale(1) brightness(.55)}.pet>div{padding:5px 7px 7px;display:flex;flex-direction:column;flex:1}.pet b{line-height:1.2}.pet small{line-height:1.25;margin-block:2px 6px}.bd{position:absolute;right:5px;top:5px;background:#000b;color:#fff;border-radius:4px;padding:1px 6px;font-weight:700;font-size:11.5px}.lv{display:flex;gap:4px;margin-top:auto}.lv button{flex:1;min-height:26px;padding:0}.lv [aria-pressed=true]{background:var(--up)!important;border-color:var(--up)!important;color:var(--bg)}@media(pointer:coarse){.lv button{min-height:40px}}
+.pl{list-style:none;margin:6px 0 0;padding:0}.pl li{display:flex;gap:9px;align-items:center;padding-block:4px}.pl small{display:block}.pl .up{margin-left:auto}
 .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:6px}.num{font-weight:700;white-space:nowrap}.res{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.res p{font-size:18px;margin-right:auto}.chg td{text-align:left;vertical-align:top}.chg td:first-child{white-space:nowrap;font-weight:700}
 .top{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.top li{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--pan2);border-radius:8px;padding:10px 12px}.top .num{font:400 24px/1.1 Marcellus,serif}.top button{margin-top:auto}.top li:first-child{box-shadow:inset 0 0 0 1px var(--up)}
 .part{border-top:1px solid var(--line)}.part>summary{display:grid;grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:center;padding-block:5px;cursor:pointer;list-style:none}.part>summary::-webkit-details-marker{display:none}.part>summary:hover b{color:var(--lil)}.nx small{display:inline}.part ul{list-style:none;margin:0 0 8px;padding:0 0 0 44px}.part li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:3px}.part li button{min-height:28px}div.part ul{padding:0;margin-top:6px}
@@ -98,7 +107,7 @@ footer{border-top:1px solid var(--line);padding-block:12px 24px}footer p{max-wid
 <p><b>Was ist eine Schätzung?</b> Roll-CP kommt aus dem Google Sheet „Soulbind Stat Scaling“ (Gegenstandsstufe 86, 98, 110, 126) und ist dazwischen und darunter hochgerechnet. Es zählt nur die Seelenbindungs-Linien, nicht die ganze Kampfkraft, denn deren Formel ist nicht öffentlich. Der Schadensindex folgt der Community-Formel und lässt Skills, Abklingzeiten und Gegner-Verteidigung weg: zum Vergleichen gut, kein DPS-Wert. Der MP-Grundwert ist geschätzt. Bei den Arkana-Set-Effekten widersprechen sich die Datenbanken, verwendet sind die Werte von MetaBot.</p></div><div class="en">
 <p><b>What is exact?</b> Base stats, enhancement, Amplified Enhancement, roll ranges, stones, Pantheon and Daevanion come from the Global client 2.0.16 (as of Dec 16, 2026), and so do the item names. Displayed stats use the in-game formula: points times (1 + percent).</p>
 <p><b>What is an estimate?</b> Roll CP comes from the Google Sheet “Soulbind Stat Scaling” (item levels 86, 98, 110, 126) and is extrapolated in between and below. It only counts Soul Binding lines, not full Combat Power, because that formula is not public. The damage index follows the community formula and leaves out skills, cooldowns and enemy defense: good for comparing, not a DPS value. Base MP is estimated. Databases disagree on Arcana set effects; the values used here are MetaBot’s.</p></div>
-<p><span class="de">Quellen</span><span class="en">Sources</span>: <a href="https://docs.google.com/spreadsheets/d/1IdRSs9i2LlLL1GkeZQOOIoxdfokJmIVItAwrCbUZ5ec/htmlview">Soulbind Stat Scaling</a>, <a href="https://aion2hub.com/database">AION2 Hub</a>, <a href="https://metabot.gg/de_DE/aion-2/stats">MetaBot</a>, <a href="https://zazenss.github.io/aion2bible/">Kanon's Aion 2 Bible</a>, <a href="https://gamewith.ai/aion2/en/items/110630036">GameWith</a>. <span class="de">Inoffizielles Fan-Projekt, nicht mit NC verbunden.</span><span class="en">Unofficial fan project, not affiliated with NC.</span></p></details>
+<p><span class="de">Quellen</span><span class="en">Sources</span>: <a href="https://docs.google.com/spreadsheets/d/1IdRSs9i2LlLL1GkeZQOOIoxdfokJmIVItAwrCbUZ5ec/htmlview">Soulbind Stat Scaling</a>, <a href="https://aion2hub.com/database">AION2 Hub</a>, <a href="https://metabot.gg/de_DE/aion-2/stats">MetaBot</a>, <a href="https://zazenss.github.io/aion2bible/">Kanon's Aion 2 Bible</a>, <a href="https://gamewith.ai/aion2/en/items/110630036">GameWith</a>, <a href="https://wikily.gg/aion-2/pets">wikily</a> (Pets), <a href="https://aion2.plaync.com/">NC</a>. <span class="de">Charakterdaten und Spielbilder kommen direkt von NC, Bilder © NCSOFT.</span><span class="en">Character data and game images come straight from NC, images © NCSOFT.</span> <span class="de">Inoffizielles Fan-Projekt, nicht mit NC verbunden.</span><span class="en">Unofficial fan project, not affiliated with NC.</span></p></details>
 </div></footer>
 <div id="msg" role="status"></div>
 <script>
@@ -409,6 +418,357 @@ function deName(key, fam) { const f=famKey(fam), alt=DE_ALT[key]&&DE_ALT[key][f]
 function setName(fam) { const f=famKey(fam), p=DE_FAM[f]; return (/^de[sr] /.test(p)?'Set '+p:p+' Set')+(fam.startsWith('Splendent ')?' (strahlend)':''); }
 // Pantheon; fehlt ein Eintrag, heißt das Stück in beiden Sprachen gleich
 const PAN_DE = {"Guardian Lord Nahma": "Wächtergott Nahma", "Zikel's Apparition": "Zikels Schemen", "Warden Santras": "Gefängniswärter Santras", "Incarnated Warding Feather": "Manifestierte Schwinge der Behütung", "Transcendent Bakarma": "Transzendierter Bakarma", "Artifact of Eternity": "Artefakt der Ewigkeit", "Asahr's Mirror": "Asahrs Spiegel", "Fortress Guardian Notun": "Festenhüter Notun", "Sealing Wings": "Siegelflügel", "Glorious Wings": "Glorreiche Flügel", "Dream Fragment": "Traumfragment", "Mirror of Desire": "Spiegel des Verlangens", "Fafnir's Poison Blood": "Fafnirs Giftblut", "Gatekeeper Pinopi": "Torwächter Pinopi", "Furious Feruk": "Rasender Feruk", "Wraith Giselle": "Geist Giselle", "Torn Forbidden Pages": "Herausgerissene Bannbuchseite", "Immortal Gartua": "Unsterblicher Gartua", "Eternal Gartua": "Ewiger Gartua", "Abyssal Ludra": "Ludra des Abgrunds", "Wrathful Krao": "Krao des Zorns", "Wrathful Draupnir": "Draupnir des Zorns", "Wrathful Urugugu": "Urugugu des Zorns", "Wrathful Vakron Sky Island": "Vakrons Luftinsel des Zorns", "Wrathful Ferocious Horn Den": "Grimmhornhöhle des Zorns", "Wrathful Fire Temple": "Feuertempel des Zorns", "Fire Temple": "Feuertempel", "Specter Archon Axios": "Schattenarchon Axios", "Executioner Barthien": "Henker Barthien", "Drakan Battalion Weapon Guruta": "Bataillonswaffe Guruta (Drakan)", "Sentinel K'nash": "Überwachungswaffe K'nash", "Visionary Karuka": "Visionärer Karuka", "Dark Shadow Vishwada": "Dunkelschatten Vishwada", "Researcher Setram": "Forscher Setram", "Sharp Shylak": "Scharfer Shylak", "Black Tentacle Lawa": "Schwarztentakel Lawa", "Centurion Demiros": "Zenturio Demiros", "Divine Ansas": "Heiliger Ansas", "Phantasm Kasia": "Traumtrug Kasia", "Desecrator Newbold": "Schänder Newbold", "Forest Warrior Aullamu": "Waldkrieger Aullamu", "Argo, the Spirit King": "Geisterfürst Agro", "Soul Ruler Kashapa": "Seelenherrscher Kashapa", "High Commander Lagta": "Legat Lagta", "Silent Dartan": "Schweigender Dartan", "Watcher Kaira": "Aufseherin Kaira", "Vakron Sky Island": "Vakrons Luftinsel", "Ferocious Horn Den": "Grimmhornhöhle", "Executor Tamasa": "Vollstrecker Tamasa", "Ardus Shrine": "Ardustempel", "Teina's Portrait": "Teinas Porträt", "Destruction Archons High Priest Hystan": "Zerstörungsarchon Hystan (Hohepriester)", "Addicted Hardirun": "Vergifteter Hadirun", "Heretic Layla": "Apostatin Layla", "Harvest Manager Moshav": "Ernteaufseher Moshav", "Advisor Resana": "Berater Resana", "Predator Garsan": "Verschlinger Garsan", "Deceiver Trid": "Täuscherin Trid", "Blue Wave Kelpina": "Blauwelle Kelpina", "High Overseer Nutah": "Hauptaufseher Nutah", "Special Operations Leader Linx": "Sondereinsatzhauptmann Linx", "Kusan the Mad Gladiator": "Wahnstreiter Kusan", "Ritualist Garshim": "Erzpriester Garshim", "Bloodfang Pnyn": "Blutzahn Pnyn", "Furious Saursus": "Wütende Saursus", "Scholar Aulla": "Gelehrter Aulla", "Chaser Taulo": "Verfolger Taulo", "Shugo Alchemist": "Alchemist (Shugo)", "Cantas Valley": "Cantastal", "Ellun River Marsh": "Sümpfe des Ellun", "Verteron Fortress Ruins": "Ruinen der Verteronfeste", "Tolbas Forest": "Tolbaswald", "Ellun River Midstream": "Ellunmittellauf", "Pilgrim's Ridge": "Pilgerpfad", "Zumion Stone Gate": "Zumionsteintor", "Dawn Legion Base": "Basis der Legion der Morgenröte", "Dredgion Crash Site": "Absturzstelle der Dredgion", "Nameless Cemetery": "Namenloser Friedhof", "Sanctum Outpost": "Wachposten (Sanktuarium)", "Moslan Forest": "Moslanwald", "Quai Campsite": "Quai-Lagerplatz", "Calderon Canyon": "Calderonschlucht", "Archon Underground Fortress Door": "Tor der Archonuntergrundfeste", "Safe Haven": "Exulantendorf", "Wind Breeze Merchants": "Handelsgilde Brisenwind", "Quai Merchants": "Handelsgilde Quai", "Artisan Handicrafter": "Meister des Kunsthandwerks", "Artisan Alchemist": "Meister der Alchemie", "Artisan Chef": "Kochmeister", "Artisan Armorsmith": "Meisterin der Rüstungsschmiede", "Artisan Blacksmith": "Meisterin der Schmiede", "Artisan Essence Extractor": "Essenzextraktionsmeister", "Melted Danar": "Geschmolzener Danar", "Black Warrior Aed": "Dunkelkrieger Aed", "Faithful Rajit": "Treuer Rajit", "Blood Warrior Lannar": "Blutkrieger Lannar", "Kernon of the West": "Kernon des Westens", "Neikel of the East": "Neikel des Ostens", "Rotten Kutar": "Verfaulter Kutar", "Blooming Korin": "Blühender Korin", "Bodyguard Teegant": "Leibgardist Teegant"};
+// ---- Bilder aus dem Spiel (werden direkt von NC geladen, hier stehen nur die Namen) ----
+const NC_IMG = 'https://assets.playnccdn.com/static-aion2-gamedata/resources/';
+const IC_W = {Sword:'SW',Greatsword:'GS',Dagger:'DA',Bow:'BW',Orb:'OR',Magicbook:'MB',Mace:'MA',Staff:'ST',Gauntlet:'GT'};
+const IC_DL = {126:['0110_T05','U_011'],118:['0110_T05','U_011'],110:['Meteor_01','Meteor_01'],102:['0100_T06','U_013','Equip_AR_L_0005_T05','0047'],94:['0100_T06','U_013','Equip_AR_L_0005_T05','0047'],86:['0068_T05','U_005','GM_0060_T06','0035'],78:['0068_T05','U_005','GM_0060_T06','0035'],70:['0036_T05','R_032'],62:['0036_T05','R_032']};
+const IC_FAM = {Ludra:['0106_T06','U_010'],Bakarma:['0106_T06',,,'Sun_09'],Kromede:['0041_T06',,,'0053'],'Soaring Daeva':['0041_T06','L_012','Equip_AR_L_Idris_01','0053'],Nuakum:[,'L_012','Equip_AR_L_Idris_01'],Aulamus:['0028_T05',,,'0072'],'Leaping Daeva':['0028_T05',,'Equip_AR_L_0028_T05','0072'],Vakron:[,'U_003','Equip_AR_L_0028_T05'],Durvati:[,'U_007','Equip_AR_L_Hugo_01'],'Ancient Spirit':[,'E_001','GM_0050_T05'],Gartua:[,,'GM_0007_T05','0064']};
+const IC_ONE = {"Ludra's Bracelet":'Acc_Bracelet_R_026','Abyssal Bracelet':'ACC_Bracelet_n_02',"Soaring Daeva's Bracelet":'ACC_Bracelet_n_02','Noble Belt':'Acc_Belt_C_021','Revelation Amulet':'Item_Craft_Conversion_Crystal_L_lv5_01','Fierce Battle Amulet':'Equip_EB_EmblemD_MI_abyssshop_L_u_002','Clash Rune':'Acc_Rune_R_002','Devotion Rune':'Acc_Rune_R_004'};
+function itemIcon(type, pool, wp, it) { // -> Bildname ohne "Icon_" oder ''
+  const one=IC_ONE[it.name.replace(/ \((PvE|PvP)\)$/,'')]; if (one) return one;
+  const f=(/Dragon Lord$/.test(it.fam||'')?IC_DL[it.il]:IC_FAM[it.fam])||[];
+  if (type==='w') return f[0]?(wp==='Greatsword'&&/0028|0036|0041/.test(f[0])||/Orb|Mace|Magicbook/.test(wp)&&/0041/.test(f[0])?'Equip_WP_L_':'WP_')+IC_W[wp]+'_'+f[0]:'';
+  if (type==='g') return f[1]?'Weapon_Guarder_'+f[1]:'';
+  if (type==='a') return f[2]?f[2]+'_'+pool:'';
+  if (type==='c') return f[3]?'ACC_'+{Earring:'ER',Necklace:'NL',Ring:'Ring'}[pool]+'_'+f[3]:'';
+  return ''; }
+const ARC_IMG = {1:'PveSet2',2:'DefenceSet2',5:'PveSet1',6:'CureSet1',7:'PvpSet1'}, ARC_PIC = ['Bell','Grail','Compass','Mirror','Parchment','Libra'];
+
+</script>
+<script>
+// Daevanion-Bretter. Aufbau bei allen Klassen gleich, nur die Fertigkeiten unterscheiden sich (und Azphel beim Faustkämpfer) (öffentliche NC-Charakterdaten, Januar 2027). Knoten: Zeile, Spalte (Basis 36), Art (c r l u = Wert, C R L U = Fertigkeit, s = Start), Nummer (Basis 36)
+const DB_FX = 'CombatSpeed:150|FixingDamage:3|CriticalResist:5|Critical:5|CoolTimeDecrease:150|MPMax:50|Defense:30|HPMax:100|DecreaseDamage:150|AmplifyAllDamage:150|AmplifyCriticalDamage:150|DecreaseCriticalDamage:150|AdditionalHitResistRate:150|AdditionalHitRate:150|PvEAmplifyDamage:150|BossNpcAddDamage:3|PvEAddDamage:3 PvEDamageDefense:30|PvEAccuracy:5|PvEAccuracy:5 PvEEvasion:5|BossNpcDefense:30|PvEEvasion:5|PvEAddDamage:3|PvEDecreaseDamage:150|PvEDamageDefense:30|CriticalResist:10|BossNpcAddDamage:3 BossNpcDefense:30|Critical:10|BossNpcAmplifyDamage:100|BossNpcDecreaseDamage:100|PvPDecreaseDamage:150|PvPAddDamage:3|PvPDamageDefense:30|AbnormalAccuracy:100|PvPCritical:5 PvPCriticalResist:5|PvPAccuracy:5|PvPEvasion:3|AbnormalResistance:100|PvPCriticalResist:5|PvPAmplifyDamage:150|PvPCritical:5|PvPAccuracy:5 PvPEvasion:3|PvPAddDamage:3 PvPDamageDefense:30|AmplifyWeaponDamage:150|IronWall:100|FixingDamage:3 Block:5|Block:5|DecreaseWeaponDamage:150|Accuracy:5|IgnoreIronWall:100|Defense:30 Critical:5|Defense:30 Accuracy:5|FixingDamage:3 CriticalResist:5|Block:5 Critical:5|IgnoreRestoration:100|MaxHPRatio:100|Restoration:100|Accuracy:5 CriticalResist:5|PvPDecreaseDamage:250|PvPAddDamage:5|PvPDamageDefense:50|PvPAccuracy:10|PvPEvasion:10|PvPAmplifyDamage:250|PvPAccuracy:10 PvPEvasion:10|PvPAddDamage:5 PvPDamageDefense:50'.split('|').map(s=>s.split(' ').map(p=>{ const [k,v]=p.split(':'); return [k,+v]; }));
+const DB_B = [
+'33u0034c0135c0237R0038c0239L013bR023cc033du0443c0345L0346c0547c0649c054ac064bc024dc0553R0454c0655c0757c0358L0559c075bL065cc075dR0764c0767c0269c066bc016dc0673c0574c0175L0876c0777c0578c0179c027aR097bc057cc037dc0283L0a86c0688s008ac018dL0b93c0394c0295c0796R0797c0398c0699c079ac059bL0c9cc069dc07a3c01a5c06a7c01a9c03acc05b3R09b4c05b5L0db7c05b8L0eb9c02bbc05bcc01bdR00c3c07c5c03c6c01c7c07c9c01cac07cbL0fcdc02d3u04d4c02d5R02d7L0gd8c03d9R04dbc03dcc06ddu00',
+'33u0834c0335c0536c0237L0b38c0639R0h3ac013bL0g3cc063du0943c0145R0i47c074ac054dc0353L0c54c0755c0657c0158c0559L055ac025bc055cR0j5dc0163c0365c0566c0267R0k69c036bc036dc0273c0674c0775L0e77c0379c057aR0l7bc077cc017dL0884c0187c0688s0089c018cc0693L0694c0695c0596R0j97c0799c029bL019cc059dc01a3c03a5c02a7c02a9R0iaac03abc07adc02b3c06b4R0lb5c07b6c03b7L0db8c07b9c06bbc01bcc05bdL0fc3c02c6c05c9c05cbR0kcdc06d3u09d4c01d5L03d6c06d7R0hd8c01d9L0adac03dbc07dcc02ddu08',
+'33u0a34c0235R0437c0238L0b39c013aR023bc023cc073du0b43c0345c0146c0347c0549c064bc064dc0553c0654L0555c0757L0158c0359c055ac075bL065cc015dR0964c0267c0369R0k6cc0273c0174c0575c0676R0j77c0778c0179c027ac067bL037cc077dc0383L0f86c0588s008ac078dL0c93c0294c0595L0g96c0197c0398c0699c059aR0i9bc019cc079dc06a4c03a7R0ha9c02acc03b3R0lb4c06b5L08b6c02b7c07b8c05b9L0ebbc05bcL0dbdc01c3c07c5c01c7c01c9c07cac02cbc06cdc02d3u0bd4c05d5c03d6R07d7c06d8L0ad9c03dbR00dcc03ddu0a',
+'22u0c23c0124c0327c0128u0d29c062cc062dc072eu0c32c0534L0e35c0536c0737R0i39R0h3ac053bc033cL083ec0342c0344c0747c0648c0749c024cc014ec0252L0b53c0254c0555R0056c0257c0159c065aL0d5bc035cc075dc055eR0764c0666c036ac076dc0272c0273c0374c0775c0176L0677c0578c0679c027ac057bc037cR0l7dc067ec0582L0184c0686c0688s008ac018cc018eL0g92c0793c0194R0995c0296c0797c0398c0199c079aL039bc069cc059dc029ec03a3c03a6c05aac02acc01b2R02b3c07b4c05b5c02b6L0fb7c01b9c06bac03bbR04bcc07bdc03beL0ac2c03c4c06c7c03c8c05c9c01ccc05cec02d2c02d4L05d5c02d6c07d7R0kd9R0jdac05dbc07dcL0cdec07e2u0de3c05e4c01e7c01e8u0ce9c06ecc02edc06eeu0d',
+'11u0e12c0f13r0g17c0h18u0e19c071br0i1cc0j1dc0k1ec0l1fu0m21c0h23c0j24c0k25c0n26l0o27c0l29r0p2bc0f2dl0q2fc0f31c0n32l0r34r0p37c0f38c0k39c0h3ac0j3bc0l3cc0k3dc0n3ec0h3fr0g42c0l44c0h45c0l46c0j47r0i4al0o4cr0p4ec0k51r0i52c0j53c0f54l0s57c0n5ac0n5cc0h5dc0j5el0r61c0n64c0k66l0q67c0k68c0769r0g6ac0f6cc0l6ec0f71c0572r0p73c0h74r0g75c0j76c0f78c0l7ac0j7bl0s7cc0k7dc0n7er0i7fc0l81u0m83c0786c0h87c0n88s0089c0n8ac0h8dc058fu0m91c0l92r0i93c0n94c0k95l0s96c0j98c0l9ac0f9bc0j9cr0p9dc0h9er0g9fc07a2c0fa4c0la6c0fa7r0pa8c05a9c0kaal0qacc0kafc0nb2l0rb3c0jb4c0hb6c0nb9c0nbcl0sbdc0fbec0jbfr0ic2c0kc4r0gc6l0oc9r0icac0jcbc0lccc0hcec0ld1r0pd2c0hd3c0nd4c0kd5c0ld6c0jd7c0hd8c0kd9c0fdcr0gdel0rdfc0ne1c0fe3l0qe5c0fe7r0ge9c0leal0oebc0necc0kedc0jefc0hf1u0mf2c0lf3c0kf4c0jf5r0if7c05f8u0ef9c0hfdr0pfec0fffu0e',
+'11u0t12c0u13c0v14l0w16r0x17c0y18u0t1ar0x1bc0z1cl101dc111ec0u1fu1221c1324c0z25c0u26c0v28c0z2ac0y2dc0v2fc0y31r1432c1133c0y34r1536c1137r1438c0539c0v3al0w3bc133cc073dr143ec133fr1543c0v47c1349c0z4bc0u4dc1151l0w52c0u53c0z55l1056c1157c0v58l0w59c115ar155bc0z5cc0v5dl1061c1163r0x64c0y65c1367c0y6ac0y6dc136ec0y6fr0x71c1375c0u76c0z77r1578c0779c0u7al107bc0v7cc057dr147fc0z81u1282c0u83c1186c1388s008ac138dc118ec0u8fu1291c0z93r1494c0795c0v96l1097c0u98c0599r0x9ac0z9bc0u9fc13a1r0xa2c0ya3c13a6c0ya9c0yabc13acc0yadr15afc11b3l10b4c0vb5c0zb6r15b7c11b8l0wb9c0vbac11bbl10bdc0zbec0ubfl0wc3c11c5c0uc7c0zc9c13cdc0vd1r15d2c13d3r14d4c05d5c13d6l0wd7c0vd8c07d9r14dac11dcr0xddc0ydec11dfr14e1c0ye3c0ve6c0ye8c0zeac0vebc0uecc0zefc13f1u12f2c0uf3c11f4l10f5c0zf6r0xf8u0tf9c0yfar15fcl0wfdc0vfec0uffu0t',
+'11u1612c0613l1717c0218u1619c011bc031cr181dc021ec191fu1a21c0323c1b24c0126l1c27c0129c062ac1b2bc072dc012fc0331c0732r1d34r1e35c0336c0638c1939r1f3bl1c3cc063dr1g3ec073fl1h42c1943c1b44c0246r1f47c0748c024cc034ec0252c0654r1i55c1b56c1958c0359l175ac075bc015cr1i5ec1961l1j62c0163c0265c0369c1b6bc026dc066ec076fr1d71c1b73r1874c1975l1h76c0777r1k78c0179c197ar1e7bc077cc197dl1j7fc1b81u1a84c0686c0388s008ac028cc1b8fu1a91c1993l1794c1b95c0796r1d97c1b98c0699r1f9ac079bl1c9cc019dr1e9fc19a1r1fa2c07a3c01a5c03a7c19abc02adc03aec06afl17b2c1bb4r18b5c06b6c07b7l1jb8c02bac19bbc1bbcr1ibec01c2c03c4c02c8c03c9c07car1kccc03cdc19cec1bd1l1cd2c07d3r1gd4c01d5l1hd7r1id8c1bdac01dbc02dcr1dder18dfc07e1c02e3c06e5c07e6c19e7c01e9c06eal1hecc06edc19efc02f1u1af2c1bf3c03f4r1ef5c02f7c06f8u16f9c03fdl1jfec01ffu16'];
+const DB_AZ_FIGHTER = '11u1l12c1m13c1n14l0w16r0x17c1o18u1l1ar0x1bc1p1cl101dc111ec1m1fu1q21c1324c1p25c1m26c1n28c1p2ac1o2dc1n2fc1o31r1r32c1133c1o34r1s36c1137r1r38c0539c1n3al0w3bc133cc073dr1r3ec133fr1s43c1n47c1349c1p4bc1m4dc1151l0w52c1m53c1p55l1056c1157c1n58l0w59c115ar1s5bc1p5cc1n5dl1061c1163r0x64c1o65c1367c1o6ac1o6dc136ec1o6fr0x71c1375c1m76c1p77r1s78c0779c1m7al107bc1n7cc057dr1r7fc1p81u1q82c1m83c1186c1388s008ac138dc118ec1m8fu1q91c1p93r1r94c0795c1n96l1097c1m98c0599r0x9ac1p9bc1m9fc13a1r0xa2c1oa3c13a6c1oa9c1oabc13acc1oadr1safc11b3l10b4c1nb5c1pb6r1sb7c11b8l0wb9c1nbac11bbl10bdc1pbec1mbfl0wc3c11c5c1mc7c1pc9c13cdc1nd1r1sd2c13d3r1rd4c05d5c13d6l0wd7c1nd8c07d9r1rdac11dcr0xddc1odec11dfr1re1c1oe3c1ne6c1oe8c1peac1nebc1mecc1pefc13f1u1qf2c1mf3c11f4l10f5c1pf6r0xf8u1lf9c1ofar1sfcl0wfdc1nfec1mffu1l';
+// Fertigkeiten je Klasse: Englisch|Deutsch|Bild
+const DB_SK = {
+Elementalist:"Spirit Protection|Naturgeistschutz|EL_SKILL_Passive_002;Soul's Cry|Seelenschrei|EL_SKILL_007;Spirit's Descent|Herabkunft des Naturgeists|EL_SKILL_Passive_003;Jointstrike: Curse|Koordinationsangriff: Fluch|EL_SKILL_014;Spirit Strike|Geisterschlag|EL_SKILL_Passive_004;Summon: Fire Spirit|Beschwörung: Feuergeist|EL_SKILL_010;Dimensional Control|Raumbeherrschung|EL_SKILL_033;Corrode|Erosion|EL_SKILL_Passive_012;Combustion|Einäscherung|EL_SKILL_004;Spirit Revitalization|Revitalisierung des Naturgeists|EL_SKILL_Passive_011;Defiance|Schockaufhebung|CO_SKILL_002;Rapid Scattershot|Schnellfeuer|EL_SKILL_034;Cold Shock|Kälteschock|EL_SKILL_001;Summon: Wind Spirit|Beschwörung: Windgeist|EL_SKILL_012;Summon: Water Spirit|Beschwörung: Wassergeist|EL_SKILL_011;Summon: Earth Spirit|Beschwörung: Erdgeist|EL_SKILL_013;Elemental Fusion|Elementarfusion|EL_SKILL_030;Mental Focus|Mentale Konzentration|EL_SKILL_Passive_006;Element Unification|Elementarvereinigung|EL_SKILL_Passive_008;Revitalization Contract|Pakt der Revitalisierung|AS_SKILL_Passive_009;Spirit Communion|Geisterbindung|EL_SKILL_Passive_007;Consecutive Countercurrent|Kontinuierlicher Rückfluss|EL_SKILL_Passive_013",
+Gladiator:"Protection Armor|Schutzrüstung|GL_SKILL_Passive_002;Aerial Snare|Luftfesselung|GL_SKILL_015;Blood Absorption|Blutabsorption|GL_SKILL_Passive_003;Overhead Slam|Abwärtsschlag|GL_SKILL_017;Survival Stance|Überlebenshaltung|GL_SKILL_Passive_001;Leaping Slam|Sprungangriff|GL_SKILL_019;Crushing Wave|Zerschmetternde Welle|GL_SKILL_005;Identify Weakness|Schwächenanalyse|GL_SKILL_Passive_004;Rending Blow|Zerreißender Schlag|GL_SKILL_001;Attack Preparation|Angriffsvorbereitung|GL_SKILL_Passive_005;Defiance|Schockaufhebung|CO_SKILL_002;Sword Aura Rampage|Klingenraserei|TE_SKILL_034;Keen Strike|Scharfer Schlag|GL_SKILL_002;Rush Strike|Sturmhieb|GL_SKILL_036;Mocking Blade|Spottklinge|GL_SKILL_028;Ankle Slice|Knöchelschnitt|GL_SKILL_020;Ruinous Blow|Verheerender Schlag|GL_SKILL_010;Impact Hit|Schocktreffer|GL_SKILL_Passive_006;Murderous Burst|Tödliche Eruption|GL_SKILL_Passive_010;Survival Willpower|Überlebenswille|GL_SKILL_Passive_009;Experienced Counterstrike|Erfahrener Konterangriff|GL_SKILL_Passive_008;Destructive Impulse|Zerstörungsdrang|GL_SKILL_Passive_007",
+Templar:"Warding Shield|Behütungsschild|TE_SKILL_Passive_002;Annihilate|Vernichtung|TE_SKILL_028;Punishing Benediction|Gnade der Verdammnis|TE_SKILL_Passive_003;Judgment|Urteil|TE_SKILL_004;Enhance Health|Vitalitätsverstärkung|TE_SKILL_Passive_001;Poach|Fesseln|TE_SKILL_013;Warding Strike|Behütender Schlag|TE_SKILL_035;Ironclad Defense|Eisenwall-Verteidigung|TE_SKILL_Passive_004;Pummel|Tobende Hiebe|TE_SKILL_006;Guarding Seal|Schutzsiegel|TE_SKILL_Passive_005;Defiance|Schockaufhebung|CO_SKILL_002;Flash Rampage|Lichtraserei|GL_SKILL_027;Vicious Strike|Brutaler Schlag|TE_SKILL_001;Shield Rush|Schildsturm|TE_SKILL_015;Shield Smite|Schildhieb|TE_SKILL_010;Debilitating Smash|Lähmender Schlag|TE_SKILL_025;Punishment|Bestrafung|TE_SKILL_009;Impact Hit|Schocktreffer|GL_SKILL_Passive_006;Block Pain|Schmerzblockade|TE_SKILL_Passive_010;Survival Willpower|Überlebenswille|GL_SKILL_Passive_009;Fury|Kampfrausch|TE_SKILL_Passive_008;Insulting Roar|Gebrüll der Verachtung|TE_SKILL_Passive_007",
+Ranger:"Concentrated Fire|Fokussiertes Feuer|RA_SKILL_Passive_003;Suppressing Arrow|Unterdrückungspfeil|RA_SKILL_007;Wind Vigor|Elan des Windes|RA_SKILL_Passive_006;Drill Dart|Bohrpfeil|RA_SKILL_005;Vigilant Eye|Achtsames Auge|RA_SKILL_Passive_004;Snare Shot|Schlingenpfeil|RA_SKILL_013;Explosion Trap|Explosionsfalle|RA_SKILL_017;Focused Eye|Fokussiertes Auge|RA_SKILL_Passive_001;Tempest Shot|Schnellschuss|RA_SKILL_034;Hunter's Resolve|Entschlossenheit des Jägers|RA_SKILL_Passive_011;Defiance|Schockaufhebung|CO_SKILL_002;Arrow Scattershot|Pfeilhagel|RA_SKILL_033;Snipe|Scharfschuss|RA_SKILL_001;Burst Arrow|Sprengpfeil|RA_SKILL_008;Marking Shot|Markierungsschuss|RA_SKILL_031;Gale Arrow|Orkanpfeil|RA_SKILL_011;Deadshot|Zielpfeil|RA_SKILL_002;Unyielding Resolve|Entschlossenheit des Widerstands|RA_SKILL_Passive_012;Hunter's Soul|Jägerseele|RA_SKILL_Passive_007;Revitalization Contract|Pakt der Revitalisierung|AS_SKILL_Passive_009;Melee Fire|Nahschuss|RA_SKILL_Passive_013;Rooting Eye|Fesselndes Auge|RA_SKILL_Passive_008",
+Assassin:"Exploit Weakness|Schwachstellenfokus|AS_SKILL_Passive_002;Shadow Fall|Schattenfall|AS_SKILL_020;Apply Poison|Klingengift|AS_SKILL_Passive_003;Heart Gore|Herzstoß|AS_SKILL_035;Heightened Sixth Sense|Geschärfte Sinne|AS_SKILL_Passive_001;Shadowstrike|Schattenschlag|AS_SKILL_007;Flash Slice|Blitzhafter Schnitt|AS_SKILL_005;Rear Smite|Rückseitenangriff|AS_SKILL_Passive_004;Savage Roar|Gebrüll der Bestie|AS_SKILL_009;Assault Stance|Sturmhaltung|AS_SKILL_Passive_006;Defiance|Schockaufhebung|CO_SKILL_002;Storm Rampage|Sturmwirbel|AS_SKILL_034;Quick Slice|Schneller Schnitt|AS_SKILL_001;Infiltrate|Infiltration|AS_SKILL_036;Ambush|Hinterhalt|AS_SKILL_006;Whirlwind Slice|Wirbelschnitt|AS_SKILL_019;Insignia Explosion|Glyphenexplosion|AS_SKILL_013;Impact Hit|Schocktreffer|AS_SKILL_Passive_011;Determination|Entschlossenheit|AS_SKILL_Passive_010;Revitalization Contract|Pakt der Revitalisierung|AS_SKILL_Passive_009;Defense Break|Verteidigungsbruch|AS_SKILL_Passive_008;Ambush Stance|Lauerhaltung|AS_SKILL_Passive_007",
+Sorcerer:"Robe of Earth|Robe der Erde|SO_SKILL_Passive_006;Wish of Concentration|Andacht der Konzentration|SO_SKILL_028;Cold Snap|Beschwörung der Kälte|SO_SKILL_Passive_003;Blaze|Flammenexplosion|SO_SKILL_005;Fire Mark|Feuerzeichen|SO_SKILL_Passive_002;Firestorm|Flammenharpune|SO_SKILL_004;Winter's Shackles|Winterbann|SO_SKILL_011;Robe of Flame|Robe der Flamme|SO_SKILL_Passive_004;Ice Chain|Eiskette|SO_SKILL_009;Absorb Essence|Essenzabsorption|SO_SKILL_Passive_001;Defiance|Schockaufhebung|CO_SKILL_002;Flame Scattershot|Flammenfeuer|SO_SKILL_001;Flame Arrow|Flammenpfeil|SO_SKILL_020;Frost Burst|Eisexplosion|SO_SKILL_022;Bittercold Wind|Bitterkalter Wind|SO_SKILL_025;Frost|Einfrieren|SO_SKILL_015;Hellfire|Höllenflamme|SO_SKILL_006;Grace of Resistance|Gnade des Widerstands|SO_SKILL_038;Vitality Evaporation|Entzug der Lebensenergie|SO_SKILL_Passive_008;Revitalization Contract|Pakt der Revitalisierung|AS_SKILL_Passive_009;Grace of Enhancement|Gnade der Verstärkung|SO_SKILL_Passive_007;Robe of Cold|Robe der Kälte|SO_SKILL_Passive_005",
+Cleric:"Empyrean Lords' Benediction|Gnade des Gebieters|CL_SKILL_Passive_002;Radiant Recovery|Glanz der Genesung|CL_SKILL_012;Empyrean Lord's Grace|Segen des Gebieters|CL_SKILL_Passive_012;Chain of Torment|Kette des Schmerzes|CL_SKILL_007;Warm Benediction|Warme Gnade|CL_SKILL_Passive_001;Debilitating Mark|Mal der Schwächung|CL_SKILL_008;Condemnation|Verdammnis|CL_SKILL_035;Healing Enhancement|Heilungsverstärkung|CL_SKILL_Passive_003;Judgment Thunder|Blitz des Urteils|CL_SKILL_004;Immortal Veil|Schleier der Unsterblichkeit|CL_SKILL_Passive_011;Defiance|Schockaufhebung|CO_SKILL_002;Lightning Strike Scattershot|Blitzfeuer|CL_SKILL_037;Earth's Retribution|Rache der Erde|CL_SKILL_001;Healing Light|Licht der Heilung|CL_SKILL_010;Divine Aura|Heilige Aura|CL_SKILL_015;Light of Regeneration|Licht der Regeneration|CL_SKILL_009;Bolt|Donnerschlag|CL_SKILL_006;Heal Block|Regenerationsblockade|CL_SKILL_Passive_005;Radiant Benediction|Strahlende Gnade|CL_SKILL_Passive_007;Survival Willpower|Überlebenswille|GL_SKILL_Passive_009;Earth's Grace|Segen der Erde|CL_SKILL_Passive_008;Prayer of Concentration|Gebet der Konzentration|CL_SKILL_Passive_006",
+Chanter:"Crossguard|Kreuzverteidigung|CH_SKILL_Passive_002;Wave Blow|Wellenschlag|CH_SKILL_008;Protection Circle|Schutzformation|CH_SKILL_Passive_001;Dark Crush|Finsterbruch|CH_SKILL_010;Blessing of Life|Segen des Lebens|CH_SKILL_Passive_012;Rushing Smash|Sturmschlag|CH_SKILL_009;Recuperation|Zauber der Genesung|CH_SKILL_013;Inspiring Spell|Zauber der Eingebung|CH_SKILL_Passive_011;Incandescent Blow|Gleißschlag|CH_SKILL_004;Attack Preparation|Angriffsvorbereitung|GL_SKILL_Passive_005;Defiance|Schockaufhebung|CO_SKILL_002;Gust Rampage|Sturmraserei|CH_SKILL_030;Onslaught|Zerschmetterungsschlag|CH_SKILL_001;Tremor Crush|Erschütterungsschlag|CH_SKILL_021;Impactful Crush|Wuchtschlag|CH_SKILL_006;Heat Wave Blow|Hitzewellenschlag|CH_SKILL_015;Spinning Strike|Wirbelschlag|CH_SKILL_029;Impact Hit|Schocktreffer|GL_SKILL_Passive_006;Wind's Promise|Gelübde des Windes|CH_SKILL_Passive_008;Survival Willpower|Überlebenswille|GL_SKILL_Passive_009;Earth's Promise|Gelübde der Erde|CH_SKILL_Passive_010;Raging Spell|Zauber des Furors|CH_SKILL_Passive_007",
+Fighter:"Hold the Line|Frontlinie halten|GT_SKILL_Passive_001;Exploding Fist|Explosionsfaust|GT_SKILL_020;Shatter Frontline|Frontaler Durchbruch|GT_SKILL_Passive_002;Chain Fist|Raserei|GT_SKILL_042;Mental Conversion|Geistesumwandlung|GT_SKILL_Passive_003;Rampage|Amok|GT_SKILL_013;Ground Smash|Bodenwucht|GT_SKILL_009;Dominance|Dominanz|GT_SKILL_Passive_004;Roundhouse|Drehkick|GT_SKILL_004;Rampage Boost|Amokverstärkung|GT_SKILL_Passive_005;Defiance|Schockaufhebung|CO_SKILL_002;Typhoon Flurry|Taifun-Mehrfachschlag|GT_SKILL_025;Flurry|Trefferserie|GT_SKILL_001;Shoulder Tackle|Eisenbergstoß|GT_SKILL_023;Whirlwind|Sturmschlag|GT_SKILL_007;Sweeping Kick|Fegetritt|GT_SKILL_017;Ascending Blow|Aufsteigender Schlag|GT_SKILL_016;Impact Hit|Schocktreffer|GT_SKILL_Passive_006;Lightweight|Leichtgewicht|GT_SKILL_Passive_010;Revitalization Contract|Pakt der Revitalisierung|GT_SKILL_Passive_009;Massive Rage|Gewaltige Wut|GT_SKILL_Passive_007;Impact Blow|Erschütterungswelle|GT_SKILL_Passive_008"};
+for (const c in DB_SK) DB_SK[c]=DB_SK[c].split(';').map(s=>s.split('|'));
+// Knoten eines Bretts: {r, c, g: Seltenheit, start, sk: Nummer der Fertigkeit oder -1, fx: [[Wert, Höhe]]}
+const DB_CACHE = {};
+function boardNodes(cls, b) { const s=cls==='Fighter'&&b===5?DB_AZ_FIGHTER:DB_B[b], key=s===DB_AZ_FIGHTER?'f5':b; if (DB_CACHE[key]) return DB_CACHE[key];
+  const o=[]; for (let i=0;i<s.length;i+=5) { const g=s[i+2], n=parseInt(s.slice(i+3,i+5),36), sk='CRLU'.includes(g); o.push({r:parseInt(s[i],36),c:parseInt(s[i+1],36),g:g.toLowerCase(),start:g==='s',sk:sk?n:-1,fx:sk||g==='s'?[]:DB_FX[n]}); }
+  o.forEach((a,i)=>{ a.nb=o.flatMap((x,j)=>Math.abs(x.r-a.r)+Math.abs(x.c-a.c)===1?[j]:[]); }); return DB_CACHE[key]=o; }
+
+</script>
+<script>
+// Pets (Namen und Seelen-Gebiete: wikily.gg, Dezember 2026). Art (c Cogni, f Fera, n Natura, v Varian, s Spezial) | Gebiet (V Verteron, A Altgard, B beide, X Abgrund, - keins) | Englisch | Deutsch | Bild
+// Reihenfolge nur am Ende erweitern, Build-Links speichern die Position.
+const PETS = `c|V|Krall Laborer|Fronarbeiter (Krall)|KrallReg_01
+c|VX|Klaw|Klaw|Neuth_01
+c|B|Manduri Fighter|Kämpfer (Manduri)|ManduriWar_01
+c|V|Krall Warshaman|Schamane (Krall)|KrallPrst_01
+c|A|Varg Berserker|Berserker (Varg)|Varg_03
+c|V|Krall Warrior|Krieger (Krall)|KrallWar_01
+c|AX|Klaw Scout|Aufklärer (Klaw)|Neuth_02
+c|X|Nagarant Guardian Warrior|Hüterkrieger (Nagarant)|NagaElite_04
+c|B|Elite Manduri Fighter|Mandurikämpfer (Elite)|ManduriWar_01_V01
+c|V|Aullaeu Shaman|Schamane (Aulau)|OwlMag_01
+c|A|Mumu Warrior|Krieger (Momo)|SkurvWar_01
+c|B|Biruta|Biruta|VirotaWar_01
+c|B|Kuru Worker|Arbeiter (Kuru)|Kuru_01
+c|B|Kuru Tinkerer|Knecht (Kuru)|Kuru_02
+c|B|Kuru Overseer|Aufseher (Kuru)|Kuru_03
+c|-|Urugugu Brawler|Streiter (Urugugu)|OwlSoldier_09
+c|-|Sentinel K'nash|Überwachungswaffe K'nash|BeritraD_04
+c|-|Phantasmal Lakshmi|Phantom-Lakshmi|NagaElite_01
+c|B|Manduri Trebuchet Worker|Schleuderer (Manduri)|ManduriRng_01
+c|A|Biruta Herbalist|Kräutersammler (Biruta)|VirotaRag_01
+c|V|Enhanced Krall Combatant|Verstärkter Kampfsoldat (Krall)|KrallWar_01_V01
+c|V|Enhanced Krall Sentry|Verstärkter Wachsoldat (Krall)|KrallWar_01_V02
+c|-|Predator Saraswati|Verschlinger Saraswati|NagaElite_02
+c|X|Naga Elite Priest|Elitepriester (Naga)|NagaElite_03
+c|B|Dratona|Dratona|Dratona_01
+c|B|Drakan Watcher|Wächter (Drakan)|Drakan_02
+c|B|Dracuni Herbalist|Kräutersammler (Dracuni)|Dracuni_01
+c|B|Kerubar|Kerubar|Cherubim_01
+c|B|Kerubian|Kerubian|Cherubim_02
+c|A|Mumu Worker|Arbeiter (Momo)|SkurvWar_02
+c|V|Elite Klaw|Klaw (Elite)|Neuth_03
+c|B|Modified Lupyllini|Modifizierte Lupyllini|Lufilini_01
+c|A|Addicted Shulak Cart Worker|Vergifteter Kärrner (Shulak)|AddShulack_03
+c|B|Kerubiel|Kerubiel|Cherubim_03
+c|B|Decomposed Lupyllini|Korrumpierte Lupyllini|Lufilini_01_V01
+c|-|Aultross's Doppelganger|Aultross' Trugbild|Owltros_02
+c|-|Pretor Veil Administrator|Pretor-Schleierverwalter|PretorBoss_01
+c|-|Furious Feruk|Rasender Feruk|Ferk_01
+c|-|Mumu Overseer|Aufseher (Momo)|SkurvWar_04
+c|-|Elite Dratona|Dratona (Elite)|Dratona_03
+c|-|Dratona Tinkerer|Knecht (Dratona)|Dratona_01_V01
+f|B|Fossa|Fossa|Fossa_01
+f|V|Sparkie|Sparkie|SparkyOd_01
+f|B|Potcrab|Topfkrabbe|Crab_01
+f|V|Baby Odyle Spider|Odspinnling|OdSpider_01
+f|B|Skyray|Mantaris|Skyray_01
+f|BX|Drakan Guard Dog|Wachhund (Drakan)|BeritraC_03
+f|B|Kailin|Kailin|Kailin_01
+f|BX|Slink|Slink|Lepisma_01
+f|B|Ashen Spider|Aschgraue Spinne|OdSpider_03
+f|B|Mutated Aberrant Odyle Spider|Mutierte Odspinnen-Abart|OdSpider_04_V01
+f|B|Crasaur|Crasaur|Phaini_01
+f|A|Withered Branch Spider|Dürrastspinne|OdSpider_03_V01
+f|B|Giant Sparkie|Riesensparkie|SparkyOd_02
+f|V|Skama|Skama|Fish_01
+f|V|Lupyllini|Lupyllini|Lufilini_02
+f|V|Male Crestlich|Crestlichhahn|Crestlich_02
+f|B|Airon|Airon|Airon_01
+f|V|Crestlich|Crestlich|Crestlich_01
+f|V|Cave Bat|Fledermaus (Höhle)|CaveBat_01
+f|B|Ursus|Ursus|Ursuss_01
+f|B|Sylphen|Sylphen|Muta_01
+f|A|Armadon|Armadon|Mole_01
+f|V|Aberrant Armadon|Armadon-Abart|Mole_01_V01
+f|V|Aberrant Potcrab|Topfkrabben-Abart|Crab_01_V01
+f|V|Giant Bee|Königsbiene|Bee_01
+f|B|Starturtle|Sternenschildkröte|Starturtle_01
+f|B|Papis|Papis|Papis_01
+f|B|Scorpion|Skorpion|Scorpion_01
+f|A|Cadaver Insectoid|Leicheninsektoid|AltBug_01
+f|A|Tog|Tog|Tog_01
+f|X|Spider|Spinne|Spider_01
+f|BX|Unstable Spider|Instabile Spinne|Spider_01_V01
+f|VX|Aberrant Skama|Skama-Abart|Fish_01_V01
+f|V|Karnif|Karnif|Kalnif_01
+f|VX|Modified Karnif|Modifizierter Karnif|Kalnif_02
+f|A|Tayga|Tayga|Tayga_01
+f|V|Zaif|Zaif|Zaif_01
+f|-|Flame Barghest|Flammenbalgest|Balgest_01
+f|B|Vivel|Vivel|GraveBat_01
+f|A|Basilisk|Basilisk|Basilisk_01
+f|B|Aberrant Bee|Bienen-Abart|Bee_01_V01
+f|B|Aberrant Coradon|Coradon-Abart|Coradon_01_V01
+f|B|Young Kailin|Kailinjunges|Kailin_01_V01
+f|BX|Young Slink|Slinkjunges|Lepisma_01_V01
+f|B|Young Ursus|Ursusjunges|Ursuss_01_V01
+f|B|Aberrant Zaif|Zaif-Abart|Zaif_01_CV02
+f|B|Aberrant Tog|Tog-Abart|Tog_01_CV01
+f|V|Mutated Cadaver Insectoid|Mutiertes Leicheninsektoid|AltBug_01_CV02
+f|AX|Eternal Coradon|Ewiger Coradon|Coradon_01_V04
+f|A|Mutated Ursus|Mutierter Ursus|Ursuss_01_CV01
+f|B|Brax|Brax|Brax_01
+f|A|Tamed Karnif|Gezähmter Karnif|Kalnif_01_V01
+f|V|Tamed Zaif|Gezähmter Zaif|Zaif_01_V01
+f|-|Kernon|Kernon|Keneir_01
+f|-|Aberrant Odyle Spider|Odspinnen-Abart|OdSpider_04
+f|-|Elite Keneire|Keneire (Elite)|Keneir_01_V01
+f|-|Elite Ursus|Ursus (Elite)|UrsussElite_01
+f|-|Grave Rat|Ratte (Grab)|GraveRat_01
+f|-|Coradon|Coradon|Coradon_01
+f|-|Elite Karnif|Karnif (Elite)|KalnifElite_01
+f|-|Young Tog|Togjunges|Tog_01_V01
+f|-|Ashen Lupyllini|Aschgraue Lupyllini|Lufilini_02_CV01
+f|-|Mutated Insectoid Valka|Valka-Insektoidmutant|Bug_01
+f|-|Venomous Insect Sram|Todesgiftinsektoid Sram|Bug_02
+f|-|Ashen Basilisk|Aschgrauer Basilisk|Basilisk_01_CV01
+n|V|Forest Specter|Waldgeistwesen|ForestWisp_01
+n|V|Fungie|Fungie|Fungy_01
+n|VX|Withered Agrint|Dürrer Agrint|Agrint_02
+n|V|Konutin Worker|Arbeiter (Konutin)|Conuti_02
+n|B|Forest Spirit|Waldgeist|ForestEle_01
+n|B|Mutated Forest Spirit|Mutierter Waldgeist|ForestEle_01_V01
+n|B|Gravi|Gravi|Gravi_01
+n|B|Magic Gravi|Magiegravi|Gravi_02
+n|B|Large Leaf Gravi|Großblattgravi|Gravi_03
+n|-|Black Smoke Murute|Schwarzrauch Murute|AshGuard_01
+n|BX|Stone Spirit|Steingeist|EarthEleOd_01
+n|VX|Nepenthes|Nepenthes|Rafflesia_01
+n|-|Ultimate Fire Spirit|Ultimativer Feuergeist|FireEle_04
+n|V|Fungen|Fungen|Fungus_01
+n|-|Ultimate Water Spirit|Ultimativer Wassergeist|WaterEle_04
+n|-|Red Spark Ignus|Rotflamme Ignus|FireGuard_01
+n|B|Lesser Wind Spirit|Geringer Windgeist|WindEle_01
+n|B|Intermediate Wind Spirit|Mittlerer Windgeist|WindEle_02
+n|B|Superior Wind Spirit|Großer Windgeist|WindEle_03
+n|B|Superior Fire Spirit|Großer Feuergeist|FireEle_03
+n|-|Ultimate Earth Spirit|Ultimativer Erdgeist|EarthEle_04
+n|V|Forest Guardian|Waldhüter|ForestArc_01
+n|BX|Thin Agrint|Kahler Agrint|Agrint_01_V01
+n|BX|Black Spirit|Dunkler Naturgeist|DarkEle_01
+n|BX|Zelophi|Zelophi|Jellofi_01
+n|V|Lesser Water Spirit|Geringer Wassergeist|WaterEle_01
+n|B|Intermediate Water Spirit|Mittlerer Wassergeist|WaterEle_02
+n|B|Superior Water Spirit|Großer Wassergeist|WaterEle_03
+n|V|Lesser Earth Spirit|Geringer Erdgeist|EarthEle_01
+n|B|Intermediate Earth Spirit|Mittlerer Erdgeist|EarthEle_02
+n|B|Superior Earth Spirit|Großer Erdgeist|EarthEle_03
+n|B|Lesser Fire Spirit|Geringer Feuergeist|FireEle_01
+n|B|Intermediate Fire Spirit|Mittlerer Feuergeist|FireEle_02
+n|X|Spirit King's Bodyguard Warrior|Wachkrieger des Geisterfürsten|EleGuard_01
+n|A|Odyle Stone Spirit|Odfelsgeist|EarthEleOd_01_CV01
+n|V|Drana Spore|Dranaspore|ForestEle_01_CV01
+n|A|Ashen Dionae|Aschgrauer Dionae|Dionaea_01_V01
+n|B|Rafflesia|Rafflesia|Rafflesia_01_CV01
+n|A|Mutated Forest Guardian|Waldhüter (Mutierter Wald)|ForestArc_01_CV01
+n|BX|Agrint|Agrint|Agrint_01
+n|A|Ashen Agrint|Aschgrauer Agrint|Agrint_01_CV01
+n|V|Dry Leaf Agrint|Trockenblattagrint|Agrint_01_V02
+n|-|Ultimate Wind Spirit|Ultimativer Windgeist|WindEle_04
+n|-|Dionae|Dionae|Dionaea_01
+n|-|Dried Up Forest Guardian|Waldhüter (Verdorrter Wald)|ForestArc_01_V01
+n|-|Forest Dionae|Dionae (Wald)|Dionaea_01_CV01
+n|-|Ancient Spirit|Uralter Naturgeist|Gartua_01_V01
+n|-|Elite Poisonous Spore Fungen|Giftsporenfungen (Elite)|ToxFungus_01
+v|AX|Swarm|Schwarm|AbyssSwarm_01
+v|-|Krao Mutant|Kraomutant|KraoElite_01
+v|B|Drakan Probe|Sonde (Drakan)|BeritraC_06
+v|A|Slime|Schleim|Slime_01
+v|VX|Contaminated Slime|Verseuchter Schleim|Slime_02
+v|A|Vigilant Oculazen|Wachsamer Oculazen|Oculazen_01
+v|B|Oculazen|Oculazen|Oculazen_02
+v|-|Krao Test Subject|Kraoversuchsobjekt|KraoWar_01
+v|-|Harcon|Harcon|KraoElite_03
+v|BX|Kalgolem|Kalgolem|Kalgolem_01
+v|V|Pino|Pino|Pino_01
+v|V|Pino Worker|Arbeiter (Pino)|Pino_02
+v|-|Krao Seal Guardian|Krao-Siegelhüter|KraoElite_02
+v|BX|Blue Kalgolem|Blauer Kalgolem|Kalgolem_02
+v|A|Parasite Swarm|Parasitenschwarm|AbyssSwarm_02
+v|B|Forest Monster|Waldmonster|BigMan_01_V01
+v|B|Drana Mutant Brute|Drana-Mutantenbrecher|DranaVar_02
+v|X|Silver Blade Rotan|Silberklinge Rotan|Rotan_01
+v|-|Flame Stone Guardian Statue|Wächterstatue (Flammenstein)|Gargoyle_01
+v|A|Duduka Worker|Arbeiter (Duduka)|Duduka_01
+v|A|Duduka Trebuchet Worker|Schleuderer (Duduka)|Duduka_02
+v|V|Guardite|Gardith|Guardit_01
+v|V|Dark Spirit|Schattengeist|Specter_01
+v|A|Drana Slime|Dranaschleim|Slime_02_CV01
+v|V|Drana Swarm|Dranaschwarm|AbyssSwarm_01_CV01
+v|VX|Marsh Targon|Targon (Sümpfe)|BigMan_01_V02
+v|A|Distorted Mutant|Deformierter Mutant|BigMan_01_CV01
+v|A|Drakana Kalgolem|Drakana-Kalgolem|Kalgolem_01_V02
+v|A|Poison Blood|Giftblut|FafBlood_02
+v|A|Congealed Drana|Geronnenes Drana|DranaVar_06
+v|A|Cadaver Cleaner|Leichenfresser|Imp_01
+v|B|Drana Predator|Dranaverschlinger|DranaVar_03
+v|A|Faded Predator|Verblasster Verschlinger|DranaVar_03_CV01
+v|AX|Faded Mutant|Ermatteter Mutant|DranaVar_01_CV01
+v|AX|Faded Mutant Brute|Verblasster Mutantenbrecher|DranaVar_02_CV01
+v|A|Faded Floater|Verblasster Schweber|DranaVar_04_CV01
+v|A|Drana Mutant|Dranamutant|DranaVar_01
+v|V|Elite Guardite|Gardith (Elite)|Guardit_03
+v|V|Watcher Guardite|Wächter-Gardith|Guardit_02
+v|A|Faded Drana|Verblasstes Drana|DranaVar_06_CV01
+v|A|Mudthorn|Mudthorn|FafBlood_02_CV01
+v|A|Soulless Corpse Gnat|Seelenlose Leichenschnake|CorpeSpider_01_V01
+v|-|Gatekeeper Pinopi|Torwächter Pinopi|PinoBoss_01
+v|-|Elite Soulless Corpse Gnat|Seelenlose Leichenschnake (Elite)|CorpeSpider_01
+v|-|Swamp Monster|Sumpfmonster|BigMan_01
+v|-|Drana Contaminant|Dranakontaminant|DranaVar_04
+s|-|Swift Lugi|Flinker Lugi|ShugoBeast_01
+s|-|Wandering Merchant Lugi|Wanderhändler-Lugi|ShugoBeast_02
+s|-|Pagati|Pagati|Pagati_01
+s|-|Sky Whale|Himmelswal|!Icon_BMShop_Vehicle_A_SkyWhale_01
+s|-|Frosty Snowman|Schneeflocken-Schneemann|!Icon_BMShop_Vehicle_A_Snowman_01
+s|-|Pom-Pom Hat Snowman|Schneemann mit Bommelkapuze|!Icon_BMShop_Vehicle_A_Snowman_02
+s|-|White Bunny|Weißes Häschen|Rabbit_01
+s|-|Moon|Mond|Pajama_01
+s|-|Babymeow|Kleines Kätzchen|Cat_01
+s|-|Prissypaws|Hochnäsiges Kätzchen|Cat_02
+s|-|Azure Flame Kumiho|Azurflammen-Kumiho|Gumiho_01
+s|-|Glossy Pink Puppy|Rosaglanz-Welpe|Balloon_01
+s|-|Umbral Shadow Unicorn|Schatteneinhorn des Abgrunds|Horse_01_CV01
+s|-|Chonky Hamster|Stämmiger Hamster|Hamster_01
+s|-|Goodnight Teddy Bear|Gute-Nacht-Teddybär|BabyBear_01
+s|-|Pumpkin Carriage|Kürbiskutsche|Pumpkin_01
+s|-|Little Ghost|Kleiner Geist|Ghost_01
+s|-|Wool Felt Reindeer|Wollfilz-Rentier|Xmas_01
+s|-|Reindeer Sleigh|Rentierschlitten|Xmas_02
+s|-|Black Dragon|Schwarzer Drache|BlackDragon_01`.split('\n').map(l=>{ const [g,r,en,de,ic]=l.split('|'); return {g,r,en,de,ic}; });
+
+</script>
+<script>
+// Figur: Flügel, Torbogen und darin das Charakterbild von NC. Ohne geladenen Charakter steht dort die gezeichnete Figur der Klasse.
+const M=s=>`<g>${s}</g><g transform="matrix(-1 0 0 1 420 0)">${s}</g>`;
+function feathers(o){ // Schwinge aus drei Lagen: lange Schwungfedern, Mittel- und Deckfedern entlang eines Knochenbogens
+  const B=t=>{const p=[[196,168],[150,96],[92,72],[26,120]],u=1-t;return [0,1].map(i=>u*u*u*p[0][i]+3*u*u*t*p[1][i]+3*u*t*t*p[2][i]+t*t*t*p[3][i]);};
+  const f=(x,y,l,w,a,c)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${-w} ${l*.22} ${-w*.95} ${l*.72} ${-w*.1} ${l}C${w*.7} ${l*.74} ${w*.72} ${l*.25} 0 0Z" fill="${c}"/><path transform="translate(${x} ${y}) rotate(${a})" d="M0 ${l*.08}L${-w*.06} ${l*.9}" stroke="${o.q}" stroke-width=".7" opacity=".5"/>`;
+  let s=''; const lay=(n,l0,l1,w,a0,a1,g,t0,t1)=>{for(let i=0;i<n;i++){const k=i/(n-1),[x,y]=B(t0+(t1-t0)*k),l=l0+(l1-l0)*Math.sin(Math.min(1,k*1.25)*Math.PI/2);s+=f(x.toFixed(1),y.toFixed(1),l.toFixed(1),w,(a0+(a1-a0)*k).toFixed(1),g);}};
+  lay(13,120,300,13,4,52,'url(#w1)',.12,1); lay(13,80,170,12,8,58,'url(#w2)',.1,1); lay(14,42,84,10,10,66,'url(#w3)',.05,1);
+  return s+`<path d="M196 168C150 96 92 72 26 120C88 88 146 112 190 184Z" fill="url(#w4)"/>`; }
+const grad=(id,a,b,x=0,y=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+const HS=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`;
+const KL={ // Farbton, Sättigung, Rüstungsart, Haarfarbe, Geschlecht, Waffe
+ Templar:[215,45,'plate',['#d9c08a','#7a5a2a'],'m','sword'], Gladiator:[4,55,'plate',['#4a3228','#1a0f0c'],'m','great'], Assassin:[190,35,'leather',['#3c4660','#10141f'],'f','dagger'], Ranger:[130,38,'leather',['#c98a4a','#6a3a18'],'f','bow'], Sorcerer:[225,60,'robe',['#dfe6ff','#7f92d8'],'f','book'], Elementalist:[278,42,'robe',['#c04bb0','#5a1a66'],'f','orb'], Cleric:[42,40,'plate',['#f0dca8','#a8823a'],'f','mace'], Chanter:[28,55,'leather',['#a04a2a','#4a1a0e'],'m','staff'], Fighter:[345,50,'leather',['#2a2024','#0c080a'],'m','fist'] };
+function colors(k){ const [h,s,,hair]=KL[k], light=k==='Cleric'; return {w:k==='Cleric'||k==='Templar'?[HS(h,25,62),HS(h,30,34),HS(h,28,76),HS(h,30,90)]:[HS(h,s,32),HS(h,s+5,12),HS(h,s-6,45),HS(h,s,68)],a:light?[HS(h,22,70),HS(h,26,40),HS(h,25,82)]:[HS(h,s*.8,26),HS(h,s,10),HS(h,s*.9,42)],m:light?['#fffaf0','#b59a62']:[HS(h,s*.5,68),HS(h,s*.7,24)],s:['#f0cdbd','#c48f86'],h:hair,o:HS(h,90,72),k}; }
+function daeva(c){
+  const [, ,ar,,,wp]=KL[c.k], sex=c.sex||KL[c.k][4], P=ar==='plate', Lr=ar==='leather', R=ar==='robe', F=sex==='f';
+  const defs=`<defs>${grad('w1',c.w[0],c.w[1])}${grad('w2',c.w[2],c.w[0])}${grad('w3',c.w[3],c.w[2])}${grad('w4',c.w[3],c.w[2],1,0)}${grad('cl',c.a[0],c.a[1])}${grad('cl2',c.a[2],c.a[0])}${grad('mt',c.m[0],c.m[1],1,1)}${grad('mt2',c.m[0],c.m[1],0,1)}${grad('st','#f4f7ff','#7c86a0',1,0)}${grad('gd','#fff0c0','#a8742a',1,1)}${grad('sk',c.s[0],c.s[1])}${grad('hr',c.h[0],c.h[1])}${grad('bt',P?c.m[0]:c.a[2],P?c.m[1]:c.a[1])}
+  <radialGradient id="orb" cx=".38" cy=".32"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c.o}"/><stop offset="1" stop-color="${c.a[1]}"/></radialGradient><radialGradient id="halo"><stop offset="0" stop-color="${c.o}" stop-opacity=".5"/><stop offset="1" stop-color="${c.o}" stop-opacity="0"/></radialGradient></defs>`;
+  const g='fill="url(#gd)"', st='stroke="#0009" stroke-width=".8"', T=F?'':'translate(210 0) scale(1.1 1) translate(-210 0)';
+  let s=defs+`<ellipse class="aura" cx="210" cy="250" rx="200" ry="250" fill="url(#halo)" opacity=".5"/>`+M(feathers({q:c.w[3]}));
+  const w=70+(R?22:P?10:0), by=R?572:P?520:470; // Umhang
+  s+=`<path d="M176 150Q150 300 ${210-w} ${by-12}Q${210-w*.65} ${by+16} ${210-w*.35} ${by-4} ${210-w*.18} ${by+14} 210 ${by} ${210+w*.18} ${by+14} ${210+w*.35} ${by-4} ${210+w*.65} ${by+16} ${210+w} ${by-12} 270 300 244 150Z" fill="url(#cl2)" opacity=".92"/><path d="M176 150Q150 300 ${210-w} ${by-12}M244 150Q270 300 ${210+w} ${by-12}" stroke="url(#gd)" stroke-width="2" fill="none"/>`;
+  if (wp==='bow') s+=`<path d="M318 250l26 150 16-3-27-151z" fill="url(#cl2)" ${st}/><path d="M322 250l4-34M327 249l6-36M332 248l8-33" stroke="#e8dcc0" stroke-width="2"/>`;
+  if (F) s+=`<path d="M184 62Q170 110 166 170 160 232 172 262 182 236 186 190L234 190Q238 236 248 262 260 232 254 170 250 110 236 62Z" fill="url(#hr)"/>`;
+  s+=`<g transform="${T}">`;
+  // Beine
+  s+=M(`<path d="M183 262Q176 330 186 392L208 392 210 288Z" fill="url(#cl)" ${st}/><path d="M182 380Q180 400 184 424 178 470 188 530L180 556Q178 566 190 566L206 566Q208 552 206 530 212 470 208 420L209 384Z" fill="url(#bt)" ${st}/><path d="M182 380L209 386 208 396 195 412 183 394Z" ${g}/><path d="M195 412L197 528" stroke="url(#gd)" stroke-width="1.6"/><path d="M186 530L206 530 206 538 184 538Z" ${g}/><path d="M184 300Q182 340 190 380" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/>${P?`<path d="M184 312Q178 350 186 380L207 384 209 320Z" fill="url(#mt2)" ${st}/><path d="M184 430L207 434M186 466L208 470M187 500L207 503" stroke="#0007" stroke-width="1.400"/>`:''}${Lr?`<path d="M182 322L209 330 209 338 182 330ZM185 352L208 358 208 365 186 360Z" fill="url(#cl2)" ${st}/><circle cx="196" cy="330" r="2.600" ${g}/>`:''}`);
+  // Arme
+  s+=M(`<path d="M172 142Q158 180 152 212 142 250 138 284L150 290Q166 250 172 216 182 180 186 158Z" fill="url(#${F&&!P?'sk':'cl'})"/><path d="M158 196Q146 236 136 282L154 291Q169 250 175 206Z" fill="url(#bt)" ${st}/><path d="M155 193L176 204 173 215 153 205Z" ${g}/><path d="M140 268L158 276 153 291 136 283Z" ${g}/><path d="M138 284Q130 300 136 314 144 318 149 304L152 291Z" fill="url(#${P?'mt':'sk'})" ${P?st:''}/>`);
+  // Oberkörper
+  if (F) s+=`<path d="M198 104L198 124 176 138 186 160 210 168 234 160 244 138 222 124 222 104Z" fill="url(#sk)"/><path d="M180 146Q178 176 188 200 192 220 186 240L210 250 234 240Q228 220 232 200 242 176 240 146 228 158 210 150 192 158 180 146Z" fill="url(#${P?'mt2':'cl'})" ${st}/>`;
+  else s+=`<path d="M198 104L196 126 222 128 222 104Z" fill="url(#sk)"/><path d="M178 130Q176 176 186 204 190 222 186 240L210 250 234 240Q230 222 234 204 244 176 242 130L222 122 210 128 198 122Z" fill="url(#${P?'mt2':'cl'})" ${st}/>`;
+  s+=P?`<path d="M182 176Q196 190 210 178 224 190 238 176M186 204Q210 218 234 204M187 222Q210 236 233 222" stroke="#0006" stroke-width="1.600" fill="none"/><path d="M210 140L218 156 214 200 210 212 206 200 202 156Z" ${g}/>`
+    :Lr?`<path d="M180 148L236 216 232 226 178 160Z" fill="url(#cl2)" ${st}/><path d="M240 148L184 216 188 226 242 160Z" fill="url(#cl2)" ${st}/><circle cx="210" cy="186" r="7" ${g} ${st}/>`
+    :`<path d="M180 146Q192 162 210 153 228 162 240 146L238 158Q226 170 210 162 194 170 182 158Z" ${g}/><path d="M210 162L218 190 210 236 202 190Z" ${g}/>`;
+  s+=`<path d="M186 176Q190 200 194 214M234 176Q230 200 226 214" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none"/>`;
+  // Unterteil
+  if (R) s+=M(`<path d="M186 238Q168 300 152 400 168 424 184 404 196 330 206 250Z" fill="url(#cl)" ${st}/><path d="M152 400Q168 424 184 404" stroke="url(#gd)" stroke-width="2.4" fill="none"/><path d="M178 282Q166 340 162 398" stroke="#fff" stroke-opacity=".13" stroke-width="3" fill="none"/>`)+`<path d="M200 246L220 246 228 360 210 392 192 360Z" fill="url(#cl2)" ${st}/><path d="M192 360L210 392 228 360" stroke="url(#gd)" stroke-width="2.4" fill="none"/>`;
+  if (P) s+=M(`<path d="M186 240Q170 264 168 300L192 312 204 250Z" fill="url(#mt2)" ${st}/><path d="M168 300L192 312 190 322 166 309Z" ${g}/><path d="M174 272L198 282" stroke="#0007" stroke-width="1.400"/>`)+`<path d="M200 248L220 248 224 330 210 352 196 330Z" fill="url(#cl2)" ${st}/><path d="M196 330L210 352 224 330" stroke="url(#gd)" stroke-width="2.200" fill="none"/>`;
+  if (Lr) s+=M(`<path d="M186 240Q166 280 164 336L178 348 200 258Z" fill="url(#cl)" ${st}/><path d="M164 336L178 348" stroke="url(#gd)" stroke-width="2.200"/>`)+`<path d="M198 248L222 248 216 300 210 308 204 300Z" fill="url(#cl2)" ${st}/>`;
+  s+=`<path d="M184 232Q210 246 236 232L238 246Q210 260 182 246Z" ${g}/><path d="M210 236L218 246 210 257 202 246Z" fill="${c.o}" stroke="#fff8" stroke-width=".8"/>`;
+  // Schultern
+  s+=M(P?`<path d="M190 126Q156 108 128 142 122 168 142 188 160 164 184 158Z" fill="url(#mt)" ${st}/><path d="M128 142Q114 124 104 122 110 146 124 166Z" ${g}/><path d="M132 158Q152 134 186 138" stroke="url(#gd)" stroke-width="2.600" fill="none"/><path d="M142 188Q130 176 126 170 128 198 148 210Q150 196 158 184Z" fill="url(#mt2)" ${st}/>`
+    :Lr?`<path d="M190 130Q164 122 148 146 146 164 156 176 168 160 184 156Z" fill="url(#cl2)" ${st}/><path d="M152 150Q166 138 186 140" stroke="url(#gd)" stroke-width="2" fill="none"/><path d="M156 176Q150 168 148 162 146 184 158 194Z" fill="url(#cl)" ${st}/>`
+    :`<path d="M190 128Q160 118 142 146 138 166 150 178 166 158 184 156Z" fill="url(#mt)" ${st}/><path d="M142 146Q132 138 120 142 130 152 138 166Z" ${g}/><path d="M146 160Q160 142 186 142" stroke="url(#gd)" stroke-width="2.2" fill="none"/>`);
+  s+=`<path d="M196 110Q210 120 224 110L229 128Q210 141 191 128Z" fill="url(#${P?'mt':'cl2'})" ${st}/><path d="M210 131l5 8-5 9-5-9z" fill="${c.o}" stroke="#fff8" stroke-width=".7"/></g>`;
+  // Kopf
+  s+=`<path d="M192 72Q191 ${F?96:94} ${F?203:201} 108 210 ${F?114:115} ${F?217:219} 108 229 ${F?96:94} 228 72 224 52 210 52 196 52 192 72Z" fill="url(#sk)"/><path d="M198 83q4.5-3.4 9 0q-4.5 2.8-9 0zM213 83q4.5-3.4 9 0q-4.5 2.8-9 0z" fill="#fff"/><circle cx="203" cy="83" r="1.9" fill="${c.a[1]}"/><circle cx="217.500" cy="83" r="1.9" fill="${c.a[1]}"/><path d="M197 77q5-3 10-.6M213 76.400q5-2.400 10 .6" stroke="${c.h[1]}" stroke-width="${F?1.3:2}" fill="none"/><path d="M206 101q4 ${F?2.4:.8} 8 0" stroke="${F?'#a04860':'#8a5048'}" stroke-width="1.700" fill="none" stroke-linecap="round"/><path d="M210 86l-1.500 7h3" stroke="#0003" fill="none"/>`;
+  s+=F?`<path d="M210 44Q186 42 184 72 180 110 172 140 168 180 174 210 184 186 188 150 192 110 193 84 198 74 210 66 222 74 227 84 228 110 232 150 236 186 246 210 252 180 248 140 240 110 236 72 234 42 210 44Z" fill="url(#hr)"/><path d="M194 52Q184 90 180 140M200 48Q190 66 190 92M226 52Q236 90 240 140M220 48Q230 66 230 92M210 46L210 64" stroke="#fff" stroke-opacity=".28" stroke-width="1.300" fill="none"/>`
+    :`<path d="M210 42Q184 40 186 74L190 96 193 82Q194 70 206 64 220 72 227 82L230 96 234 74Q236 40 210 42Z" fill="url(#hr)"/><path d="M196 50Q190 64 190 84M206 46Q198 56 197 66M222 49Q230 62 230 82" stroke="#fff" stroke-opacity=".25" stroke-width="1.300" fill="none"/>`;
+  s+=P?`<path d="M184 70Q184 40 210 36 236 40 236 70L228 64Q220 54 210 56 200 54 192 64Z" fill="url(#mt)" ${st}/><path d="M210 30L215 46 210 62 205 46Z" ${g} ${st}/><path d="M185 62Q166 46 164 20 178 30 192 44ZM235 62Q254 46 256 20 242 30 228 44Z" ${g} ${st}/>`
+    :Lr?`<path d="M186 66Q210 54 234 66L234 73Q210 61 186 73Z" fill="url(#cl2)" ${st}/><path d="M210 54l5 7-5 8-5-8z" fill="${c.o}" stroke="#fff8" stroke-width=".7"/>${c.k==='Assassin'?`<path d="M192 90Q210 98 228 90L226 104Q210 120 194 104Z" fill="url(#cl)" ${st}/>`:''}`
+    :`<path d="M186 58Q210 42 234 58L238 36 226 46 220 24 210 42 200 24 194 46 182 36Z" ${g} ${st}/><path d="M210 40l4 6-4 7-4-7z" fill="${c.o}"/>`;
+  // Waffen
+  const hx=F?276:283, glow=`<circle class="aura" cx="${hx+10}" cy="276" r="52" fill="url(#halo)"/>`, blade=(x,y,l,wd)=>`<path d="M${x-wd} ${y}L${x-wd*.8} ${y+l*.85} ${x} ${y+l} ${x+wd*.8} ${y+l*.85} ${x+wd} ${y}Z" fill="url(#st)" ${st}/><path d="M${x} ${y}L${x} ${y+l*.9}" stroke="${c.o}" stroke-width="${wd*.35}" opacity=".7"/>`;
+  s+={ orb:`${glow}<circle cx="${hx+12}" cy="274" r="21" fill="url(#orb)"/><path d="M${hx-14} 280Q${hx+12} 304 ${hx+38} 268M${hx-12} 266Q${hx+14} 248 ${hx+36} 282" stroke="url(#gd)" stroke-width="2.600" fill="none"/>`,
+    book:`${glow}<g transform="rotate(-10 ${hx+14} 262)"><path d="M${hx+14} 252Q${hx-4} 240 ${hx-26} 248L${hx-26} 284Q${hx-4} 276 ${hx+14} 288 ${hx+32} 276 ${hx+54} 284L${hx+54} 248Q${hx+32} 240 ${hx+14} 252Z" fill="#f6ecd4" ${st}/><path d="M${hx+14} 252L${hx+14} 288M${hx-18} 256l24 3M${hx-18} 264l24 3M${hx+22} 259l24-3M${hx+22} 267l24-3" stroke="${c.a[0]}" stroke-width="1.600"/><path d="M${hx-28} 286Q${hx-4} 278 ${hx+14} 291 ${hx+32} 278 ${hx+56} 286" stroke="url(#gd)" stroke-width="3" fill="none"/></g>`,
+    staff:`<path d="M${hx-2} 96L${hx+3} 96 ${hx+5} 560 ${hx-4} 560Z" ${g} ${st}/>${glow.replace('276"','84"')}<path d="M${hx} 116Q${hx-28} 92 ${hx-14} 58 ${hx-10} 84 ${hx} 92 ${hx+12} 84 ${hx+16} 58 ${hx+30} 92 ${hx} 116Z" ${g} ${st}/><circle cx="${hx}" cy="72" r="11" fill="url(#orb)"/>`,
+    mace:`<path d="M${hx-3} 200L${hx+3} 200 ${hx+4} 360 ${hx-4} 360Z" ${g} ${st}/><path d="M${hx} 146L${hx+20} 166 ${hx+16} 204 ${hx} 216 ${hx-16} 204 ${hx-20} 166Z" fill="url(#mt)" ${st}/><path d="M${hx} 146L${hx} 216M${hx-20} 166L${hx+16} 204M${hx+20} 166L${hx-16} 204" stroke="url(#gd)" stroke-width="2.400"/>`,
+    sword:`${blade(hx,318,190,9)}<path d="M${hx-26} 308Q${hx} 320 ${hx+26} 308L${hx+22} 319Q${hx} 328 ${hx-22} 319Z" ${g} ${st}/><path d="M${hx-3} 282h6v30h-6z" ${g}/><circle cx="${hx}" cy="279" r="5" fill="${c.o}"/>`,
+    great:`${blade(hx+2,318,236,17)}<path d="M${hx-34} 302Q${hx} 322 ${hx+36} 302L${hx+28} 322Q${hx} 334 ${hx-26} 322Z" ${g} ${st}/><path d="M${hx-2} 246h7v62h-7z" ${g}/><circle cx="${hx+1}" cy="243" r="7" fill="${c.o}"/>`,
+    dagger:[hx,420-hx].map(x=>`${blade(x,312,92,7)}<path d="M${x-15} 304L${x+15} 304 ${x+10} 314 ${x-10} 314Z" ${g} ${st}/><path d="M${x-3} 284h6v22h-6z" ${g}/>`).join(''),
+    bow:`<path d="M${hx+2} 150Q${hx+54} 220 ${hx+22} 300 ${hx+54} 380 ${hx+2} 450 ${hx+38} 380 ${hx+12} 306L${hx+12} 294Q${hx+38} 220 ${hx+2} 150Z" ${g} ${st}/><path d="M${hx+2} 150L${hx+2} 450" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><circle cx="${hx+17}" cy="300" r="5" fill="${c.o}"/>`,
+    fist:[1,-1].map(d=>`<g transform="translate(210 0) scale(${d} 1) translate(-210 0)"><path d="M${hx-22} 262L${hx+14} 256 ${hx+22} 296 ${hx+14} 328 ${hx-14} 330 ${hx-20} 300Z" fill="url(#mt)" ${st}/><path d="M${hx-21} 276L${hx+17} 270M${hx-14} 330l4 14 6-14 5 14 6-15 5 12 3-15" stroke="url(#gd)" stroke-width="3" fill="none"/><circle cx="${hx}" cy="294" r="6" fill="${c.o}"/></g>`).join('') }[wp];
+  if (wp==='sword'||wp==='mace') s+=`<path d="M128 220Q150 232 172 220 178 290 150 346 120 290 128 220Z" fill="url(#mt)" ${st}/><path d="M136 232Q150 238 164 232 168 284 150 326 131 284 136 232Z" fill="url(#cl)"/><path d="M150 244l8 22-8 36-8-36z" ${g}/>`;
+  return s;
+}
+
+const PORTRAIT = (s,k) => `https://profileimg.plaync.com/game_profile_images/aion2global/images?gameServerKey=${s}&charKey=${k}`;
+function archFigure(cls, sex, img, name, sub, label) {
+  const W='M88 250Q88 92 210 60 332 92 332 250V486H88Z', tg=(id,a,b,x=0,y=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0" style="stop-color:var(${a})"/><stop offset="1" style="stop-color:var(${b})"/></linearGradient>`;
+  const wings=`<defs>${tg('tw1','--w4','--w0')}${tg('tw2','--p2','--w2')}${tg('tw3','--p5','--p2')}${tg('tw4','--p5','--p3',1,0)}${grad('agd','#fff0c0','#a8742a',1,1)}<clipPath id="arch"><path d="${W}"/></clipPath><radialGradient id="abg" cx=".5" cy=".4"><stop offset="0" style="stop-color:var(--w5)"/><stop offset="1" stop-color="#07040c"/></radialGradient><linearGradient id="afd" x1="0" y1="0" x2="0" y2="1"><stop offset=".7" stop-color="#07040c" stop-opacity="0"/><stop offset="1" stop-color="#07040c" stop-opacity=".95"/></linearGradient></defs><g transform="translate(0 20)">${M(feathers({q:'#fff3'}).replace(/url\(#w(\d)\)/g,'url(#tw$1)'))}</g>`;
+  const c={...colors(cls),sex};
+  return `<svg viewBox="0 24 420 486" role="img" aria-label="${label}">${wings}<path d="${W}" fill="url(#abg)"/><g clip-path="url(#arch)"><g transform="translate(-105 62) scale(1.5)">${daeva(c).replace(/<(ellipse|circle) class="aura"[^>]*>/g,'')}</g>${img?`<rect x="88" y="60" width="244" height="426" fill="#07040c" class="pbg"/><image href="${img}" x="0" y="74" width="420" height="420" preserveAspectRatio="xMidYMid slice"/>`:''}<rect x="88" y="60" width="244" height="426" fill="url(#afd)"/></g>
+  <path d="${W}" fill="none" stroke="url(#agd)" stroke-width="5"/><path d="M98 252Q98 104 210 72 322 104 322 252V476H98Z" fill="none" stroke="url(#agd)" stroke-width="1" opacity=".7"/><path d="M210 38l11 20-11 20-11-20z" fill="url(#agd)"/><path d="M210 48l5 10-5 10-5-10z" style="fill:var(--lil)"/><path d="M76 486H344L330 502H90Z" fill="url(#agd)"/>
+  <text x="210" y="452" text-anchor="middle" style="font:400 30px Marcellus,Georgia,serif" fill="#fff">${name}</text><text x="210" y="473" text-anchor="middle" style="font:600 14px Mulish,sans-serif" fill="#dccff0">${sub}</text></svg>`;
+}
 
 </script>
 <script>
@@ -509,6 +869,25 @@ const arcStep = set => ARC_SETS[set][4];
 const SRC = {Titel:'Titles','Flügel':'Wings',Begleiter:'Pets',Spezieskenntnis:'Genus Insight',Monolith:'Monolith',Schrank:'Closet','Essen und Schriftrollen':'Food and scrolls','Passive und Stigma':'Passives and stigmas','Gruppen-Buff':'Group buff',Sonstiges:'Other'};
 const srcName = s => TR(s,SRC[s]||s);
 
+// ---- Daevanion-Brett: S.dn[Brett] = Nummern der gesetzten Knoten, S.dae[Brett] = daraus berechnete Werte ----
+const nodesOf = (S,b) => boardNodes(S.cls,DAE_BOARDS.indexOf(b));
+const allNodes = (S,b) => nodesOf(S,b).flatMap((n,i)=>n.start?[]:[i]);
+function setBoard(S, b, ids) { const N=nodesOf(S,b), o={}; for (const i of ids) for (const [k,v] of N[i].fx) o[k]=(o[k]||0)+v;
+  if (ids.length) { S.dn[b]=ids; S.dae[b]=o; } else { delete S.dn[b]; delete S.dae[b]; } }
+function reach(N, open) { const seen=new Set(N.flatMap((n,i)=>n.start?[i]:[])), q=[...seen]; while (q.length) for (const j of N[q.pop()].nb) if (open.has(j)&&!seen.has(j)) { seen.add(j); q.push(j); } return seen; }
+function pathTo(N, open, to) { const seen=reach(N,open), from={}, q=[...seen]; // kürzester Weg von den gesetzten Knoten zum Ziel
+  for (let h=0;h<q.length;h++) { if (q[h]===to) { const p=[]; for (let x=to;x!==undefined&&!seen.has(x);x=from[x]) p.push(x); return p; } for (const j of N[q[h]].nb) if (!seen.has(j)&&from[j]===undefined) { from[j]=q[h]; q.push(j); } } return []; }
+function toggleNode(S, b, i) { const N=nodesOf(S,b), open=new Set(S.dn[b]||[]); if (N[i].start) return; if (open.has(i)) { open.delete(i); const r=reach(N,open); for (const x of [...open]) if (!r.has(x)) open.delete(x); } else for (const x of pathTo(N,open,i)) open.add(x); setBoard(S,b,[...open].sort((a,b)=>a-b)); }
+
+// ---- Pets: S.pets[Nummer] = Stufe 1-3. Jedes Pet einer Art gibt dasselbe ----
+const PET_FX = {c:[{HPMax:10},{HPMax:20,Critical:1},{HPMax:30,Critical:2,STR:1}],f:[{},{WeaponAccuracy:1},{WeaponAccuracy:2,DEX:1}],n:[{},{CriticalResist:1},{CriticalResist:2,AGI:1}],v:[{},{ArmorEvasion:1},{ArmorEvasion:2,CON:1}],s:[{},{},{}]};
+const PET_SOULS = [0,5,30,105];
+const petSum = pets => { const o={}; for (const i in pets) { const f=PETS[i]&&pets[i]&&PET_FX[PETS[i].g][pets[i]-1]; for (const k in f) o[k]=(o[k]||0)+f[k]; } return o; };
+function setPets(S, pets) { // nach einem Import stecken die Hauptwerte der Pets schon in den angezeigten Punkten
+  if (S.who) { const a=petSum(S.pets), b=petSum(pets); for (const k of MAIN) { const d=(b[k]||0)-(a[k]||0); if (d) { S.attr[k]=(S.attr[k]||0)-d; if (!S.attr[k]) delete S.attr[k]; } } } S.pets=pets; }
+const ptCP = k => lineCP('weapon',{il:86,enhMax:15,tier:4},k,1,15)||0; // grobe Kampfkraft je Punkt, aus dem Sheet
+const petCP = (g,lv) => lv ? Object.entries(PET_FX[g][lv-1]).reduce((a,[k,v])=>a+v*ptCP(k),0) : 0;
+
 // ---- Summen ----
 function totals(S, opt={}) {
   const t = {}, src = opt.src ? {} : null;
@@ -531,6 +910,7 @@ function totals(S, opt={}) {
   S.arc.forEach((a,i)=>{ if (!a||!ARC_DEITY[i][a.set]) return; cnt[a.set]=(cnt[a.set]||0)+1; const d=ARC_DEITY[i][a.set].split(','); for (const k of d) add(k,(ARC_GRADE[a.grade][1]+arcStep(a.set)*a.enh)/d.length,TR('Arkana','Arcana')); });
   for (const set in cnt) for (const [n,,,v,cond] of ARC_BONUS[set]) if (cnt[set]>=n && (!cond||S.arcCond)) for (const k in v) add(k,v[k],TR('Arkana-Set '+ARC_SETS[set][3],'Arcana set '+ARC_SETS[set][1]));
   for (const b in S.dae) for (const k in S.dae[b]) add(k,S.dae[b][k],'Daevanion '+b);
+  { const p=petSum(S.pets); for (const k in p) add(k,p[k],'Pets'); }
   for (const k in S.attr) add(k,S.attr[k],TR('Zusatzpunkte','Extra points'));
   for (const e of S.extra) add(e[1],e[2],srcName(e[0]));
   if (S.shard) { add('AmplifySealStone',S.shard*500,TR('Siegelstein','Power Shard')); add('SealStoneAddDamage',S.shard*10,TR('Siegelstein','Power Shard')); }
@@ -588,7 +968,7 @@ function randomLines(S, slotId) { // Chancen aus dem Sheet; nicht gelistete Stat
 const rollValue = ([lo,hi]) => { const s=pick(Array.from({length:20},(_,i)=>[i,Math.pow(.83,i)])); return Math.round(lo+(hi-lo)*s/19); };
 
 // ---- Zustand ----
-const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},extra:[],shard:0,target:{mode:'boss',pos:'side',crit:50}});
+const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],shard:0,target:{mode:'boss',pos:'side',crit:50}});
 const newGear = it => ({on:true,item:it.id,enh:it.enhMax,amp:0,lines:[],fuse:false,ms:[]});
 function swapItem(S, id, it) { // anderes Teil in denselben Slot: Steine, Fusion und Roll-Qualität mitnehmen
   const old=S.gear[id], n=newGear(it), P=pool(id,it), o=old&&findItem(id,old.item,S.cls); if (!old) return n;
@@ -616,18 +996,21 @@ function clean(o) {
   for (const s of SLOTS) { const g=o.gear&&o.gear[s.id]; if (!g) continue; const it=findItem(s.id,String(g.item).slice(0,900),S.cls); if (!it) continue; const P=pool(s.id,it);
     S.gear[s.id]={on:!!g.on,item:it.id,enh:Math.round(num(g.enh,0,it.enhMax)),amp:Math.round(num(g.amp,0,it.ampMax)),fuse:!!g.fuse&&it.fuse,
       lines:(Array.isArray(g.lines)?g.lines:[]).slice(0,7).map(l=>!Array.isArray(l)?null:l[0]==='SKILL'?['SKILL',1]:own(P,l[0])?[l[0],Math.round(num(l[1],P[l[0]][0],P[l[0]][1]))]:null),
+      ...(/^\w{3,80}$/.test(g.ic)?{ic:g.ic}:{}),
       ms:(Array.isArray(g.ms)?g.ms:[]).slice(0,it.sock).map(m=>Array.isArray(m)&&own(MS,m[0])&&MS[m[0]][m[1]]&&MS[m[0]][m[1]][m[2]]?[m[0],+m[1],+m[2]]:null)}; }
   for (const k of [...MAIN,...DEITY]) { const v=num(o.attr&&o.attr[k],-2000,2000); if (v) S.attr[k]=v; }
   if (Array.isArray(o.pan)) S.pan=S.pan.map((_,i)=>PAN.some(p=>p.id===o.pan[i]&&p.t===(i?i<5?'S':'F':'L'))?o.pan[i]:null);
   if (Array.isArray(o.arc)) S.arc=S.arc.map((_,i)=>{const a=o.arc[i]; return a&&own(ARC_DEITY[i],a.set)&&own(ARC_GRADE,a.grade)?{set:+a.set,grade:+a.grade,enh:Math.round(num(a.enh,0,ARC_GRADE[a.grade][2]))}:null;});
   const B=S.cls==='Fighter'?DAE.Fighter:DAE.std;
   for (const b of DAE_BOARDS) for (const k in B[b]) { const v=num(o.dae&&o.dae[b]&&o.dae[b][k],0,B[b][k]); if (v) (S.dae[b]??={})[k]=v; }
+  for (const b of DAE_BOARDS) { const N=nodesOf(S,b), a=o.dn&&o.dn[b]; if (Array.isArray(a)) setBoard(S,b,[...new Set(a)].filter(i=>N[i]&&!N[i].start).sort((x,y)=>x-y)); else if (S.dae[b]&&Object.keys(B[b]).every(k=>S.dae[b][k]===B[b][k])) S.dn[b]=allNodes(S,b); }
+  for (const i in o.pets||{}) if (PETS[i]&&[1,2,3].includes(+o.pets[i])) S.pets[i]=+o.pets[i];
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);
-  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120)};
+  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):''};
   return S;
 }
 function switchClass(S, cls) { if (S.cls!==cls) delete S.who; S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
-  const B=cls==='Fighter'?DAE.Fighter:DAE.std; for (const b in S.dae) for (const k in S.dae[b]) { if (!B[b][k]) delete S.dae[b][k]; else S.dae[b][k]=Math.min(S.dae[b][k],B[b][k]); } }
+  for (const b in S.dn) setBoard(S,b,S.dn[b]); }
 
 </script>
 <script>
@@ -661,7 +1044,7 @@ function optimize(S0, goal, what) {
     const it=L.find(i=>cur&&i.fam===cur.fam&&i.il===L[0].il)||L[0]; S.gear[s.id]={...newGear(it),ms:g?g.ms.slice(0,it.sock):[]}; }
   const G=gearOn(S), sk=what.ms?stoneKeys(S):[];
   if (what.enh) for (const [,g,it] of G) if (!it.custom) { g.enh=it.enhMax; g.amp=it.ampMax; }
-  if (what.dae) S.dae=copyS(daeOf(S));
+  if (what.dae) for (const b of DAE_BOARDS) setBoard(S,b,allNodes(S,b));
   if (what.pan) S.pan=bestPan(S);
   if (what.arc) S.arc=bestArcana(S);
   for (let pass=0;pass<2;pass++) for (const [id,g,it] of G) {
@@ -692,7 +1075,8 @@ function nextSteps(S, goal='dmg') {
     if (it.sock&&goal==='dmg') { const T=copyS(S), m=bestStones(T,id,sk); go(id,w,TR('Steine: ','Stones: ')+[...new Set(m.filter(Boolean).map(x=>nm(x[0])))].join(', '),X=>{X.gear[id].ms=m},TR('alle Fassungen mit Höchstwert','all sockets at top value')); } }
   if (goal==='dmg') { const arc=bestArcana(S); go(null,TR('Arkana','Arcana'),TR('Beste Kombination auf +5: ','Best combination at +5: ')+Object.entries(arc.reduce((a,x)=>(a[x.set]=(a[x.set]||0)+1,a),{})).map(([k,n])=>n+'× '+TR(ARC_SETS[k][2],ARC_SETS[k][0])).join(', '),T=>{T.arc=arc});
     if (!S.who) { const p=bestPan(S); go(null,'Pantheon',TR('Beste Stücke einsetzen','Use the best pieces'),T=>{T.pan=p}); }
-    const D=daeOf(S); for (const b of DAE_BOARDS) go(null,'Daevanion',TR(`${b} voll ausbauen`,`Complete ${b}`),T=>{T.dae[b]={...D[b]}}); }
+    for (const b of DAE_BOARDS) { const w=bestWay(S,b); if (w) go(null,'Daevanion',TR(`${b}, ${w.p.length} Punkte bis ${w.t}`,`${b}, ${w.p.length} points to ${w.t}`),T=>setBoard(T,b,[...(T.dn[b]||[]),...w.p].sort((x,y)=>x-y))); }
+    const P=petPlan(S)[0]; if (P) go(null,'Pets',TR(`${PETS[P.i].de} auf Stufe 3`,`${PETS[P.i].en} to level 3`),T=>{T.pets[P.i]=3},TR(`${P.souls} Seelen`,`${P.souls} souls`)); }
   return out.sort((a,b)=>b.d-a.d);
 }
 // Note je Teil: Roll-CP der Linien im Verhältnis zum besten möglichen Ergebnis auf genau diesem Teil
@@ -709,6 +1093,14 @@ function rollWeights(id, it, used) {
   if (sh.SKILL) w.push(['SKILL',Math.max(5,100-w.reduce((a,x)=>a+x[1],0))]);
   return w.filter(x=>!used.includes(x[0]));
 }
+// Daevanion: der Weg mit dem meisten Schaden je Punkt
+function bestWay(S, b) { const N=nodesOf(S,b), open=new Set(S.dn[b]||[]), base=score(S,'dmg'), nm=k=>TR(STAT[k][0],STAT[k][1]); let best=null;
+  if (S.dae[b]&&!S.dn[b]) return null;
+  N.forEach((n,i)=>{ if (n.start||open.has(i)||!n.fx.length) return; const p=pathTo(N,open,i); if (!p.length||p.length>14) return; const add=p.flatMap(x=>N[x].fx), d=(index(totals(S,{add}),S.target)/base-1)/p.length; if (d>1e-7&&(!best||d>best.d)) best={d,p,t:n.fx.map(f=>nm(f[0])).join(', ')}; });
+  return best; }
+// Pets nach Kampfkraft je Seele; nur was man in der eigenen Fraktion oder im Abgrund findet
+const petHere = (S,p) => p.r!=='-'&&(p.r.includes('X')||p.r.includes('B')||p.r.includes(S.race==='L'?'V':'A'));
+function petPlan(S) { return PETS.flatMap((p,i)=>{ const lv=S.pets[i]||0; if (lv===3||p.g==='s'||!petHere(S,p)) return []; const cp=petCP(p.g,3)-petCP(p.g,lv), souls=105-PET_SOULS[lv]; return [{i,cp,souls}]; }).sort((a,b)=>b.cp/b.souls-a.cp/a.souls); }
 
 </script>
 <script>
@@ -716,17 +1108,18 @@ function rollWeights(id, it, used) {
 // J(pfad) liefert JSON. Läuft unverändert im Relay (api/nc.js) und im Lesezeichen auf aion2.plaync.com.
 async function grab(J, region, server, id) {
   const c=encodeURIComponent(decodeURIComponent(id)), q=l=>`region=${region}&lang=${l}&serverId=${server}&characterId=${c}`, A='/api/character/';
-  const [i,e,de]=await Promise.all([J(A+'info?'+q('en-US')),J(A+'equipment?'+q('en-US')),J(A+'equipment?'+q('de-DE')).catch(()=>null)]);
+  let [i,e,de]=await Promise.all([J(A+'info?'+q('en-US')),J(A+'equipment?'+q('en-US')),J(A+'equipment?'+q('de-DE')).catch(()=>null)]);
+  for (let n=0;n<2&&!(i.profile&&i.profile.combatPower);n++) { await new Promise(r=>setTimeout(r,1500)); i=await J(A+'info?'+q('en-US')); } // NC liefert die Kampfkraft manchmal erst beim zweiten Mal
   const list=e.equipment.equipmentList||[], names={}; for (const x of de&&de.equipment&&de.equipment.equipmentList||[]) names[x.slotPos]=x.name;
-  const boards=(i.daevanion&&i.daevanion.boardList||[]).filter(b=>b.openNodeCount), it=[], dae={}, jobs=[];
-  for (const x of list) { const row={p:x.slotPosName,n:x.name,d:names[x.slotPos]||x.name,g:x.grade,e:x.enchantLevel||0,a:x.exceedLevel||0}; it.push(row);
+  const boards=(i.daevanion&&i.daevanion.boardList||[]).filter(b=>b.openNodeCount), it=[], dae={}, dn={}, jobs=[];
+  for (const x of list) { const row={p:x.slotPosName,n:x.name,d:names[x.slotPos]||x.name,g:x.grade,e:x.enchantLevel||0,a:x.exceedLevel||0,i:String(x.icon||'').split('/').pop().replace(/^Icon_|\.png.*$/g,'')}; it.push(row);
     if (!/^(Arcana|Rune|Belt|Amulet)/.test(x.slotPosName)) jobs.push(async()=>{ const d=await J(A+`equipment/item?${q('en-US')}&id=${x.id}&slotPos=${x.slotPos}&enchantLevel=${row.e}&exceedLevel=${row.a}`);
       row.l=d.level; row.m=(d.mainStats||[]).map(m=>[m.id,m.minValue||'',m.value,m.extra||'0']); row.s=(d.subStats||[]).map(s=>[s.id,s.value,s.added?1:0]); row.k=(d.subSkills||[]).map(s=>s.added?1:0); row.t=(d.magicStoneStat||[]).map(s=>[s.id,s.value]); }); }
-  for (const b of boards) jobs.push(async()=>{ const d=await J(A+`daevanion/detail?${q('en-US')}&boardId=${b.id}`); dae[b.name]=(d.openStatEffectList||[]).map(x=>x.desc); });
+  for (const b of boards) jobs.push(async()=>{ const d=await J(A+`daevanion/detail?${q('en-US')}&boardId=${b.id}`); dae[b.name]=(d.openStatEffectList||[]).map(x=>x.desc); dn[b.name]=(d.nodeList||[]).filter(n=>n.open&&/^(Stat|SkillLevel)$/.test(n.type)).map(n=>n.row.toString(36)+n.col.toString(36)).join(''); });
   await Promise.all([0,1,2,3].map(async()=>{ while (jobs.length) await jobs.shift()(); }));
   const p=i.profile;
-  return {v:1,n:p.characterName,cls:p.className,race:p.raceId,lv:p.characterLevel,cp:p.combatPower,sv:p.serverName,r:region,s:server,id:c,
-    st:Object.fromEntries((i.stat&&i.stat.statList||[]).map(s=>[s.type,s.value])), ti:(i.title&&i.title.titleList||[]).flatMap(t=>[...(t.equipStatList||[]),...(t.statList||[])].map(x=>x.desc)), it, dae};
+  return {v:1,n:p.characterName,cls:p.className,race:p.raceId,lv:p.characterLevel,cp:p.combatPower,sv:p.serverName,r:region,s:server,id:c,g:p.gender===2||p.genderName==='Female'?'f':'m',img:(String(p.profileImage||'').match(/charKey=(\d+)/)||[])[1]||'',
+    st:Object.fromEntries((i.stat&&i.stat.statList||[]).map(s=>[s.type,s.value])), ti:(i.title&&i.title.titleList||[]).flatMap(t=>[...(t.equipStatList||[]),...(t.statList||[])].map(x=>x.desc)), it, dae, dn};
 }
 if (typeof module!=='undefined') module.exports=grab;
 
@@ -739,9 +1132,9 @@ const EN_KEY = Object.fromEntries(Object.entries(STAT).map(([k,v])=>[v[1].toLowe
 const ncVal = (k,v) => { const x=parseFloat(String(v).replace(/[+,\s]/g,'')); return Math.round(STAT[k][2]==='p'&&String(v).includes('%')?x*100:x); };
 const ncDesc = s => { const m=String(s).match(/^(.+?)\s*([+-][\d.,]+\s*%?)$/), k=m&&EN_KEY[m[1].trim().toLowerCase()]; return k?[k,ncVal(k,m[2])]:null; };
 const nearStone = (k,v) => { let b=null; (MS[k]||[]).forEach((q,t)=>q&&q.forEach((x,i)=>{ const d=Math.abs(x-v); if (!b||d<b[0]) b=[d,t,i]; })); return b?[k,b[1],b[2]]:null; };
-function fromNC(d, target) { // -> {S, miss:[Texte, die nicht zugeordnet werden konnten]}
+function fromNC(d, target, pets) { // -> {S, miss:[Texte, die nicht zugeordnet werden konnten]}
   const c=d&&CLS.find(c=>c[2]===d.cls); if (!c) return null;
-  const S=emptyState(c[0]), miss=[], bare=s=>s.replace(/ \(PvP\)| \(PvE\)/,'').toLowerCase(); S.race=+d.race===1?'L':'D'; if (target) S.target={...target};
+  const S=emptyState(c[0]), miss=[], bare=s=>s.replace(/ \(PvP\)| \(PvE\)/,'').toLowerCase(); S.race=+d.race===1?'L':'D'; if (target) S.target={...target}; if (pets) S.pets={...pets};
   for (const x of d.it||[]) {
     if (/^Arcana/.test(x.p)) { const i=ARC_TYPES.findIndex(t=>x.n.startsWith(t[0]+' ')), set=Object.keys(ARC_SETS).find(k=>x.n.endsWith(' '+ARC_SETS[k][0])), g=NC_GRADE[x.g];
       if (i>=0&&set&&ARC_DEITY[i][set]&&ARC_GRADE[g]) S.arc[i]={set:+set,grade:g,enh:Math.min(x.e,ARC_GRADE[g][2])}; else miss.push(x.n); continue; }
@@ -754,13 +1147,15 @@ function fromNC(d, target) { // -> {S, miss:[Texte, die nicht zugeordnet werden 
     const P=pool(id,it), top=(k,v)=>!it.custom&&P[k]&&STAT[k][2]==='p'&&P[k][1]>v&&P[k][1]-v<10?P[k][1]:v; // NC rundet auf eine Nachkommastelle
     const ln=a=>[...subs.filter(s=>s[2]===a).map(s=>[s[0],top(s[0],ncVal(s[0],s[1]))]),...sk.filter(z=>z===a).map(()=>['SKILL',1])], own=ln(0).slice(0,it.lines);
     while (ln(1).length&&own.length<it.lines) own.push(null);
-    S.gear[id]={on:true,item:it.id,enh:x.e,amp:x.a,fuse:it.fuse&&ln(1).length>0,lines:[...own,...(it.fuse?ln(1).slice(0,1):[])],ms:(x.t||[]).slice(0,it.sock).map(([k,v])=>nearStone(k,ncVal(k,v)))};
+    const own0=itemIcon(SLOT[id].type,SLOT[id].pool,c[3],it);
+    S.gear[id]={...(x.i&&x.i!==own0?{ic:x.i}:{}),on:true,item:it.id,enh:x.e,amp:x.a,fuse:it.fuse&&ln(1).length>0,lines:[...own,...(it.fuse?ln(1).slice(0,1):[])],ms:(x.t||[]).slice(0,it.sock).map(([k,v])=>nearStone(k,ncVal(k,v)))};
   }
   for (const b in d.dae||{}) { if (!DAE_BOARDS.includes(b)) { miss.push(b); continue; } for (const t of d.dae[b]) { const e=ncDesc(t); if (e) (S.dae[b]??={})[e[0]]=e[1]; else miss.push(t); } }
+  for (const b in d.dn||{}) if (DAE_BOARDS.includes(b)) { const at={}; nodesOf(S,b).forEach((n,i)=>at[n.r.toString(36)+n.c.toString(36)]=i); setBoard(S,b,(d.dn[b].match(/../g)||[]).map(x=>at[x]).filter(i=>i!==undefined).sort((x,y)=>x-y)); }
   const ti={}; for (const t of d.ti||[]) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; else miss.push(t); } for (const k in ti) S.extra.push(['Titel',k,ti[k]]);
   const src=totals(S,{src:1}).src; // Rest zu den angezeigten Punkten: Pantheon, Spezieskenntnis usw.
-  for (const k of [...MAIN,...DEITY]) { const r=(+(d.st||{})[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0); if (r) S.attr[k]=r; }
-  S.who={n:d.n,sv:d.sv,cp:d.cp,r:d.r,s:d.s,id:d.id};
+  if (Object.values(d.st||{}).some(v=>+v)) for (const k of [...MAIN,...DEITY]) { const r=(+(d.st||{})[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0); if (r) S.attr[k]=r; }
+  S.who={n:d.n,sv:d.sv,cp:d.cp,r:d.r,s:d.s,id:d.id,g:d.g,img:d.img};
   return {S:clean(S),miss:[...new Set(miss)]};
 }
 
@@ -789,26 +1184,13 @@ const WI = { Sword:'M12 2l2 4v10h-4V6zM7 16h10M12 16v6', Greatsword:'M12 1l4 5-1
 const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const icon = s => ico(s.type==='w' ? WI[clsOf(S.cls)[3]] : IC[s.id.replace(/\d$/,'')]);
 
-// ---- Figur: jedes Teil leuchtet, wenn es angelegt ist ----
-function figure() {
-  const on = id => S.gear[id] && S.gear[id].on;
-  const c = (id,d,col,hi) => `<path data-a="pick" data-k="${id}" d="${d}" style="cursor:pointer" ${on(id)?`fill="${col}" stroke="${sel===id?'var(--hit)':hi||'var(--ps)'}" stroke-width="${sel===id?2.4:1}"`:`fill="transparent" stroke="${sel===id?'var(--hit)':'var(--off)'}" stroke-dasharray="4 3"`}><title>${sn(SLOT[id])}</title></path>`;
-  const feather = (x,y,l,a,f) => `<path transform="rotate(${a} ${x} ${y})" d="M${x} ${y}c-9 ${l*.3} -9 ${l*.75} 0 ${l}c9 ${-l*.25} 9 ${-l*.7} 0 ${-l}" fill="${f}"/>`;
-  const wing = [[30,178],[48,182],[66,176],[84,158],[101,132],[118,100]].map(([a,l],i)=>feather(88,122,l,a,`var(--w${i})`)).join('');
-  const W = { Sword:'M171 92l6 12-3 108h-7l-3-108zM158 212h25v6h-25zM167 218h7v22h-7z', Greatsword:'M170 62l12 20-6 132h-12l-6-132zM152 214h36v7h-36zM166 221h8v32h-8z', Dagger:'M170 150l7 12-4 52h-6l-4-52zM160 214h20v5h-20zM167 219h6v18h-6z', Bow:'M160 110c34 24 34 170 0 196c20-34 20-160 0-196M159 110h2v196h-2z', Magicbook:'M150 196l20 6 20-6v34l-20 7-20-7zM169 202h2v34h-2z', Orb:'M170 186a20 20 0 100 40 20 20 0 000-40M146 222c10 20 38 20 48 0c-6 28-42 28-48 0', Mace:'M170 100l14 10v20l-14 10-14-10v-20zM167 140h6v104h-6z', Staff:'M167 96h6v220h-6zM170 62a15 15 0 100 30 15 15 0 000-30M146 72c0 32 48 32 48 0c8 42-56 42-48 0', Gauntlet:'M154 198h32l6 16-6 26h-32l-6-26z' }[clsOf(S.cls)[3]];
-  return `<svg viewBox="0 0 200 430" role="img" aria-label="${TR('Figur mit angelegter Ausrüstung','Figure wearing the equipped gear')}"><g>${wing}</g><g transform="matrix(-1 0 0 1 200 0)">${wing}</g>
-  ${c('cape','M72 108Q40 250 50 392L74 382 100 398 126 382 150 392Q160 250 128 108Z','var(--p1)','var(--p3)')}
-  <g fill="var(--skin)"><circle cx="100" cy="66" r="21"/><path d="M93 84h14v18H93zM76 104h48l-5 92H81zM74 106l-14 8-16 84 12 4 24-72zM126 106l14 8 16 84-12 4-24-72zM80 194h40l6 170h-20l-6-130-6 130H74z"/></g>
-  ${c('pants','M79 200H121L127 312H107L100 232 93 312H73Z','var(--p2)')}${c('boots','M73 306H94L93 372H64Q64 360 73 354ZM127 306H106L107 372H136Q136 360 127 354Z','var(--p3)')}
-  ${c('chest','M74 104Q100 114 126 104L121 190H79Z','var(--p4)')}${c('gloves','M45 176L63 182 58 212H42ZM155 176L137 182 142 212H158Z','var(--p3)')}
-  ${c('shoulder','M84 100Q52 92 46 128Q66 132 78 120ZM116 100Q148 92 154 128Q134 132 122 120Z','var(--p5)')}${c('belt','M78 186H122V202H78Z','var(--gold)','var(--gold2)')}
-  ${c('helm','M76 70Q72 32 100 26Q128 32 124 70L115 76Q116 52 100 52 84 52 85 76ZM78 50L62 30 84 40ZM122 50L138 30 116 40Z','var(--p5)')}
-  ${c('neck','M88 100Q100 120 112 100L108 98Q100 110 92 98Z','var(--gold)','var(--gold2)')}${c('amulet','M100 118l8 11-8 11-8-11z','var(--gem)','var(--gem2)')}
-  ${c('ear1','M77 76l4 7-4 7-4-7z','var(--gold)','var(--gold2)')}${c('ear2','M123 76l4 7-4 7-4-7z','var(--gold)','var(--gold2)')}${c('brace1','M46 166L66 172 64 179 44 173Z','var(--gold)','var(--gold2)')}${c('brace2','M154 166L134 172 136 179 156 173Z','var(--gold)','var(--gold2)')}
-  ${c('ring1','M50 214a5 5 0 100 10 5 5 0 000-10z','var(--gold)','var(--gold2)')}${c('ring2','M150 214a5 5 0 100 10 5 5 0 000-10z','var(--gold)','var(--gold2)')}
-  ${c('guard','M30 170l20 8v24c0 18-10 26-20 30c-10-4-20-12-20-30v-24z','var(--p6)')}${c('weapon',W,'var(--wpn)','var(--hit)')}
-  ${c('rune1','M16 90l8-7 8 7-3 13h-10z','var(--gem)','var(--gem2)')}${c('rune2','M168 30l8-7 8 7-3 13h-10z','var(--gem)','var(--gem2)')}</svg>`;
-}
+// ---- Bilder ----
+const pic = n => n?`<img src="${NC_IMG}${n}.png" alt="" loading="lazy" decoding="async">`:'';
+const gearPic = (s,g,it) => { const n=g&&g.ic||it&&itemIcon(s.type,s.pool,clsOf(S.cls)[3],it); return n?pic('Icon_'+n):''; };
+const petPic = p => pic(p.ic[0]==='!'?p.ic.slice(1):'UT_Vehicle_Portrait_'+p.ic);
+const arcPic = (i,a) => a?pic(`Icon_Arcana_Card_${ARC_PIC[i]}_${['','c','r','l','u'][a.grade]}_${ARC_IMG[a.set]}`):'';
+document.addEventListener('error',e=>{ const t=e.target; if (t.tagName==='IMG') t.remove(); else if (t.tagName==='image') { const b=t.parentNode.querySelector('.pbg'); if (b) b.remove(); t.remove(); } },true); // fehlt ein Bild, bleibt das Symbol darunter stehen
+const figure = () => { const w=S.who; return archFigure(S.cls,w&&w.g,w&&w.img?PORTRAIT(w.s,w.img):'',w?esc(w.n):cname(S.cls),w?w.cp?`${TR('Kampfkraft','Combat Power')} ${nf(w.cp)}`:esc(w.sv):TR('Dein Build','Your build'),TR('Dein Charakter','Your character')); };
 
 // ---- Auswahl-Listen ----
 const GRP = { main:['Hauptwerte','Primary stats'], deity:['Gottheitswerte','Deity stats'], off:['Angriff','Offense'], def:['Verteidigung','Defense'], pve:['PvE und Boss','PvE and boss'], pvp:['PvP','PvP'], misc:['Sonstiges','Other'] };
@@ -819,16 +1201,16 @@ const opt = (v,t,cur) => `<option value="${esc(v)}"${String(v)===String(cur)?' s
 function vGear() {
   const fams = items('helm',S.cls).map(i=>[i.id,TR(setName(i.fam),i.name.replace(' Helm','')),i.il]);
   return `<div class="tools"><select id="setfam" aria-label="Set">${fams.map(f=>opt(f[0],`${f[1]} (${TR('Gegenstandsstufe','Item level')} ${f[2]})`,'Splendent Noble Dragon Lord|126')).join('')}</select><button class="p" data-a="set" id="setgo">${TR('Ganzes Set anlegen','Equip full set')}</button><button data-a="alloff" id="alloff">${TR('Alles ausziehen','Unequip all')}</button><button data-a="allon" id="allon">${TR('Alles anziehen','Equip all')}</button></div>
-  <div class="gear"><div class="doll"><div class="fig" id="fig">${figure()}</div>${SLOTS.map(slotCard).join('')}</div><section class="ed" id="ed" aria-label="${TR('Gegenstand bearbeiten','Edit item')}">${editor()}</section></div>`;
+  <div class="gear"><div class="doll"><div class="fig" id="fig">${figure()}</div>${SLOTS.map(slotCard).join('')}<div class="arcs">${S.arc.map((a,i)=>`<button data-a="tab" data-k="arkana" id="ar-${i}" title="${TR('Arkana bearbeiten','Edit Arcana')}">${arcPic(i,a)}<span>${TR(ARC_TYPES[i][1],ARC_TYPES[i][0])}${a?` <b>+${a.enh}</b>`:''}</span></button>`).join('')}</div></div><section class="ed" id="ed" aria-label="${TR('Gegenstand bearbeiten','Edit item')}">${editor()}</section></div>`;
 }
 function slotCard(s) {
   const g=S.gear[s.id], it=g&&findItem(s.id,g.item,S.cls), on=g&&g.on, q=it&&gradeOf(S,s.id);
-  return `<div class="slot ${s.side?'r':'l'}${on?' on':''}${sel===s.id?' sel':''}"><button class="pick" data-a="pick" data-k="${s.id}" id="p-${s.id}" title="${sn(s)}"><i class="ic${it?' q'+it.grade:''}">${icon(s)}</i><span><b class="${it?'g'+it.grade:''}">${it?esc(iname(it)):sn(s)}</b><small>${it?`${q?`<b class="gr${q.g[0]}">${q.g}</b> `:''}${TR('Stufe','Level')} ${it.il}${g.enh?' +'+g.enh:''}${g.amp?'/'+g.amp:''}`:TR('leer','empty')}</small></span></button>
-  ${it?`<button class="tog" data-a="tog" data-k="${s.id}" id="t-${s.id}" role="switch" aria-checked="${!!on}" aria-label="${sn(s)}: ${on?TR('ausziehen','unequip'):TR('anziehen','equip')}"><i></i></button>`:''}</div>`;
+  return `<div class="slot ${s.side?'r':'l'}${on?' on':''}${sel===s.id?' sel':''}"><button class="pick" data-a="pick" data-k="${s.id}" id="p-${s.id}" title="${sn(s)}"><i class="ic${it?' q'+it.grade:''}">${icon(s)}${gearPic(s,g,it)}${g&&g.enh?`<u>+${g.enh}</u>`:''}</i><span><b class="${it?'g'+it.grade:''}">${it?esc(iname(it)):sn(s)}</b><small>${it?`${TR('Stufe','Level')} ${it.il}${g.amp?TR(', Zenit +',', Amp +')+g.amp:''}`:TR('leer','empty')}</small></span></button>
+  ${q?`<b class="qg gr${q.g[0]}" title="${TR('Note der Seelenbindung','Soul binding grade')}">${q.g}</b>`:''}${it?`<button class="tog" data-a="tog" data-k="${s.id}" id="t-${s.id}" role="switch" aria-checked="${!!on}" aria-label="${sn(s)}: ${on?TR('ausziehen','unequip'):TR('anziehen','equip')}"><i></i></button>`:''}</div>`;
 }
 function editor() {
   const s=SLOT[sel], g=S.gear[sel], L=items(sel,S.cls), it=g&&findItem(sel,g.item,S.cls);
-  let h = `<h3><span>${sn(s)}</span>${it?esc(iname(it)):TR('Nichts ausgewählt','Nothing selected')}</h3>
+  let h = `<div class="edh">${it?`<i class="ic q${it.grade}">${icon(s)}${gearPic(s,g,it)}</i>`:''}<h3><span>${sn(s)}</span>${it?esc(iname(it)):TR('Nichts ausgewählt','Nothing selected')}</h3></div>
   <div class="sec" style="margin-top:12px"><label class="s" for="e-item">${TR('Gegenstand','Item')}</label><select id="e-item" data-c="item">${opt('',TR('— leer —','— empty —'),g?g.item:'')}${it&&it.custom?opt(it.id,`${it.il} · ${iname(it)}`,it.id):''}${L.map(i=>opt(i.id,`${i.il} · ${iname(i)}`,g?g.item:'')).join('')}</select></div>`;
   if (!it) return h+`<p class="s" style="margin-top:12px">${TR('Wähle einen Gegenstand, dann erscheinen Verstärkung, Rolls und Steine.','Pick an item to see enhancement, rolls and stones.')}</p>`;
   h += `<div class="two">${it.custom?`<p class="s">${TR(`Importiert, Werte samt +${g.enh}.`,`Imported, stats include +${g.enh}.`)}</p>`:`<div class="f"><span><label for="e-enh">${TR('Verstärkung','Enhancement')}</label><b id="o-enh">+${g.enh}</b></span><input type="range" id="e-enh" data-r="enh" min="0" max="${it.enhMax}" value="${g.enh}"></div>`}
@@ -871,17 +1253,66 @@ function vPan() {
 function vArc() {
   const cnt={}; S.arc.forEach(a=>{if(a)cnt[a.set]=(cnt[a.set]||0)+1});
   return `<div class="box"><h2>${TR('Arkana','Arcana')}</h2><div class="tools" style="margin:12px 0 0"><select id="arcset" aria-label="${TR('Arkana-Set','Arcana set')}">${Object.entries(ARC_SETS).map(([k,v])=>opt(k,TR(`Set ${v[2]} (${v[3]})`,`${v[0]} set (${v[1]})`),5)).join('')}</select><button class="p" data-a="arcall" id="arcall">${TR('Ganzes Set einsetzen','Use full set')}</button><button data-a="arcclr" id="arcclr">${TR('Leeren','Clear')}</button></div>
-  <div class="grid">${ARC_TYPES.map(([en,de],i)=>{const a=S.arc[i]; return `<div class="q"><label for="c-${i}">${TR(de,en)}</label><select id="c-${i}" data-c="arc" data-i="${i}">${opt('',TR('— leer —','— empty —'),a?a.set:'')}${Object.keys(ARC_DEITY[i]).map(k=>opt(k,`${TR(ARC_SETS[k][2],ARC_SETS[k][0])} · ${ARC_DEITY[i][k].split(',').map(d=>nm(d).split(' [')[0]).join(' + ')}`,a?a.set:'')).join('')}</select>
+  <div class="grid">${ARC_TYPES.map(([en,de],i)=>{const a=S.arc[i]; return `<div class="q arq"><i class="ap">${arcPic(i,a)}</i><label for="c-${i}">${TR(de,en)}</label><select id="c-${i}" data-c="arc" data-i="${i}">${opt('',TR('— leer —','— empty —'),a?a.set:'')}${Object.keys(ARC_DEITY[i]).map(k=>opt(k,`${TR(ARC_SETS[k][2],ARC_SETS[k][0])} · ${ARC_DEITY[i][k].split(',').map(d=>nm(d).split(' [')[0]).join(' + ')}`,a?a.set:'')).join('')}</select>
     ${a?`<div class="ms"><select id="cg-${i}" data-c="arcg" data-i="${i}" aria-label="${TR('Qualität','Grade')}">${[4,3,2,1].map(g=>opt(g,TR(ARC_GRADE[g][3],ARC_GRADE[g][0]),a.grade)).join('')}</select><select id="ce-${i}" data-c="arce" data-i="${i}" aria-label="${TR('Verstärkung','Enhancement')}">${Array.from({length:ARC_GRADE[a.grade][2]+1},(_,e)=>opt(e,'+'+e,a.enh)).join('')}</select></div><small>${TR('Summe','Total')} ${ARC_GRADE[a.grade][1]+arcStep(a.set)*a.enh} ${TR('Punkte','points')}</small>`:''}</div>`}).join('')}</div>
   <div class="sec"><h3>${TR('Set-Effekte','Set effects')}</h3>${Object.entries(cnt).flatMap(([k,n])=>ARC_BONUS[k].filter(b=>n>=b[0]).map(b=>`<p>${TR(ARC_SETS[k][3],ARC_SETS[k][1])}, ${b[0]} ${TR('Teile','pieces')}: ${esc(TR(b[1],b[2]))}</p>`)).join('')||`<p class="s">${TR('Ab zwei Teilen aus demselben Set.','From two pieces of the same set.')}</p>`}
   <label class="c"><input type="checkbox" id="arccond" data-c="arccond"${S.arcCond?' checked':''}>${TR('Effekte mit LP- oder MP-Bedingung mitrechnen','Count effects with an HP or MP condition')}</label></div></div>`;
 }
 // ---- Ansicht: Daevanion ----
-function vDae() {
-  const B=S.cls==='Fighter'?DAE.Fighter:DAE.std;
-  return `<p class="s" style="margin-bottom:14px">${TR('Trag ein, was dein Brett unter „Effekte“ anzeigt, oder nimm das volle Brett. Fertigkeitsknoten fehlen hier, weil sie keine Werte geben.','Enter what your board lists under “Effects”, or use the full board. Skill nodes are left out because they give no stats.')}</p><div class="brd">${DAE_BOARDS.map(b=>{const d=S.dae[b]||{}; return `<div class="box"><div class="row" style="justify-content:space-between"><h3>${b}</h3><div class="row"><button data-a="daefull" data-k="${b}" id="df-${b}">${TR('Voll','Full')}</button><button data-a="daeclr" data-k="${b}" id="dc-${b}">${TR('Leer','Empty')}</button></div></div>
-  <div class="dn2">${Object.entries(B[b]).map(([k,m])=>`<label for="d-${b}-${k}">${esc(nm(k))}</label><input type="number" id="d-${b}-${k}" data-n="dae" data-b="${b}" data-k="${k}" min="0" max="${pc(k)?m/100:m}" step="${pc(k)?.5:1}" value="${pc(k)?(d[k]||0)/100:d[k]||0}"><i>/ ${fv(k,m)}</i>`).join('')}</div></div>`}).join('')}</div>`;
+let dbSel='Nezekan';
+const NS = { sword:'M5 19l3-3M6 14l4 4M9 15L19 4l-1 5-7 8', shield:'M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6z', plus:'M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6zM12 8v8M8 12h8', star:'M12 3l2.500 6 6.500.5-5 4.200 1.600 6.300-5.600-3.500-5.600 3.500L8 13.700 3 9.500 9.500 9z', heart:'M12 20C4 14 3 11 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 3-1 6-9 12z', drop:'M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z', bolt:'M13 2L5 14h6l-1 8 9-13h-6z', hour:'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9', aim:'M12 5a7 7 0 100 14 7 7 0 000-14M12 2v5M12 17v5M2 12h5M17 12h5', wind:'M3 9h11a3 3 0 10-3-3M3 13h15a3 3 0 11-3 3M3 17h7', up:'M12 20V5M5 12l7-7 7 7M5 20h14', down:'M12 4v15M5 12l7 7 7-7M5 4h14', multi:'M4 20L14 4M10 20L20 4M4 10l4-6', block:'M5 4h14v9l-7 8-7-8zM5 9h14', spark:'M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3' };
+const nodeSym = k => /AddDamage|^FixingDamage/.test(k)?'sword':/CriticalResist$/.test(k)?'shield':/Critical$/.test(k)?'star':/Defense$/.test(k)?'plus':/HPMax|MaxHP/.test(k)?'heart':k==='MPMax'?'drop':k==='CombatSpeed'?'bolt':k==='CoolTimeDecrease'?'hour':/Accuracy$/.test(k)&&k!=='AbnormalAccuracy'?'aim':/Evasion$/.test(k)?'wind':/^Decrease|DecreaseDamage$/.test(k)?'down':/Amplify/.test(k)?'up':/AdditionalHit/.test(k)?'multi':k==='Block'?'block':'spark';
+const FILLED = new Set(['heart','drop','star','bolt']);
+const symSvg = (n,x,y,e,col) => `<path transform="translate(${x-12*e} ${y-12*e}) scale(${e})" d="${NS[n]}" fill="${FILLED.has(n)?col:'none'}" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+const NC = {c:['#6f6a78','#37333f','#e6d9ac'],r:['#3f8f62','#153a26','#d8f0c8'],l:['#3f6fb8','#14284c','#cfe0ff'],u:['#ef8a2c','#7c2f08','#fff0d0'],s:['#58e0ff','#0b3a66','#fff']};
+const nodeText = n => n.start?'Start':n.sk>=0?`${TR(DB_SK[S.cls][n.sk][1],DB_SK[S.cls][n.sk][0])} +1`:n.fx.map(([k,v])=>`${nm(k)} +${fv(k,v)}`).join(', ');
+function boardSvg(b) {
+  const N=nodesOf(S,b), open=new Set(S.dn[b]||[]), on=i=>N[i].start||open.has(i), r0=Math.min(...N.map(n=>n.r)), c0=Math.min(...N.map(n=>n.c)), R=Math.max(...N.map(n=>n.r))-r0+1, z=60, V=R*z+20, X=n=>10+(n.c-c0)*z+30, Y=n=>10+(n.r-r0)*z+30; let d='', s='';
+  for (const t in NC) d+=`<linearGradient id="ng${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NC[t][0]}"/><stop offset="1" stop-color="${NC[t][1]}"/></linearGradient>`;
+  N.forEach((n,i)=>n.nb.forEach(j=>{ if (j>i) { const o=on(i)&&on(j); s+=`<line x1="${X(n)}" y1="${Y(n)}" x2="${X(N[j])}" y2="${Y(N[j])}" stroke="${o?'#c9a24e':'#4a4056'}" stroke-width="${o?5:3}"/>`; } }));
+  N.forEach((n,i)=>{ const x=X(n), y=Y(n), g=NC[n.g], o=on(i), h=23, t=esc(nodeText(n)); let q=`<rect x="${x-h}" y="${y-h}" width="46" height="46" rx="6" fill="url(#ng${n.g})" stroke="${o?'#d8b86a':'#6a5f76'}" stroke-width="1.600"/><rect x="${x-h+4}" y="${y-h+4}" width="38" height="38" rx="4" fill="none" stroke="#0008"/>`;
+    if (n.start) q+=`<g stroke="#fff" stroke-width="2" fill="none"><circle cx="${x}" cy="${y}" r="13"/><path d="M${x} ${y-18}l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#58e0ff"/></g>`;
+    else if (n.sk>=0) q+=symSvg('spark',x,y,1.1,g[2])+`<image href="${NC_IMG}ICON_${DB_SK[S.cls][n.sk][2]}.png" x="${x-19}" y="${y-19}" width="38" height="38"/><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="none" stroke="${g[0]}" stroke-width="2.500"/>`;
+    else q+=symSvg(nodeSym(n.fx[0][0]),x,y,1.15,g[2]);
+    s+=n.start?`<g>${q}</g>`:`<g class="nd${o?' o':''}" id="dn-${i}" data-a="node" data-i="${i}" role="button" tabindex="0" aria-pressed="${o}" aria-label="${t}"><title>${t}</title>${q}</g>`; });
+  return `<svg class="board" viewBox="0 0 ${V} ${V}"><defs>${d}</defs>${s}</svg>`;
 }
+const skillRow = (i,n) => `<div><i class="ap">${pic('ICON_'+DB_SK[S.cls][i][2])}</i>${esc(TR(DB_SK[S.cls][i][1],DB_SK[S.cls][i][0]))}<b>+${n}</b></div>`;
+function vDae() {
+  const b=dbSel, N=nodesOf(S,b), have=S.dae[b]||{}, max={}, pts=x=>(S.dn[x]||[]).length, tot=x=>nodesOf(S,x).length-1, sk={}, all={}, mAll={}, skA={}, w=bestWay(S,b);
+  for (const n of N) for (const [k,v] of n.fx) max[k]=(max[k]||0)+v; for (const i of S.dn[b]||[]) if (N[i].sk>=0) sk[N[i].sk]=(sk[N[i].sk]||0)+1;
+  for (const x of DAE_BOARDS) { const M=nodesOf(S,x); for (const n of M) for (const [k,v] of n.fx) mAll[k]=(mAll[k]||0)+v; for (const k in S.dae[x]) all[k]=(all[k]||0)+S.dae[x][k]; for (const i of S.dn[x]||[]) if (M[i].sk>=0) skA[M[i].sk]=(skA[M[i].sk]||0)+1; }
+  const P=DAE_BOARDS.reduce((a,x)=>a+pts(x),0), T=DAE_BOARDS.reduce((a,x)=>a+tot(x),0), ent=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+  return `<div class="bt" role="group" aria-label="${TR('Brett','Board')}">${DAE_BOARDS.map(x=>`<button data-a="board" data-k="${x}" id="bd-${x}" aria-pressed="${x===b}">${x} <small>${pts(x)}/${tot(x)}</small></button>`).join('')}</div>
+  <div class="dmain"><div class="box dbd">${boardSvg(b)}</div><div class="box"><div class="row" style="justify-content:space-between"><div><h2>${b}</h2><p class="s">${TR(`${pts(b)} von ${tot(b)} Punkten gesetzt`,`${pts(b)} of ${tot(b)} points set`)}</p></div><div class="row"><button data-a="daefull" data-k="${b}" id="df">${TR('Alles setzen','Set all')}</button><button data-a="daeclr" data-k="${b}" id="dc">${TR('Leeren','Clear')}</button></div></div>
+  <p class="s" style="margin-top:6px">${TR('Klick auf einen Knoten setzt ihn samt kürzestem Weg dorthin. Nochmal klicken nimmt ihn wieder weg.','Click a node to set it together with the shortest path. Click again to remove it.')}${S.dae[b]&&!S.dn[b]?' '+TR('Die Werte stammen aus einem alten Build ohne Brett.','These stats come from an old build without a board.'):''}</p>
+  ${w?`<div class="way"><span>${TR('Bester nächster Weg','Best next path')}: <b>${esc(w.t)}</b>, ${w.p.length} ${TR(w.p.length>1?'Punkte':'Punkt',w.p.length>1?'points':'point')}, <b class="up">+${nf(w.d*w.p.length*100,2)}${ps()}</b> ${TR('Schaden','damage')}</span><button data-a="way" data-k="${b}" id="dw">${TR('Setzen','Set')}</button></div>`:''}
+  <h3>${TR('Werte auf diesem Brett','Stats on this board')}</h3><div class="sts">${Object.keys(max).map(k=>`<div><span><svg viewBox="0 0 24 24" aria-hidden="true">${symSvg(nodeSym(k),12,12,1,'currentColor')}</svg>${esc(nm(k))}</span><b>${fv(k,have[k]||0)} <i>/ ${fv(k,max[k])}</i></b><div class="br"><i style="width:${Math.min(100,(have[k]||0)/max[k]*100)}%"></i></div></div>`).join('')}</div>
+  ${N.some(n=>n.sk>=0)?`<h3>${TR('Passive und Fertigkeiten','Passives and skills')}</h3><div class="sks">${ent(sk).map(([i,n])=>skillRow(i,n)).join('')||`<p class="s">${TR('Noch keine gesetzt.','None set yet.')}</p>`}</div>`:''}</div></div>
+  <div class="box"><div class="row" style="justify-content:space-between"><h2>${TR('Alle Bretter zusammen','All boards combined')}</h2><span class="s">${TR(`${P} von ${T} Punkten, Grün ist schon voll`,`${P} of ${T} points, green is already full`)}</span></div><div class="sumg">${['off','def','pve','pvp'].map(g=>`<div><h3>${TR(...GRP[g])}</h3>${Object.keys(STAT).filter(k=>mAll[k]&&STAT[k][3]===g).map(k=>`<p><span>${esc(nm(k))}</span><b class="${all[k]>=mAll[k]?'up':''}">${fv(k,all[k]||0)}</b></p>`).join('')}</div>`).join('')}</div>
+  ${Object.keys(skA).length?`<h3>${TR('Fertigkeiten durch alle Bretter','Skills from all boards')}</h3><div class="sks">${ent(skA).map(([i,n])=>skillRow(i,n)).join('')}</div>`:''}</div>`;
+}
+// ---- Ansicht: Pets ----
+const PG = {c:['Cogni','Cogni'],f:['Fera','Fera'],n:['Natura','Natura'],v:['Varian','Varian'],s:['Spezial','Special']}; let pg='c', pf='all', pq='';
+const PWHERE = r => r==='-'?TR('keine Monsterseelen, z. B. aus Pet-Truhen','no monster souls, e.g. from pet chests'):[...(r.includes('B')?['Verteron','Altgard']:r.includes('V')?['Verteron']:r.includes('A')?['Altgard']:[]),...(r.includes('X')?[TR('Abgrund','Abyss')]:[])].join(', ');
+const fxText = o => Object.entries(o).map(([k,v])=>`${nm(k)} +${v}`).join(', ');
+const PXTRA = {f:['Reittempo','Mount speed'],n:['Ausdauer','Stamina'],v:['weniger Sprintkosten beim Reiten','lower mount sprint cost']};
+const pn = p => TR(p.de,p.en);
+function vPets() {
+  const cnt=g=>PETS.reduce((a,p,i)=>{ if (p.g===g) { a[1]++; if (S.pets[i]) a[0]++; if (S.pets[i]===3) a[2]++; } return a; },[0,0,0]), sum=petSum(S.pets), cpAll=Object.entries(S.pets).reduce((a,[i,l])=>a+petCP(PETS[i].g,l),0), plan=petPlan(S).slice(0,5);
+  const L=PETS.map((p,i)=>({p,i,l:S.pets[i]||0})).filter(x=>x.p.g===pg&&(pf==='all'||(pf==='no'?!x.l:pf==='part'?x.l>0&&x.l<3:x.l===3))&&(!pq||(x.p.de+' '+x.p.en).toLowerCase().includes(pq.toLowerCase()))).sort((a,b)=>(a.l===3)-(b.l===3)||(petHere(S,b.p)-petHere(S,a.p))||a.i-b.i);
+  const extra=()=>PXTRA[pg]?TR(...PXTRA[pg]):'';
+  return `<div class="pgs">${Object.keys(PG).map(g=>{ const c=cnt(g); return `<button data-a="pgen" data-k="${g}" id="pg-${g}" class="${g===pg?'on':''}" aria-pressed="${g===pg}"><span class="l"><b>${TR(...PG[g])}</b><b>${c[0]} / ${c[1]}</b></span><span class="br"><i style="width:${c[0]/c[1]*100}%"></i></span><small>${c[2]} ${TR('auf Stufe 3','at level 3')}</small></button>`; }).join('')}</div>
+  <div class="pmain"><div class="box"><div class="tools"><input type="text" id="pq" data-q="1" value="${esc(pq)}" placeholder="${TR('Pet suchen','Search pets')}" aria-label="${TR('Pet suchen','Search pets')}" style="flex:1 1 160px;width:auto"><select id="pf" data-c="pf" aria-label="${TR('Anzeigen','Show')}">${opt('all',TR('Alle zeigen','Show all'),pf)}${opt('no',TR('Nur fehlende','Missing only'),pf)}${opt('part',TR('Angefangene','In progress'),pf)}${opt('done',TR('Fertige','Finished'),pf)}</select><button data-a="petall" id="petall">${TR('Diese Art komplett','Whole genus done')}</button><button data-a="petnone" id="petnone">${TR('Zurücksetzen','Reset')}</button></div>
+  <p class="s">${TR('NC zeigt nicht, welche Pets du hast. Klick deshalb einmal an, auf welcher Stufe sie sind. Das wird in deinem Browser gespeichert.','NC does not show which pets you own, so click once to set their level. It is saved in your browser.')}</p>
+  <div class="pets">${L.map(({p,i,l})=>`<div class="pet${l?'':' no'}"><i class="pp">${petPic(p)}</i><span class="bd">${l?TR('Stufe ','Level ')+l:TR('fehlt','missing')}</span><div><b>${esc(pn(p))}</b><small>${PWHERE(p.r)}</small><div class="lv">${[1,2,3].map(n=>`<button data-a="pet" data-k="${n}" data-i="${i}" id="pt-${i}-${n}" aria-pressed="${l>=n}" aria-label="${esc(pn(p))}: ${TR('Stufe','level')} ${n}">${n}</button>`).join('')}</div></div></div>`).join('')||`<p>${TR('Hier ist nichts dabei.','Nothing here.')}</p>`}</div></div>
+  <div><div class="box"><h2>${TR('Deine Pets bringen','Your pets give')}</h2>${Object.keys(sum).length?Object.entries(sum).map(([k,v])=>`<p class="rr"><span>${esc(nm(k))}</span><b>+${nf(v)}</b></p>`).join(''):`<p class="s">${TR('Noch nichts angeklickt.','Nothing set yet.')}</p>`}<p class="rr"><span>${TR('Kampfkraft, geschätzt','Combat Power, estimated')}</span><b class="up">${TR('ca.','approx.')} +${nf(Math.round(cpAll/10)*10)}</b></p></div>
+  <div class="box"><h2>${TR(`Das bringt ein ${PG[pg][0]}-Pet`,`What a ${PG[pg][1]} pet gives`)}</h2>${pg==='s'?`<p class="s">${TR('Spezial-Pets geben keine Werte, sie sind nur zum Reiten und Sammeln.','Special pets give no stats, they are only for riding and collecting.')}</p>`:[1,2,3].map(n=>`<p class="rr"><span>${TR('Stufe','Level')} ${n}<small>, ${PET_SOULS[n]} ${TR('Seelen','souls')}</small></span><b>${esc([fxText(PET_FX[pg][n-1]),extra()].filter(Boolean).join(', '))}</b></p>`).join('')+`<p class="rr"><span>${TR('Kampfkraft auf Stufe 3','Combat Power at level 3')}</span><b class="up">${petCP(pg,3)>=5?TR('ca.','approx.')+' +'+nf(Math.round(petCP(pg,3)/10)*10):TR('kaum','hardly any')}</b></p>`}</div>
+  ${plan.length?`<div class="box"><h2>${TR('Am meisten lohnt sich','Most worthwhile')}</h2><ol class="pl">${plan.map(x=>`<li><i class="ap">${petPic(PETS[x.i])}</i><span><b>${esc(pn(PETS[x.i]))}</b><small>${PWHERE(PETS[x.i].r)}, ${x.souls} ${TR('Seelen','souls')}</small></span><b class="up">${TR('ca.','~')} +${nf(Math.round(x.cp/10)*10)}</b></li>`).join('')}</ol></div>`:''}</div></div>`;
+}
+const petKey = () => S.who?S.who.r+S.who.s:'x'; // Pets gelten für alle Charaktere auf einem Server
+const savePets = () => { const o=store.get('a2kalk.pets')||{}; o[petKey()]=S.pets; store.set('a2kalk.pets',o); };
+const knownPets = (r,sv) => { const o=store.get('a2kalk.pets')||{}; return o[r+sv]||o.x||{}; };
 // ---- Ansicht: Weitere Werte ----
 const SK = Object.keys(SRC);
 function vExtra() {
@@ -935,7 +1366,7 @@ function paintStats() {
   $('sum').innerHTML=`<span>${TR('Schaden','Damage')} <b>${nf(Math.round(ix))}</b>${pct.replace('18px','15px')}</span><span>Roll-CP <b>${nf(cp)}</b></span><span>${TR('Angriff','Attack')} <b>${nf(f.atk)}</b></span><span>${TR('LP','HP')} <b>${nf(f.hp)}</b></span><span>${TR('Tempo','Speed')} <b>${p1(f.cs)}</b></span>`;
   const g=S.target, groups=Object.keys(GRP).map(G=>{ const ks=Object.keys(STAT).filter(k=>STAT[k][3]===G&&k!=='SKILL'&&(t[k]||R&&R[k])); if (!ks.length) return '';
     return `<h3>${TR(...GRP[G])}</h3>`+ks.map(k=>`<details data-k="${k}"${open.has(k)?' open':''}><summary><span>${esc(nm(k))}</span><b>${fv(k,t[k]||0)}${R?diff(t[k]||0,R[k]||0,v=>fv(k,v)):''}</b></summary>${merge(src[k]||[]).map(([l,v])=>`<p><span>${esc(l)}</span><span>${fv(k,v)}</span></p>`).join('')}</details>`).join(''); }).join('');
-  $('stats').innerHTML=`<div class="big"><div><small>${TR('Schadensindex','Damage index')}</small><b>${nf(Math.round(ix))}${pct}</b></div><div><small>${TR('Roll-CP (Bindung)','Roll CP (binding)')}</small><b>${nf(cp)}</b></div><div><small>${TR('Ø Gegenst.-Stufe','Avg. item level')}</small><b>${nf(il,1)}</b></div>${S.who?`<div style="grid-column:1/-1"><small>${TR('Kampfkraft im Spiel (beim Import)','In-game Combat Power (at import)')}</small><b>${nf(S.who.cp)}</b></div>`:''}</div>
+  $('stats').innerHTML=`<div class="big"><div><small>${TR('Schadensindex','Damage index')}</small><b>${nf(Math.round(ix))}${pct}</b></div><div><small>${TR('Roll-CP (Bindung)','Roll CP (binding)')}</small><b>${nf(cp)}</b></div><div><small>${TR('Ø Gegenst.-Stufe','Avg. item level')}</small><b>${nf(il,1)}</b></div>${S.who?`<div style="grid-column:1/-1"><small>${TR('Kampfkraft im Spiel (beim Import)','In-game Combat Power (at import)')}</small><b>${S.who.cp?nf(S.who.cp):TR('von NC nicht geliefert','not provided by NC')}</b></div>`:''}</div>
   <div class="two" style="margin:0 0 10px"><select id="g-mode" data-c="mode" aria-label="${TR('Ziel','Target')}">${opt('boss',TR('Ziel: Boss','Target: boss'),g.mode)}${opt('mob',TR('Ziel: Monster','Target: mobs'),g.mode)}${opt('pvp',TR('Ziel: Spieler','Target: players'),g.mode)}</select><select id="g-pos" data-c="pos" aria-label="Position">${opt('side',TR('seitlich','from the side'),g.pos)}${opt('back',TR('von hinten','from behind'),g.pos)}${opt('front',TR('frontal','from the front'),g.pos)}</select></div>
   <label class="c s" for="g-crit" style="margin-bottom:8px"><span style="flex:1">${TR('Krit-Chance in % (Global-Cap 50)','Crit chance in % (Global cap 50)')}</span><input type="number" id="g-crit" data-n="crit" min="0" max="50" value="${g.crit}" style="width:80px"></label>
   <div class="fin">${FIN.map(([k,d,e,p])=>`<div><span>${TR(d,e)}</span><b>${p?p1(f[k]):nf(f[k])}${R?diff(f[k],rf[k],p?p1:nf):''}</b></div>`).join('')}</div>${groups}`;
@@ -950,7 +1381,7 @@ function paintLines() { // CP und Schadensanteil je Linie
 }
 
 // ---- Zeichnen ----
-const TABS = [['gear','Ausrüstung',vGear,'Gear'],['optimizer','Upgrades und Optimizer',vOpt,'Upgrades and optimizer'],['werte','Haupt- und Gottheitswerte',vAttr,'Primary and deity stats'],['pantheon','Pantheon',vPan,'Pantheon'],['arkana','Arkana',vArc,'Arcana'],['daevanion','Daevanion',vDae,'Daevanion'],['weitere','Weitere Werte',vExtra,'More stats'],['vergleich','Vergleich und Discord',vCmp,'Compare and Discord']];
+const TABS = [['gear','Ausrüstung',vGear,'Gear'],['optimizer','Upgrades und Optimizer',vOpt,'Upgrades and optimizer'],['werte','Haupt- und Gottheitswerte',vAttr,'Primary and deity stats'],['pantheon','Pantheon',vPan,'Pantheon'],['arkana','Arkana',vArc,'Arcana'],['daevanion','Daevanion',vDae,'Daevanion'],['pets','Pets',vPets,'Pets'],['weitere','Weitere Werte',vExtra,'More stats'],['vergleich','Vergleich und Discord',vCmp,'Compare and Discord']];
 function paint() {
   const id=document.activeElement&&document.activeElement.id;
   $('cls').innerHTML=CLS.map(c=>`<button data-a="cls" data-k="${c[0]}" id="k-${c[0]}" aria-pressed="${c[0]===S.cls}">${ico(WI[c[3]])}${cname(c[0])}</button>`).join('');
@@ -965,6 +1396,7 @@ function quick() { paintStats(); paintLines(); store.set('a2kalk.state',S); stor
 // Adresse des Relays (api/nc.js). Auf Vercel liegt es neben der Seite; null schaltet auf das Lesezeichen um.
 const RELAY = window.A2_RELAY ?? (location.hostname.endsWith('.vercel.app') ? '/api/nc' : 'https://aion2-kalkulator.vercel.app/api/nc'), NCSITE='https://aion2.plaync.com/en-us/characters/index';
 const REG = [['eu','EU','EU'],['nae','NA Ost','NA East'],['naw','NA West','NA West'],['la','Südamerika','South America'],['as','Asien','Asia']];
+const pcCls = p => p<9?'Gladiator':p<13?'Templar':p<17?'Ranger':p<21?'Assassin':p<25?'Elementalist':p<29?'Sorcerer':p<33?'Cleric':p<37?'Chanter':'Fighter';
 let hits=null, busy=false, query='', region='eu';
 const bookmark = () => 'javascript:'+encodeURIComponent(`(async()=>{${grab}
 const m=location.pathname.match(/characters\\/(\\d+)\\/([^/?]+)/);if(location.hostname!=='aion2.plaync.com'||!m){alert(${JSON.stringify(TR('Öffne zuerst deinen Charakter auf der NC-Seite und klicke dann noch einmal.','Open your character on the NC site first, then click again.'))});location.href='${NCSITE}';return}
@@ -972,15 +1404,15 @@ const J=async p=>{const r=await fetch(p);if(!r.ok)throw Error(r.status);return r
 try{const d=await grab(J,new URLSearchParams(location.search).get('region')||'eu',m[1],m[2]),z=new Uint8Array(await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
 let b='';for(const x of z)b+=String.fromCharCode(x);location.href='${PAGE}#nc='+btoa(b).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')}catch(e){alert(${JSON.stringify(TR('NC antwortet gerade nicht, bitte in ein paar Minuten noch einmal. Fehler: ','NC is not answering right now, please try again in a few minutes. Error: '))}+e.message)}})()`);
 async function nc(params) { const r=await fetch(RELAY+'?'+new URLSearchParams(params)); if (!r.ok) throw Error(r.status===429||r.status===503?TR('NC lässt gerade keine weiteren Abfragen zu. Bitte in ein paar Minuten noch einmal.','NC is limiting requests right now. Please try again in a few minutes.'):TR('NC ist gerade nicht erreichbar. Bitte später noch einmal.','NC cannot be reached right now. Please try again later.')); return r.json(); }
-function useNC(d) { const r=fromNC(d,S&&S.target); if (!r) return say(TR('Diese Klasse kenne ich nicht','Unknown class')); if (S) push(); S=r.S; tab='gear'; hits=null;
+function useNC(d) { const r=fromNC(d,S&&S.target,knownPets(d.r,d.s)); if (!r) return say(TR('Diese Klasse kenne ich nicht','Unknown class')); if (S) push(); S=r.S; tab='gear'; hits=null;
   say(r.miss.length?TR('Geladen. Nicht zugeordnet: ','Loaded. Not recognized: ')+r.miss.slice(0,4).join(', '):TR(`${S.who.n} geladen`,`${S.who.n} loaded`)); paint(); }
 async function ask(f) { if (busy) return; busy=true; paintHead(); try { await f(); } catch (e) { say(e instanceof TypeError?TR('Keine Verbindung zur Charakter-Suche','No connection to the character search'):e.message); } busy=false; paintHead(); }
 function paintHead() {
   const id=document.activeElement&&document.activeElement.id;
   $('find').innerHTML = RELAY!=null ? `<form id="ncform" role="search"><select id="ncreg" aria-label="Region">${REG.map(r=>opt(r[0],TR(r[1],r[2]),region)).join('')}</select><input type="text" id="ncname" maxlength="30" autocomplete="off" spellcheck="false" value="${esc(query)}" placeholder="${TR('Charaktername','Character name')}" aria-label="${TR('Charaktername','Character name')}"><button class="p" id="ncgo"${busy?' disabled':''}>${busy?TR('Lädt …','Loading …'):TR('Charakter laden','Load character')}</button></form>`
     : `<details class="pop" id="ncpop"><summary>${TR('Charakter laden','Load character')}</summary><div style="right:auto;left:0"><p>${TR('Einmal einrichten, danach reicht ein Klick:','Set it up once, then it takes one click:')}</p><ol style="padding-left:18px;margin:6px 0"><li>${TR('Zieh diesen Knopf in deine Lesezeichenleiste:','Drag this button to your bookmarks bar:')} <p style="margin:6px 0"><a id="bm" draggable="true" href="${esc(bookmark())}" style="display:inline-block;background:var(--act);color:#fff;border-radius:7px;padding:5px 11px;font-weight:700;text-decoration:none">Aion 2 → ${TR('Kalkulator','Calculator')}</a></p></li><li>${TR('Öffne deinen Charakter auf der','Open your character on the')} <a href="${NCSITE}" target="_blank" rel="noopener">${TR('offiziellen NC-Seite','official NC site')}</a>.</li><li>${TR('Klick dort auf das Lesezeichen. Der Kalkulator öffnet sich mit deinem Gear.','Click the bookmark there. The calculator opens with your gear.')}</li></ol></div></details>`;
-  $('hits').innerHTML = !hits?'':hits.length?hits.map((h,i)=>`<button data-a="hit" data-i="${i}" id="h-${i}"${busy?' disabled':''}><b>${esc(h.n)}</b><small>${esc(h.sv)} · Lv. ${h.lv} · ${h.race===1?'Elyos':TR('Asmodier','Asmodian')}</small></button>`).join(''):`<p class="s">${TR('Niemand mit diesem Namen in dieser Region gefunden.','Nobody with this name found in this region.')}</p>`;
-  const w=S.who; $('who').innerHTML=w?`<b style="color:var(--ink)">${esc(w.n)}</b> · ${esc(w.sv)} · ${TR('Kampfkraft','Combat Power')} ${nf(w.cp)}${RELAY!=null&&w.id?` · <button data-a="again" id="again" style="min-height:24px;padding:0 8px"${busy?' disabled':''}>${TR('Neu holen','Refresh')}</button>`:''} <span>· ${TR('Flügel, Begleiter, Monolith und gesammelte Titel liefert NC nicht, trag sie unter „Weitere Werte“ nach.','NC does not provide wings, pets, Monolith or collected titles; add them under “More stats”.')}</span>`:'';
+  $('hits').innerHTML = !hits?'':hits.length?`<p class="s" style="grid-column:1/-1">${busy?TR('Wird geladen, das dauert etwa 10 Sekunden …','Loading, this takes about 10 seconds …'):TR('Welcher bist du? Einfach anklicken.','Which one is you? Just click.')}</p>`+hits.map((h,i)=>`<button data-a="hit" data-i="${i}" id="h-${i}"${busy?' disabled':''}><i class="ap rnd">${ico(WI[clsOf(pcCls(h.pc))[3]])}${/^\d+$/.test(h.img)&&+h.s?`<img src="${PORTRAIT(+h.s,h.img)}" alt="" loading="lazy">`:''}</i><span><b>${esc(h.n)}</b><small>${esc(h.sv)}, ${h.pc?cname(pcCls(h.pc))+' ':''}Lv. ${h.lv}</small></span></button>`).join(''):`<p class="s">${TR('Niemand mit diesem Namen in dieser Region gefunden.','Nobody with this name found in this region.')}</p>`;
+  const w=S.who; $('who').innerHTML=w?`<b style="color:var(--ink)">${esc(w.n)}</b> · ${esc(w.sv)} ${w.cp?` · ${TR('Kampfkraft','Combat Power')} ${nf(w.cp)}`:''}${RELAY!=null&&w.id?` · <button data-a="again" id="again" style="min-height:24px;padding:0 8px"${busy?' disabled':''}>${TR('Neu holen','Refresh')}</button>`:''} <span>· ${TR('Pets, Flügel, Monolith und gesammelte Titel liefert NC nicht. Pets klickst du unter „Pets“ an, den Rest trägst du unter „Weitere Werte“ ein.','NC does not provide pets, wings, Monolith or collected titles. Set pets under “Pets” and the rest under “More stats”.')}</span>`:'';
   $('savesum').innerHTML=TR('Meine Builds','My builds')+(saved.length?` (${saved.length})`:'');
   if (!$('savebox').contains(document.activeElement)||document.activeElement.id!=='bname') $('savebox').innerHTML=`<div class="row" style="flex-wrap:nowrap"><input type="text" id="bname" maxlength="40" value="${esc(S.who?S.who.n:'')}" placeholder="${TR('Name, z. B. Raid-Set','Name, e.g. raid set')}" aria-label="${TR('Name des Builds','Build name')}"><button class="p" data-a="save" id="save">${TR('Speichern','Save')}</button></div>
     <div id="svlist">${saved.map((b,i)=>`<div class="sv"><span>${esc(b.n)} <small>${cname(b.s.cls)}</small></span><button data-a="load" data-i="${i}" id="sl-${i}">${TR('Laden','Load')}</button><button data-a="del" data-i="${i}" id="sd-${i}" aria-label="${esc(b.n)} ${TR('löschen','delete')}">✕</button></div>`).join('')}</div>
@@ -1001,8 +1433,9 @@ const hueOf = hex => { const [r,g,b]=[1,3,5].map(i=>{ const c=parseInt(hex.slice
 const gear = () => S.gear[sel];
 // Build-Code: kompakte Liste, gepackt und als Text. STAT-Reihenfolge darf deshalb nur am Ende erweitert werden.
 const PAGE = location.hostname.endsWith('.vercel.app') ? location.origin+'/' : 'https://m0rphi2323.github.io/aion2-kalkulator/', KEYS = Object.keys(STAT), kx = k => KEYS.indexOf(k);
-const pack = S => [S.cls,S.race,Object.entries(S.gear).map(([k,g])=>[k,g.on?1:0,g.item,g.enh,g.amp,g.fuse?1:0,g.lines.map(l=>l?[kx(l[0]),l[1]]:0),g.ms.map(m=>m?[kx(m[0]),m[1],m[2]]:0)]),Object.entries(S.attr).map(([k,v])=>[kx(k),v]),S.pan.map(p=>PAN.findIndex(x=>x.id===p)),S.arc.map(a=>a?[a.set,a.grade,a.enh]:0),S.arcCond?1:0,Object.entries(S.dae).map(([b,o])=>[b,Object.entries(o).map(([k,v])=>[kx(k),v])]),S.extra.map(e=>[e[0],kx(e[1]),e[2]]),S.shard,[S.target.mode,S.target.pos,S.target.crit],S.who||0];
-const unpack = a => ({cls:a[0],race:a[1],gear:Object.fromEntries(a[2].map(g=>[g[0],{on:g[1],item:g[2],enh:g[3],amp:g[4],fuse:g[5],lines:g[6].map(l=>l?[KEYS[l[0]],l[1]]:null),ms:g[7].map(m=>m?[KEYS[m[0]],m[1],m[2]]:null)}])),attr:Object.fromEntries(a[3].map(x=>[KEYS[x[0]],x[1]])),pan:a[4].map(i=>PAN[i]?PAN[i].id:null),arc:a[5].map(x=>x?{set:x[0],grade:x[1],enh:x[2]}:null),arcCond:a[6],dae:Object.fromEntries(a[7].map(([b,l])=>[b,Object.fromEntries(l.map(x=>[KEYS[x[0]],x[1]]))])),extra:a[8].map(e=>[e[0],KEYS[e[1]],e[2]]),shard:a[9],target:{mode:a[10][0],pos:a[10][1],crit:a[10][2]},who:a[11]});
+const bits = (n,a) => { const o=new Set(a); let s=''; for (let i=0;i<n;i+=5) { let v=0; for (let j=0;j<5;j++) v=v*2+(o.has(i+j)?1:0); s+=v.toString(32); } return s; }, unbits = s => [...s].flatMap((c,i)=>[0,1,2,3,4].filter(j=>parseInt(c,32)>>(4-j)&1).map(j=>i*5+j));
+const pack = S => [S.cls,S.race,Object.entries(S.gear).map(([k,g])=>[k,g.on?1:0,g.item,g.enh,g.amp,g.fuse?1:0,g.lines.map(l=>l?[kx(l[0]),l[1]]:0),g.ms.map(m=>m?[kx(m[0]),m[1],m[2]]:0),g.ic||0]),Object.entries(S.attr).map(([k,v])=>[kx(k),v]),S.pan.map(p=>PAN.findIndex(x=>x.id===p)),S.arc.map(a=>a?[a.set,a.grade,a.enh]:0),S.arcCond?1:0,Object.entries(S.dae).filter(([b])=>!S.dn[b]).map(([b,o])=>[b,Object.entries(o).map(([k,v])=>[kx(k),v])]),S.extra.map(e=>[e[0],kx(e[1]),e[2]]),S.shard,[S.target.mode,S.target.pos,S.target.crit],S.who||0,DAE_BOARDS.map((b,i)=>S.dn[b]?bits(boardNodes(S.cls,i).length,S.dn[b]):0),PETS.map((p,i)=>S.pets[i]||0).join('').replace(/0+$/,'')];
+const unpack = a => ({cls:a[0],race:a[1],gear:Object.fromEntries(a[2].map(g=>[g[0],{on:g[1],item:g[2],enh:g[3],amp:g[4],fuse:g[5],lines:g[6].map(l=>l?[KEYS[l[0]],l[1]]:null),ms:g[7].map(m=>m?[KEYS[m[0]],m[1],m[2]]:null),ic:g[8]||''}])),attr:Object.fromEntries(a[3].map(x=>[KEYS[x[0]],x[1]])),pan:a[4].map(i=>PAN[i]?PAN[i].id:null),arc:a[5].map(x=>x?{set:x[0],grade:x[1],enh:x[2]}:null),arcCond:a[6],dae:Object.fromEntries(a[7].map(([b,l])=>[b,Object.fromEntries(l.map(x=>[KEYS[x[0]],x[1]]))])),extra:a[8].map(e=>[e[0],KEYS[e[1]],e[2]]),shard:a[9],target:{mode:a[10][0],pos:a[10][1],crit:a[10][2]},who:a[11],dn:Object.fromEntries((a[12]||[]).flatMap((x,i)=>x?[[DAE_BOARDS[i],unbits(x)]]:[])),pets:Object.fromEntries([...(a[13]||'')].flatMap((x,i)=>+x?[[i,+x]]:[]))});
 const pipe = async (bytes,T) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(T)).arrayBuffer());
 const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), un64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const code = async () => 'A3.'+b64(await pipe(new TextEncoder().encode(JSON.stringify(pack(S))),new CompressionStream('deflate-raw')));
@@ -1031,10 +1464,13 @@ const ACT = {
   panfill(){ push(); const d=$('panfoc').value, used=new Set(), A=PAN.filter(p=>p.r==='A'||p.r===S.race), sum=p=>Object.values(p.v).reduce((a,b)=>a+b,0);
     S.pan=S.pan.map((_,i)=>{ const t=i?i<5?'S':'F':'L', b=A.filter(p=>p.t===t&&!used.has(p.id)).sort((x,y)=>(y.v[d]||0)-(x.v[d]||0)||sum(y)-sum(x))[0]; used.add(b.id); return b.id; }); },
   opt(){ found=optimize(S,goal,{...optw,pan:optw.pan&&!S.who}); }, optuse(){ push(); S=clean(found); found=null; say(TR('Übernommen. Rückgängig holt den alten Build zurück.','Applied. Undo brings the old build back.')); }, optno(){ found=null; },
-  step(_,i){ push(); S=clean(vOpt.steps[i].S); found=null; },
+  step(_,i){ push(); S=clean(vOpt.steps[i].S); savePets(); found=null; },
   panclr(){ push(); S.pan.fill(null); }, arcclr(){ push(); S.arc.fill(null); },
   arcall(){ push(); const k=+$('arcset').value; S.arc=S.arc.map((_,i)=>ARC_DEITY[i][k]?{set:k,grade:4,enh:5}:null); },
-  daefull(k){ push(); S.dae[k]={...(S.cls==='Fighter'?DAE.Fighter:DAE.std)[k]}; }, daeclr(k){ push(); delete S.dae[k]; },
+  board(k){ dbSel=k; }, node(_,i){ push(); toggleNode(S,dbSel,i); }, way(k){ const w=bestWay(S,k); push(); setBoard(S,k,[...(S.dn[k]||[]),...w.p].sort((a,b)=>a-b)); },
+  daefull(k){ push(); setBoard(S,k,allNodes(S,k)); }, daeclr(k){ push(); setBoard(S,k,[]); },
+  pgen(k){ pg=k; }, pet(k,i){ push(); const n=+k, p={...S.pets}; if (p[i]===n) { if (n>1) p[i]=n-1; else delete p[i]; } else p[i]=n; setPets(S,p); savePets(); },
+  petall(){ push(); const p={...S.pets}; PETS.forEach((x,i)=>{ if (x.g===pg) p[i]=3; }); setPets(S,p); savePets(); }, petnone(){ push(); const p={...S.pets}; PETS.forEach((x,i)=>{ if (x.g===pg) delete p[i]; }); setPets(S,p); savePets(); },
   exadd(k){ push(); S.extra.push([k,'PvEAddDamage',0]); }, exdel(_,i){ push(); S.extra.splice(i,1); },
   ref(){ ref=JSON.parse(JSON.stringify(S)); say(TR('Gemerkt. Änderungen werden jetzt angezeigt.','Remembered. Changes are now shown.')); }, unref(){ ref=null; },
   swap(){ push(); const a=ref; ref=JSON.parse(JSON.stringify(S)); S=clean(a); },
@@ -1045,7 +1481,7 @@ const ACT = {
   save(){ const n=$('bname').value.trim()||cname(S.cls)+' '+new Date().toLocaleDateString(loc()); saved=saved.filter(b=>b.n!==n); saved.unshift({n,s:JSON.parse(JSON.stringify(S))}); document.activeElement.blur(); store.set('a2kalk.saved',saved); say(TR('Gespeichert','Saved')); },
   load(_,i){ push(); S=clean(saved[i].s); tab='gear'; $('saves').open=false; say(TR('Build geladen','Build loaded')); }, del(_,i){ saved.splice(i,1); store.set('a2kalk.saved',saved); },
   undo(){ if (hist.length) S=clean(JSON.parse(hist.pop())); },
-  empty(){ push(); S=emptyState(S.cls); ref=null; say(TR('Alles leer. Rückgängig holt den Build zurück.','All cleared. Undo brings the build back.')); },
+  empty(){ push(); S={...emptyState(S.cls),pets:S.who?{}:S.pets}; ref=null; say(TR('Alles leer. Rückgängig holt den Build zurück.','All cleared. Undo brings the build back.')); },
   lang(k){ LANG=k; },
   async import(){ const n=await decode($('code').value); if (!n) return say(TR('Der Code ist unvollständig oder kein Build-Code','The code is incomplete or not a build code')); push(); S=n; tab='gear'; say(TR('Build geladen','Build loaded')); paint(); },
   async copy(){ copyOut(await code(),TR('Code kopiert','Code copied')); },
@@ -1054,7 +1490,7 @@ const ACT = {
 document.addEventListener('submit',e=>{ if (e.target.id!=='ncform') return; e.preventDefault(); query=$('ncname').value.trim(); region=$('ncreg').value; if (!query) return $('ncname').focus();
   ask(async()=>{ hits=(await nc({op:'search',region,name:query})).sort((a,b)=>b.lv-a.lv); const ex=hits.filter(h=>h.n.toLowerCase()===query.toLowerCase()); if (ex.length===1) useNC(await nc({op:'char',region:ex[0].r,server:ex[0].s,id:ex[0].id})); }); });
 document.addEventListener('pointerdown',e=>{ for (const d of document.querySelectorAll('.pop[open]')) if (!d.contains(e.target)) d.open=false; });
-document.addEventListener('keydown',e=>{ if (e.key==='Escape') for (const d of document.querySelectorAll('.pop[open]')) { d.open=false; d.firstElementChild.focus(); } });
+document.addEventListener('keydown',e=>{ if ((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('g[data-a]')) { e.preventDefault(); e.target.closest('g[data-a]').dispatchEvent(new MouseEvent('click',{bubbles:true})); } if (e.key==='Escape') for (const d of document.querySelectorAll('.pop[open]')) { d.open=false; d.firstElementChild.focus(); } });
 document.addEventListener('click',e=>{ if (e.target.id==='bm') { e.preventDefault(); return say(TR('Nicht klicken, sondern in die Lesezeichenleiste ziehen','Don’t click it, drag it to your bookmarks bar')); } const b=e.target.closest('[data-a]'); if (!b) { const o=e.target.closest('.part>summary'); if (o) { const k=o.parentNode.dataset.o; openP.has(k)?openP.delete(k):openP.add(k); } const s=e.target.closest('#stats summary'); if (s) { const k=s.parentNode.dataset.k; open.has(k)?open.delete(k):open.add(k); } return; }
   const a=b.dataset.a;
   const r=ACT[a](b.dataset.k,+b.dataset.i); if (!r) paint(); });
@@ -1067,6 +1503,7 @@ const CH = {
   pan(v,i){ S.pan[i]=v||null; }, race(v){ S.race=v; S.pan=S.pan.map(id=>PAN.some(p=>p.id===id&&(p.r==='A'||p.r===v))?id:null); },
   arc(v,i){ S.arc[i]=v?{set:+v,grade:S.arc[i]?S.arc[i].grade:4,enh:S.arc[i]?S.arc[i].enh:0}:null; }, arcg(v,i){ S.arc[i].grade=+v; S.arc[i].enh=Math.min(S.arc[i].enh,ARC_GRADE[v][2]); }, arce(v,i){ S.arc[i].enh=+v; }, arccond(v,i,e){ S.arcCond=e.checked; },
   exs(v,i){ S.extra[i][0]=v; }, exk(v,i){ const e=S.extra[i]; if (pc(v)!==pc(e[1])) e[2]=pc(v)?e[2]*100:e[2]/100; e[1]=v; }, shard(v){ S.shard=+v; },
+  pf(v){ pf=v; },
   ow(v,i,e){ optw[e.dataset.i]=e.checked; found=null; }, goal(v){ goal=v; found=null; }, ogear(v){ optw.gear=+v; found=null; },
   mode(v){ S.target.mode=v; }, pos(v){ S.target.pos=v; }
 };
@@ -1078,14 +1515,14 @@ const NUM = { // v als Zahl im Feld
   crit(v){ S.target.crit=Math.max(0,Math.min(50,v)); }
 };
 let drag=null;
-document.addEventListener('input',e=>{ const d=e.target.dataset; if (e.target.id==='hucus') { const [h,k]=hueOf(e.target.value); theme={...theme,h,k,x:e.target.value}; const st=document.documentElement.style; st.setProperty('--h',h); st.setProperty('--k',k); return; }
+document.addEventListener('input',e=>{ const d=e.target.dataset; if (d.q) { pq=e.target.value; const c=e.target.selectionStart; paint(); $('pq').setSelectionRange(c,c); return; } if (e.target.id==='hucus') { const [h,k]=hueOf(e.target.value); theme={...theme,h,k,x:e.target.value}; const st=document.documentElement.style; st.setProperty('--h',h); st.setProperty('--k',k); return; }
   if (d.r||d.n) { if (drag!==e.target.id) { push(); drag=e.target.id; $('undo').disabled=false; } }
   if (d.r) { const g=gear(), v=+e.target.value; if (d.r==='lv') { const l=g.lines[d.i]; l[1]=v; $('ln-'+d.i).value=pc(l[0])?v/100:v; } else { g[d.r]=v; $('o-'+d.r).textContent='+'+v; $('o-base').innerHTML=baseText(findItem(sel,g.item,S.cls),g); } quick(); }
   else if (d.n && e.target.value!=='') { NUM[d.n](+e.target.value,d,false); if (d.n!=='crit') quick(); else { paintLines(); store.set('a2kalk.state',S); } } });
 document.addEventListener('change',async e=>{ const d=e.target.dataset; drag=null;
   if (e.target.id==='hucus') return paintTheme();
   if (e.target.id==='filein') { try { const o=JSON.parse(await e.target.files[0].text()), a=readSaved(o.saved); if (!a.length) throw 0; saved=[...a,...saved.filter(b=>!a.some(x=>x.n===b.n))]; store.set('a2kalk.saved',saved); say(TR(`${a.length} Builds geladen`,`${a.length} builds loaded`)); } catch { say(TR('In der Datei sind keine Builds','No builds in this file')); } return paint(); }
-  if (d.c) { if (!['ow','goal','ogear'].includes(d.c)) push(); CH[d.c](e.target.value,+d.i,e.target); paint(); } else if (d.n) { NUM[d.n](+e.target.value||0,d,true); setTimeout(paint); } else if (d.r) setTimeout(paint); });
+  if (d.c) { if (!['ow','goal','ogear','pf'].includes(d.c)) push(); CH[d.c](e.target.value,+d.i,e.target); paint(); } else if (d.n) { NUM[d.n](+e.target.value||0,d,true); setTimeout(paint); } else if (d.r) setTimeout(paint); });
 const readSaved = sv => (Array.isArray(sv)?sv:[]).slice(0,300).map(b=>({n:String(b&&b.n).slice(0,40),s:clean(b&&b.s)})).filter(b=>b.s);
 async function fromHash() { const m=location.hash.match(/^#(b|nc)=(.+)$/); if (!m) return false; history.replaceState(null,'',location.pathname+location.search);
   if (m[1]==='b') { const n=await decode(m[2]); if (!n) return say(TR('Der Link ist unvollständig','The link is incomplete')); push(); S=n; tab='gear'; paint(); say(TR('Build aus dem Link geladen. Rückgängig holt deinen zurück.','Build from the link loaded. Undo brings yours back.')); }

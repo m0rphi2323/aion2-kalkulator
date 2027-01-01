@@ -18,12 +18,12 @@ module.exports = async (req,res) => {
       const name=String(q.name||'').trim(); if (!name||name.length>30) return fail(400,'name');
       const d=await json(`${FIND}?${new URLSearchParams({keyword:name,region,localeInfo:'en-US',page:1,size:30})}`);
       res.setHeader('Cache-Control','public, s-maxage=120');
-      return res.status(200).json((d.list||[]).map(x=>({n:String(x.name).replace(/<[^>]*>/g,''),lv:x.level,race:x.race,sv:x.serverName,s:x.serverId,id:x.characterId,r:region})));
+      return res.status(200).json((d.list||[]).map(x=>({n:String(x.name).replace(/<[^>]*>/g,''),lv:x.level,race:x.race,sv:x.serverName,s:x.serverId,id:x.characterId,r:region,pc:x.pcId,img:(String(x.profileImageUrl||'').match(/charKey=(\d+)/)||[])[1]||''})));
     }
     if (q.op==='char') {
       const server=String(q.server||''), id=String(q.id||''); if (!/^\d{1,6}$/.test(server)||!/^[\w\-%=.~]{10,120}$/.test(id)) return fail(400,'id');
       const d=await grab(p=>json(NC+p),region,server,id);
-      res.setHeader('Cache-Control','public, s-maxage=600, stale-while-revalidate=3600');
+      res.setHeader('Cache-Control',d.cp?'public, s-maxage=600':'no-store');
       return res.status(200).json(d);
     }
     return fail(400,'op');

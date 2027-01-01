@@ -28,7 +28,7 @@ function optimize(S0, goal, what) {
     const it=L.find(i=>cur&&i.fam===cur.fam&&i.il===L[0].il)||L[0]; S.gear[s.id]={...newGear(it),ms:g?g.ms.slice(0,it.sock):[]}; }
   const G=gearOn(S), sk=what.ms?stoneKeys(S):[];
   if (what.enh) for (const [,g,it] of G) if (!it.custom) { g.enh=it.enhMax; g.amp=it.ampMax; }
-  if (what.dae) S.dae=copyS(daeOf(S));
+  if (what.dae) for (const b of DAE_BOARDS) setBoard(S,b,allNodes(S,b));
   if (what.pan) S.pan=bestPan(S);
   if (what.arc) S.arc=bestArcana(S);
   for (let pass=0;pass<2;pass++) for (const [id,g,it] of G) {
@@ -59,7 +59,8 @@ function nextSteps(S, goal='dmg') {
     if (it.sock&&goal==='dmg') { const T=copyS(S), m=bestStones(T,id,sk); go(id,w,TR('Steine: ','Stones: ')+[...new Set(m.filter(Boolean).map(x=>nm(x[0])))].join(', '),X=>{X.gear[id].ms=m},TR('alle Fassungen mit Höchstwert','all sockets at top value')); } }
   if (goal==='dmg') { const arc=bestArcana(S); go(null,TR('Arkana','Arcana'),TR('Beste Kombination auf +5: ','Best combination at +5: ')+Object.entries(arc.reduce((a,x)=>(a[x.set]=(a[x.set]||0)+1,a),{})).map(([k,n])=>n+'× '+TR(ARC_SETS[k][2],ARC_SETS[k][0])).join(', '),T=>{T.arc=arc});
     if (!S.who) { const p=bestPan(S); go(null,'Pantheon',TR('Beste Stücke einsetzen','Use the best pieces'),T=>{T.pan=p}); }
-    const D=daeOf(S); for (const b of DAE_BOARDS) go(null,'Daevanion',TR(`${b} voll ausbauen`,`Complete ${b}`),T=>{T.dae[b]={...D[b]}}); }
+    for (const b of DAE_BOARDS) { const w=bestWay(S,b); if (w) go(null,'Daevanion',TR(`${b}, ${w.p.length} Punkte bis ${w.t}`,`${b}, ${w.p.length} points to ${w.t}`),T=>setBoard(T,b,[...(T.dn[b]||[]),...w.p].sort((x,y)=>x-y))); }
+    const P=petPlan(S)[0]; if (P) go(null,'Pets',TR(`${PETS[P.i].de} auf Stufe 3`,`${PETS[P.i].en} to level 3`),T=>{T.pets[P.i]=3},TR(`${P.souls} Seelen`,`${P.souls} souls`)); }
   return out.sort((a,b)=>b.d-a.d);
 }
 // Note je Teil: Roll-CP der Linien im Verhältnis zum besten möglichen Ergebnis auf genau diesem Teil
@@ -76,3 +77,11 @@ function rollWeights(id, it, used) {
   if (sh.SKILL) w.push(['SKILL',Math.max(5,100-w.reduce((a,x)=>a+x[1],0))]);
   return w.filter(x=>!used.includes(x[0]));
 }
+// Daevanion: der Weg mit dem meisten Schaden je Punkt
+function bestWay(S, b) { const N=nodesOf(S,b), open=new Set(S.dn[b]||[]), base=score(S,'dmg'), nm=k=>TR(STAT[k][0],STAT[k][1]); let best=null;
+  if (S.dae[b]&&!S.dn[b]) return null;
+  N.forEach((n,i)=>{ if (n.start||open.has(i)||!n.fx.length) return; const p=pathTo(N,open,i); if (!p.length||p.length>14) return; const add=p.flatMap(x=>N[x].fx), d=(index(totals(S,{add}),S.target)/base-1)/p.length; if (d>1e-7&&(!best||d>best.d)) best={d,p,t:n.fx.map(f=>nm(f[0])).join(', ')}; });
+  return best; }
+// Pets nach Kampfkraft je Seele; nur was man in der eigenen Fraktion oder im Abgrund findet
+const petHere = (S,p) => p.r!=='-'&&(p.r.includes('X')||p.r.includes('B')||p.r.includes(S.race==='L'?'V':'A'));
+function petPlan(S) { return PETS.flatMap((p,i)=>{ const lv=S.pets[i]||0; if (lv===3||p.g==='s'||!petHere(S,p)) return []; const cp=petCP(p.g,3)-petCP(p.g,lv), souls=105-PET_SOULS[lv]; return [{i,cp,souls}]; }).sort((a,b)=>b.cp/b.souls-a.cp/a.souls); }
