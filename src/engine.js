@@ -154,14 +154,16 @@ function finals(t) {
     hp:f(g('HPMax'),'MaxHPRatio',0,1), mp:f(g('MPMax'),'MaxMPRatio',0,1), block:f(g('Block'),'BlockRatio'), cs:g('CombatSpeed'), ms:g('MoveSpeed') };
 }
 // Schadensindex nach der Community-Formel (Kanon's Aion 2 Bible), ohne Skill-Koeffizient und Gegner-Verteidigung
-function index(t, tgt) {
+function index(t, tgt, parts) { // parts: Liste, in die die einzelnen Faktoren für die Erklärung kommen
   const g=k=>t[k]||0, p=k=>g(k)/10000, pvp=tgt.mode==='pvp', boss=tgt.mode==='boss', cc=Math.min(.5,Math.max(0,tgt.crit/100));
   const lo=g('WeaponMin'), hi=g('WeaponMax'), avg=(lo+hi)/2, pure = avg+(hi-avg)*Math.min(1,p('Perfect'))+g('WeaponFixingDamage');
   let A = (pure*(1+p('AmplifyWeaponDamage'))*(1+.33*p('AdditionalHitRate'))+g('FixingDamage'))*(1+p('DamageRatio'));
   A += pvp ? g('PvPAddDamage') : g('PvEAddDamage')+(boss?g('BossNpcAddDamage'):0);
   A += cc*g('CriticalAddDamage') + (tgt.pos==='back'?g('BackAttackDamage'):tgt.pos==='front'?g('FrontAttackDamage'):0);
   const D = 1+p('AmplifyAllDamage')+(pvp?p('PvPAmplifyDamage'):p('PvEAmplifyDamage')+(boss?p('BossNpcAmplifyDamage'):0));
-  return A*D*(1+cc*(.5+p('AmplifyCriticalDamage')))*(1+p('HardHit'))*(1+(tgt.pos==='back'?p('AmplifyBackAttack'):tgt.pos==='front'?p('AmplifyFrontAttack'):0))*(1+p('CombatSpeed'));
+  const C=1+cc*(.5+p('AmplifyCriticalDamage')), H=1+p('HardHit'), P=1+(tgt.pos==='back'?p('AmplifyBackAttack'):tgt.pos==='front'?p('AmplifyFrontAttack'):0), V=1+p('CombatSpeed');
+  if (parts) parts.push(A,D,C,H,P,V);
+  return A*D*C*H*P*V;
 }
 function gearCP(S) {
   let cp=0;
