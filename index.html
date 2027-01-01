@@ -962,8 +962,8 @@ function paint() {
 function quick() { paintStats(); paintLines(); store.set('a2kalk.state',S); store.set('a2kalk.ui',{ref,lang:LANG,sel}); }
 
 // ---- Kopf: Charakter holen, Speichern, Farben ----
-// Adresse des Relays (api/nc.js). Auf Vercel liegt es neben der Seite, sonst hier eintragen; null = Suche noch nicht verfügbar.
-const RELAY = window.A2_RELAY ?? (location.hostname.endsWith('.vercel.app') ? '/api/nc' : null), NCSITE='https://aion2.plaync.com/en-us/characters/index';
+// Adresse des Relays (api/nc.js). Auf Vercel liegt es neben der Seite; null schaltet auf das Lesezeichen um.
+const RELAY = window.A2_RELAY ?? (location.hostname.endsWith('.vercel.app') ? '/api/nc' : 'https://aion2-kalkulator.vercel.app/api/nc'), NCSITE='https://aion2.plaync.com/en-us/characters/index';
 const REG = [['eu','EU','EU'],['nae','NA Ost','NA East'],['naw','NA West','NA West'],['la','Südamerika','South America'],['as','Asien','Asia']];
 let hits=null, busy=false, query='', region='eu';
 const bookmark = () => 'javascript:'+encodeURIComponent(`(async()=>{${grab}
@@ -1052,7 +1052,7 @@ const ACT = {
   async discord(){ copyOut(await discordText(),TR('Nachricht kopiert, in Discord einfügen','Message copied, paste it into Discord')); }
 };
 document.addEventListener('submit',e=>{ if (e.target.id!=='ncform') return; e.preventDefault(); query=$('ncname').value.trim(); region=$('ncreg').value; if (!query) return $('ncname').focus();
-  ask(async()=>{ hits=await nc({op:'search',region,name:query}); const ex=hits.filter(h=>h.n.toLowerCase()===query.toLowerCase()); if (ex.length===1) useNC(await nc({op:'char',region:ex[0].r,server:ex[0].s,id:ex[0].id})); }); });
+  ask(async()=>{ hits=(await nc({op:'search',region,name:query})).sort((a,b)=>b.lv-a.lv); const ex=hits.filter(h=>h.n.toLowerCase()===query.toLowerCase()); if (ex.length===1) useNC(await nc({op:'char',region:ex[0].r,server:ex[0].s,id:ex[0].id})); }); });
 document.addEventListener('pointerdown',e=>{ for (const d of document.querySelectorAll('.pop[open]')) if (!d.contains(e.target)) d.open=false; });
 document.addEventListener('keydown',e=>{ if (e.key==='Escape') for (const d of document.querySelectorAll('.pop[open]')) { d.open=false; d.firstElementChild.focus(); } });
 document.addEventListener('click',e=>{ if (e.target.id==='bm') { e.preventDefault(); return say(TR('Nicht klicken, sondern in die Lesezeichenleiste ziehen','Don’t click it, drag it to your bookmarks bar')); } const b=e.target.closest('[data-a]'); if (!b) { const o=e.target.closest('.part>summary'); if (o) { const k=o.parentNode.dataset.o; openP.has(k)?openP.delete(k):openP.add(k); } const s=e.target.closest('#stats summary'); if (s) { const k=s.parentNode.dataset.k; open.has(k)?open.delete(k):open.add(k); } return; }
