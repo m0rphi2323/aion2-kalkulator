@@ -266,7 +266,7 @@ async function ncCheck() { clearTimeout(ncT); const w=S.who;
       if (!w.sig&&a.cp===w.cp) S.who.sig=a.sig; else if (a.sig!==w.sig&&a.sig!==(live.ncs||'')) { const d=await nc({op:'char',region:w.r,server:w.s,id:w.id,t:Date.now()});
         if (S.who&&S.who.id===w.id&&d.cp) { if (tried()) { live.pend={nc:d}; live.ncs=a.sig; } else useNC(d,true); } } } } catch {} paintHead(); } // NC gerade nicht da: beim nächsten Mal
   ncT=setTimeout(ncCheck,60e3); }
-document.addEventListener('visibilitychange',()=>{ if (!document.hidden) ncCheck(); });
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) { ncCheck(); newPage(); } });
 // ---- Ansicht: Weitere Werte ----
 const SK = Object.keys(SRC);
 function vExtra() {
