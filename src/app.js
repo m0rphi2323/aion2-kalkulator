@@ -12,8 +12,8 @@ const pc = k => STAT[k] && STAT[k][2]==='p';
 const fv = (k,v) => pc(k) ? nf(v/100,v%10?2:1)+ps() : nf(v);
 const say = t => { $('msg').textContent=t; clearTimeout(msgT); msgT=setTimeout(()=>$('msg').textContent='',3200); };
 let mine=null, alt=null, cmpOpen=false; // mine: dein Stand vor dem Ausprobieren, alt: das Ausprobierte, solange du „Vorher“ ansiehst
-const fresh = () => { mine=alt=null; cmpOpen=false; }, cmpTo = () => ref||(alt?null:mine);
-const push = () => { if (alt) { alt=null; mine=null; } if (!mine&&Object.keys(S.gear).length) mine=JSON.parse(JSON.stringify(S)); hist.push(JSON.stringify(S)); if (hist.length>60) hist.shift(); };
+const fresh = () => { mine=alt=null; cmpOpen=false; }, cmpTo = () => ref||(!alt&&mine&&mine.cls===S.cls&&changes(mine,S).length?mine:null);
+const push = () => { if (alt) { alt=null; mine=null; } if (!mine&&(S.who||Object.keys(S.gear).length>3)) mine=JSON.parse(JSON.stringify(S)); hist.push(JSON.stringify(S)); if (hist.length>60) hist.shift(); };
 const diff = (a,b,f=nf) => { const d=a-b; return Math.abs(d)<1e-9 ? '' : ` <span class="${d>0?'up':'dn'}">${d>0?'+':'−'}${f(Math.abs(d))}</span>`; };
 const lines = (g,it) => it.lines+(g.fuse&&it.fuse?1:0);
 
