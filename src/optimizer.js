@@ -98,7 +98,7 @@ function optimize(S0, goal, what) {
   for (let pass=0;pass<2;pass++) for (const k of ['lines','ms','arc']) if (what[k]) AREA[k](S,goal);
   return S;
 }
-const nf1 = (v,d=0) => v.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:d}), nfT = n => nf1(n,n<10?1:0), pcT = p => nf1(p*100,p<.001?3:p<.1?2:1)+(LANG==='en'?'%':' %'), rateTx = r => !r?'':r.p>=1?TR('klappt immer','always succeeds'):`${TR('Chance','chance')} ${pcT(r.p)}, ${TR('im Schnitt','on average')} ${nfT(r.n)} ${TR('Versuche','tries')}`;
+const nf1 = (v,d=0) => v.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:d}), nfT = n => nf1(n,n<10?1:0), pcT = p => nf1(p*100,p<.001?3:p<.1?2:1)+(LANG==='en'?'%':' %'), rateTx = r => !(r&&r.p&&r.n) ? '' : !r?'':r.p>=1?TR('klappt immer','always succeeds'):`${TR('Chance','chance')} ${pcT(r.p)}, ${TR('im Schnitt','on average')} ${nfT(r.n)} ${TR('Versuche','tries')}`;
 // Einzelne nächste Schritte je Teil, nach Plus sortiert: {id|null, where, text, hint, d, S}
 function nextSteps(S, goal='dmg') {
   const sk=stoneKeys(S,goal), base=score(S,goal)||1, c0=cpS(S), x0=index(totals(S),S.target), out=[], nm=k=>TR(STAT[k][0],STAT[k][1]), pct=x=>x.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:0})+(LANG==='en'?'%':' %'), mid=r=>Math.round((r[0]+r[1])/2);

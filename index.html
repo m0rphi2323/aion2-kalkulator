@@ -248,7 +248,7 @@ html{scrollbar-color:var(--line) transparent}#stats,#side{scrollbar-width:thin}
 <p><span class="de">Quellen</span><span class="en">Sources</span>: <a href="https://docs.google.com/spreadsheets/d/1IdRSs9i2LlLL1GkeZQOOIoxdfokJmIVItAwrCbUZ5ec/htmlview">Soulbind Stat Scaling</a>, <a href="https://aion2hub.com/database">AION2 Hub</a>, <a href="https://metabot.gg/de_DE/aion-2/stats">MetaBot</a>, <a href="https://zazenss.github.io/aion2bible/">Kanon's Aion 2 Bible</a>, <a href="https://note.com/aida8/n/ne7995f21540c">Aida</a> (CP), <a href="https://aion2data.com/titles">Aion2Data</a> <span class="de">(Titel, Flügel, Genus Insight, Bilder)</span><span class="en">(titles, wings, Genus Insight, images)</span>, <a href="https://gamewith.ai/aion2/en/items/110630036">GameWith</a>, <a href="https://wikily.gg/aion-2/pets">wikily</a> (Pets), <a href="https://aion2.plaync.com/">NC</a>. <span class="de">Charakterdaten und Spielbilder kommen direkt von NC, Bilder © NCSOFT.</span><span class="en">Character data and game images come straight from NC, images © NCSOFT.</span> <span class="de">Inoffizielles Fan-Projekt, nicht mit NC verbunden.</span><span class="en">Unofficial fan project, not affiliated with NC.</span></p></details>
 </div></footer>
 <div id="msg" role="status"></div>
-<script>window.A2_VER="b5061881";</script>
+<script>window.A2_VER="dfd31a2e";</script>
 <script>
 // Spieldaten AION 2 Global (Client 2.0.16, Stand 16.12.2026, über aion2hub.com). Prozentwerte sind x100 gespeichert (1125 = 11,25 %).
 // Stat: [Deutsch, Englisch, 'p' = Prozent / 'n' = Punkte, Gruppe]
@@ -2167,7 +2167,7 @@ function optimize(S0, goal, what) {
   for (let pass=0;pass<2;pass++) for (const k of ['lines','ms','arc']) if (what[k]) AREA[k](S,goal);
   return S;
 }
-const nf1 = (v,d=0) => v.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:d}), nfT = n => nf1(n,n<10?1:0), pcT = p => nf1(p*100,p<.001?3:p<.1?2:1)+(LANG==='en'?'%':' %'), rateTx = r => !r?'':r.p>=1?TR('klappt immer','always succeeds'):`${TR('Chance','chance')} ${pcT(r.p)}, ${TR('im Schnitt','on average')} ${nfT(r.n)} ${TR('Versuche','tries')}`;
+const nf1 = (v,d=0) => v.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:d}), nfT = n => nf1(n,n<10?1:0), pcT = p => nf1(p*100,p<.001?3:p<.1?2:1)+(LANG==='en'?'%':' %'), rateTx = r => !(r&&r.p&&r.n) ? '' : !r?'':r.p>=1?TR('klappt immer','always succeeds'):`${TR('Chance','chance')} ${pcT(r.p)}, ${TR('im Schnitt','on average')} ${nfT(r.n)} ${TR('Versuche','tries')}`;
 // Einzelne nächste Schritte je Teil, nach Plus sortiert: {id|null, where, text, hint, d, S}
 function nextSteps(S, goal='dmg') {
   const sk=stoneKeys(S,goal), base=score(S,goal)||1, c0=cpS(S), x0=index(totals(S),S.target), out=[], nm=k=>TR(STAT[k][0],STAT[k][1]), pct=x=>x.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:0})+(LANG==='en'?'%':' %'), mid=r=>Math.round((r[0]+r[1])/2);
@@ -2809,7 +2809,7 @@ function paint() {
   $('cls').innerHTML=CLS.map(c=>`<button data-a="cls" data-k="${c[0]}" id="k-${c[0]}" aria-pressed="${c[0]===S.cls}">${ico(WI[c[3]])}${cname(c[0])}</button>`).join('');
   $('tabs').innerHTML=NAVG.map((G,i)=>`${NAVN[i]?`<span class="nh" role="presentation">${TR(...NAVN[i])}</span>`:''}${G.map(k=>TABS.find(t=>t[0]===k)).map(t=>`<button role="tab" data-a="tab" data-k="${t[0]}" id="tb-${t[0]}" aria-selected="${t[0]===tab}" style="--c:${HUE[t[0]]}"><i class="ni">${ico(t[4])}</i><span>${TR(t[1],t[3])}</span><small class="ng" id="ng-${t[0]}"></small></button>`).join('')}`).join(''); navGain(); { const a=$('tb-'+tab), b=$('tabs'); if (a&&b.scrollWidth>b.clientWidth) b.scrollLeft=a.offsetLeft-b.clientWidth/2+a.offsetWidth/2; }
   $('clssum').innerHTML=`${ico(WI[clsOf(S.cls)[3]])}<span>${cname(S.cls)}</span><small>${TR('Klasse wechseln','Change class')}</small>`; { const b=$('clsbox'), e=!S.who&&!Object.keys(S.gear).length; if (e) b.open=true; else if (b.classList.contains('fix')) b.open=false; b.classList.toggle('fix',e); }
-  document.documentElement.style.setProperty('--ah',tab==='gear'?theme.h:HUE[tab]); $('view').innerHTML=TABS.find(t=>t[0]===tab)[2]();
+  document.documentElement.style.setProperty('--ah',tab==='gear'?theme.h:HUE[tab]); try { $('view').innerHTML=TABS.find(t=>t[0]===tab)[2](); } catch (e) { console.error(e); $('view').innerHTML=`<div class="box"><h2>${TR('Hier ist etwas schiefgegangen','Something went wrong here')}</h2><p style="margin-top:6px">${TR('Der Rest der Seite geht weiter. Schick bitte einen Link zu deinem Build mit, dann lässt es sich beheben.','The rest of the page still works. Please send a link to your build so it can be fixed.')}</p><p class="s">${esc(String(e&&e.message))}</p></div>`; }
   $('undo').disabled=!hist.length; document.documentElement.lang=LANG; document.title=TR('Aion 2 Charakter-Kalkulator','Aion 2 Character Calculator'); for (const l of ['de','en']) $('lang-'+l).setAttribute('aria-pressed',l===LANG);
   paintHead(); paintTheme(); quick(); if (id&&$(id)) $(id).focus({preventScroll:true});
 }
