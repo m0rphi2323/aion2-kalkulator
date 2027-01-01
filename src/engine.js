@@ -190,10 +190,38 @@ function index(t, tgt, parts) { // parts: Liste, in die die einzelnen Faktoren f
 const gearCP = S => Math.round(cpScore(totals(S))-cpScore(totals({...S,gear:Object.fromEntries(Object.entries(S.gear).map(([k,g])=>[k,{...g,lines:[]}]))}))); // Anteil der Seelenbindung
 function avgIL(S) { const on=SLOTS.filter(s=>'wgac'.includes(s.type)&&S.gear[s.id]&&S.gear[s.id].on); return on.length?on.reduce((a,s)=>a+findItem(s.id,S.gear[s.id].item,S.cls).il,0)/on.length:0; }
 
+// ---- Was für die Klasse zählt ----
+const klBase = id => id.replace(/\d$/,''), klPvp = S => S.target.mode==='pvp'?1:0, skPas = x => /Passive|SO_SKILL_038/.test(x[2]);
+// Fertigkeitsstufen: Stufe aus dem Spiel, dazu alles, was sich seitdem an Ausrüstung und Daevanion geändert hat
+function skCount(S) { const m={}; for (const s of SLOTS) { const g=S.gear[s.id]; if (g&&g.on) g.lines.forEach(l=>{ if (l&&l[0]==='SKILL'&&l[2]>=0) m[l[2]]=(m[l[2]]||0)+1; }); }
+  for (const b of DAE_BOARDS) { const N=S.dn[b]&&nodesOf(S,b); for (const i of S.dn[b]||[]) if (N[i]&&N[i].sk>=0) m[N[i].sk]=(m[N[i].sk]||0)+1; } return m; }
+function skLevel(S, j, cnt) { const w=S.who, x=DB_SK[S.cls][j]; if (!w||!w.sk||!x) return null; const e=w.sk.find(y=>y[0]===x[0]); return e?Math.max(0,e[1]+((cnt||skCount(S))[j]||0)-((w.sb||{})[j]||0)):null; }
+const skTarget = (S,j) => { const k=GUIDE[S.cls].sk[DB_SK[S.cls][j][0]]; return k?k[klPvp(S)]:0; };
+const skShare = (S,j) => { const k=KL_SK[S.cls][DB_SK[S.cls][j][0]]; return k?k[klPvp(S)]:0; };
+// Welche Spezialität kommt beim Erreichen von Stufe b dazu? Plätze gibt es ab 8, 12 und 20
+function skGain(S, j, b) { const k=GUIDE[S.cls].sk[DB_SK[S.cls][j][0]]; if (!k||![8,12,16,20].includes(b)) return []; const L=klPvp(S)&&k[3].length?k[3]:k[2], at=v=>L.filter(i=>k[5][i]&&k[5][i][0]<=v).slice(0,v>=20?3:v>=12?2:v>=8?1:0), old=at(b-1); return at(b).filter(i=>!old.includes(i)).map(i=>k[5][i]); }
+// Wert einer Fertigkeits-Linie von 0 bis 1. lv: Stufe mit dieser Linie. Aktive zählen bis zur Zielstufe voll, darüber kaum noch. Passive wirken auch über 20 weiter
+function klSkill(S, j, lv) { const x=DB_SK[S.cls][j], sh=skShare(S,j)/100; if (skPas(x)) return sh; const t=skTarget(S,j); if (lv==null||!t) return sh; if (lv>t) return sh*(t>=20?.35:.5); const far=(t-lv)*.006; return t>=20?(lv===t?Math.max(sh,.96):Math.max(sh,.83)-far):t>=16?(lv===t?.72:.62-far):.3; }
+const klStat = (S,id,k) => { const K=KL_LN[S.cls][klBase(id)]; return K&&K[k]||0; };
+function klVal(S, id, it, P, l, cnt) { if (!l) return 0; if (l[0]!=='SKILL') return P[l[0]]?klStat(S,id,l[0])/100*Math.min(1,l[1]/P[l[0]][1]):0; return l[2]>=0?klSkill(S,l[2],skLevel(S,l[2],cnt)):.1; }
+// Alles, was auf diesem Teil gut wäre, das Beste zuerst: {l: Linie, v: Wert, sh: Anteil der Besten, lv: Stufe mit dieser Linie}
+function klRank(S, id) { const g=S.gear[id], it=findItem(id,g.item,S.cls), P=pool(id,it), T={...S,gear:{...S.gear,[id]:{...g,lines:[]}}}, cnt=skCount(T), base=klBase(id), R=Object.keys(P).map(k=>({l:[k,P[k][1]],v:klStat(S,id,k)/100,sh:klStat(S,id,k)})).filter(x=>x.v>0);
+  if (skillSlot(id)) DB_SK[S.cls].forEach((x,j)=>{ if (skPas(x)===(base==='ring')) return; const lv=skLevel(T,j,cnt), up=lv==null?null:lv+1, v=klSkill(S,j,up); if (v>.05) R.push({l:['SKILL',1,j],v,sh:skShare(S,j),lv:up}); });
+  return R.sort((a,b)=>b.v-a.v||b.sh-a.sh); }
+function klIdeal(S, id) { const g=S.gear[id], it=findItem(id,g.item,S.cls), n=it.lines+(g.fuse&&it.fuse?1:0), L=klRank(S,id).slice(0,n).map(x=>x.l), P=pool(id,it); for (const k of Object.keys(P)) { if (L.length>=n) break; if (!L.some(l=>l[0]===k)) L.push([k,P[k][1]]); } return L; }
+// Linien einordnen wie lineStates, nur nach Klasse
+function klStates(S, id) { const g=S.gear[id], it=findItem(id,g.item,S.cls), P=pool(id,it), n=it.lines+(g.fuse&&it.fuse?1:0), L=Array.from({length:n},(_,i)=>g.lines[i]||null), R=klRank(S,id), same=(a,b)=>a[0]===b[0]&&(a[0]!=='SKILL'||a[2]===b[2]), full=l=>!P[l[0]]||l[1]>=P[l[0]][1]*.95, of=l=>R.find(x=>same(x.l,l)), out=Array(n).fill(null);
+  const ideal=R.slice(0,n), cut=ideal.length?ideal[ideal.length-1].v:0, used=new Set(), loose=[];
+  L.forEach((l,i)=>{ const r=l&&of(l); if (r&&!used.has(r)&&(ideal.includes(r)||r.v>=cut*.9)) { used.add(r); out[i]={st:full(l)?'ok':'mid'}; } else loose.push(i); });
+  loose.sort((a,b)=>klVal(S,id,it,P,L[a])-klVal(S,id,it,P,L[b])); const rest=ideal.filter(r=>!used.has(r));
+  for (const i of loose) { const r=rest.shift(); const good=L[i]&&klVal(S,id,it,P,L[i])>=.6; out[i]=r?good?{st:'mid',nx:r.l,lv:r.lv}:{st:L[i]?'bad':'',to:r.l,lv:r.lv}:{st:L[i]?'mid':''}; }
+  return out; }
+
 // ---- Automatische Linien ----
 // Wo eine Fertigkeits-Linie hingehört (Kanon's Aion 2 Bible): Waffe und Schützer leben von Schadenswerten, bei Rüstung und Schmuck füllen Fertigkeiten die Plätze, auf denen kein Schadenswert mehr möglich ist
 const skillSlot = id => { const p=SLOT[id].pool; return !!(SHEET[p]&&SHEET[p].SKILL)&&p!=='MainHand'&&p!=='SubHand'; };
-function bestLines(S, slotId, by) { // by: 'dmg' | 'cp'
+function bestLines(S, slotId, by) { // by: 'dmg' | 'cp' | 'cls'
+  if (by==='cls') return klIdeal(S,slotId);
   const g=S.gear[slotId], it=findItem(slotId,g.item,S.cls), P=pool(slotId,it), n=it.lines+(g.fuse&&it.fuse?1:0);
   const tmp={...S,gear:{...S.gear,[slotId]:{...g,on:true,lines:[]}}}, t0=totals(tmp), c0=cpScore(t0), C={};
   for (const k in P) C[k]=cpScore(totals(tmp,{add:[[k,P[k][1]]]}))-c0;
@@ -237,6 +265,7 @@ function exampleState() {
   return S;
 }
 // Fremde Daten (Build-Code, Speicher) auf bekannte Werte zurückführen
+const skOk = x => Array.isArray(x)&&/^[A-Za-z][\w' :\-]{1,48}$/.test(x[0]);
 function clean(o) {
   if (!o || typeof o!=='object') return null;
   const S=emptyState(CLS.some(c=>c[0]===o.cls)?o.cls:'Elementalist'), num=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(+v)?+v:0)), own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
@@ -260,7 +289,7 @@ function clean(o) {
   for (const i in o.pu||{}) if (+i>=0&&+i<17&&!S.pan[i]) S.pu[i]=Math.round(num(o.pu[i],0,1e5));
   for (const f of ['rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);
-  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{}),...(w.t?{t:Math.round(num(w.t,0,1e14))}:{}),...(w.sig?{sig:String(w.sig).slice(0,600)}:{})};
+  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{}),...(w.t?{t:Math.round(num(w.t,0,1e14))}:{}),...(w.sig?{sig:String(w.sig).slice(0,600)}:{}),...(w.sb&&typeof w.sb==='object'?{sb:Object.fromEntries(Object.entries(w.sb).filter(([k])=>/^\d{1,2}$/.test(k)).map(([k,v])=>[k,Math.round(num(v,0,40))]))}:{}),...(Array.isArray(w.sk)?{sk:w.sk.slice(0,60).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,99)),Math.round(num(x[2],0,2))])}:{}),...(w.ak&&typeof w.ak==='object'?{ak:Object.fromEntries([0,1,2,3,4,5].filter(i=>Array.isArray(w.ak[i])).map(i=>[i,w.ak[i].slice(0,6).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,20))])]))}:{})};
   if (S.who) { S.who.gs=Math.round(num(w.gs,0,1e5)); S.who.bv=2; S.who.b=Number.isFinite(w.b)&&w.bv===2?w.b:cpS(S); }
   return S;
 }

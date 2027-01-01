@@ -13,7 +13,13 @@ function bestStones(S0, id, keys=stoneKeys(S0), goal='dmg') { // erreichbares Zi
   const S=copyS(S0), g=S.gear[id], it=findItem(id,g.item,S.cls), out=[], f=valOf(S,goal), val=m=>{ const t=totals(S,{add:m?[[m[0],MS[m[0]][m[1]][m[2]]]]:[]}); return f(t); }; g.ms=[];
   const b=val(null), T=keys.map(k=>[k,2,1]).map(m=>[m,val(m)]).filter(x=>x[1]>b).sort((a,b)=>b[1]-a[1])[0];
   for (let i=0;i<it.sock;i++) { const m=S0.gear[id].ms[i]||null; out.push(T&&(!m||val(m)<T[1]*(1-1e-9))?[...T[0]]:m); } return out; }
-function bestArcana(S, goal='dmg') {
+// Arkana je Klasse: im PvE immer 4x Bestrafung und 2x Schutz. Der Spiegel entscheidet: Weisheit (Wucht) oder Illusion (Abklingzeit). Reihenfolge wie ARC_TYPES.
+// Empfehlung: wakayashi.gg (Arkana-Guide), gegengeprüft mit den Karten der besten 1 % Global (cfnboost.com, 27.12.2026). PvP: häufigste Karten der Korea-Rangliste (aion2-meta.com).
+const ARC_KIND = {w:[5,6,5,5,6,5],c:[5,6,5,6,5,5],p:[6,6,7,6,6,7]}, ARC_CD=['Assassin','Sorcerer'], ARC_BOTH=['Ranger','Cleric','Chanter'];
+let arcPick={};
+const arcDef = S => S.target.mode==='pvp'?'p':ARC_CD.includes(S.cls)?'c':'w', arcKind = S => arcPick[S.cls+(S.target.mode==='pvp'?'p':'')]||arcDef(S);
+function bestArcana(S, goal='dmg', kind=arcKind(S)) {
+  if (ARC_KIND[kind]) return ARC_KIND[kind].map(set=>({set,grade:4,enh:5}));
   const f=valOf(S,goal), sc=T=>f(totals(T)); let win=null, wv=-1;
   for (const k in ARC_SETS) { const T={...S,arc:[...S.arc]}, one=(i,s)=>ARC_DEITY[i][s]?{set:+s,grade:4,enh:5}:null; T.arc=T.arc.map((_,i)=>one(i,k)||one(i,5)); let v=sc(T);
     for (let go=true;go;) { go=false; for (let i=0;i<6;i++) for (const s in ARC_DEITY[i]) { const old=T.arc[i]; T.arc[i]=one(i,s); const x=sc(T); if (x>v*1.000001) { v=x; go=true; } else T.arc[i]=old; } }
@@ -129,8 +135,9 @@ function nextSteps(S, goal='dmg') {
 }
 // Note je Teil: Roll-CP der Linien im Verhältnis zum besten möglichen Ergebnis auf genau diesem Teil
 const GRADES = [[.85,'S+'],[.7,'S'],[.55,'A'],[.4,'B'],[.25,'C'],[0,'D']];
-function gradeOf(S, id, g=S.gear[id]) {
+function gradeOf(S, id, g=S.gear[id], goal='cls') {
   const it=g&&findItem(id,g.item,S.cls); if (!it||!it.lines) return null; if (it.custom) return {p:0,g:'D'};
+  if (goal==='cls') { const P=pool(id,it), n=it.lines, R=klRank({...S,gear:{...S.gear,[id]:g}},id), best=R.slice(0,n).reduce((a,x)=>a+x.v,0), cnt=skCount(S), p=best?Math.min(1,g.lines.map(l=>klVal(S,id,it,P,l,cnt)).sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0)/best):0; return {p,g:GRADES.find(x=>p>=x[0])[1]}; }
   const P=pool(id,it), n=it.lines, v=l=>l?it.deity?l[1]:lineCP(id,it,l[0],l[1],it.enhMax)||0:0;
   const best=it.deity?n*it.deity[1]:Object.keys(P).map(k=>v([k,P[k][1]])).sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0);
   const p=best?g.lines.map(v).sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0)/best:0; return {p,g:GRADES.find(x=>p>=x[0])[1]};
@@ -138,6 +145,7 @@ function gradeOf(S, id, g=S.gear[id]) {
 // Jede Linie einordnen: ok = gehört hierher (und ist am Maximum), mid = gehört hierher, bad = [Ersatz]. Die schwächste Linie weicht zuerst.
 function lineStates(S, id, goal) {
   const g=S.gear[id], it=g&&findItem(id,g.item,S.cls); if (!it||!it.lines||it.custom) return null;
+  if (goal==='cls') return klStates(S,id);
   const P=pool(id,it), n=it.lines+(g.fuse&&it.fuse?1:0), B=bestLines(S,id,goal), L=Array.from({length:n},(_,i)=>g.lines[i]||null), rest=[...B], out=Array(n).fill(null), full=l=>!P[l[0]]||l[1]>=P[l[0]][1]*.95, loose=[];
   const T={...S,gear:{...S.gear,[id]:{...g,on:true,lines:[]}}}, t0=totals(T), x0=goal==='cp'?cpScore(t0):index(t0,S.target), val=k=>k==='SKILL'?0:P[k]?(goal==='cp'?cpScore(totals(T,{add:[[k,P[k][1]]]}))-x0:x0>0?index(totals(T,{add:[[k,P[k][1]]]}),S.target)/x0-1:0):0;
   L.forEach((l,i)=>{ if (!l) return loose.push(i); const j=rest.findIndex(b=>b[0]===l[0]); if (j>=0) { rest.splice(j,1); out[i]={st:l[0]==='SKILL'||full(l)?'ok':'mid'}; } else loose.push(i); });
@@ -169,12 +177,13 @@ const ROLL_SK = {
   Ranger:{p:['Focused Eye',"Hunter's Resolve","Hunter's Soul"],a:['Drill Dart','Deadshot','Gale Arrow','Burst Arrow']},
   Sorcerer:{p:['Robe of Flame','Fire Mark'],a:['Wish of Concentration','Hellfire','Blaze','Bittercold Wind']},
   Elementalist:{p:['Spirit Strike','Mental Focus','Element Unification',"Spirit's Descent"],a:['Combustion','Elemental Fusion','Summon: Fire Spirit']},
-  Cleric:{p:['Radiant Benediction',"Earth's Grace","Empyrean Lord's Grace"],a:['Bolt','Condemnation','Divine Aura','Radiant Recovery']},
+  Cleric:{p:["Empyrean Lord's Grace","Earth's Grace",'Radiant Benediction'],a:['Condemnation','Bolt',"Earth's Retribution",'Radiant Recovery','Divine Aura']},
   Chanter:{p:["Wind's Promise",'Attack Preparation','Impact Hit'],a:['Onslaught','Dark Crush','Spinning Strike','Incandescent Blow']},
   Fighter:{p:['Dominance','Rampage Boost','Impact Hit'],a:['Exploding Fist','Flurry','Roundhouse','Rampage']}};
 // m: Spezialwerte, die es nur auf diesem Teil (oder wenigen) gibt; x: gut, wenn noch Platz ist. Zusätze je Klasse, wenn über 60 % der Besten sie tragen
 const WPN=['CombatSpeed','AmplifyWeaponDamage','AmplifyAllDamage','STR','AdditionalHitRate'];
-const ROLL_ST = {weapon:{m:WPN},guard:{m:WPN},helm:{m:['DamageRatio','HardHit']},shoulder:{m:['AmplifyCriticalDamage','HardHit']},chest:{m:['AmplifyAllDamage'],x:['Perfect']},pants:{m:['DamageRatio'],x:['DecreaseDamage','Perfect']},gloves:{m:['CombatSpeed'],x:['Perfect']},boots:{m:['MoveSpeed'],x:['Perfect']},cape:{m:['DamageRatio','HardHit']},neck:{m:['CombatSpeed','STR']},ear:{m:['MoveSpeed','STR']},ring:{m:['STR']}};
+// Abgleich mit kisk.app (Linien der besten Spieler je Klasse): Perfektion tragen 92 bis 98 % auf Brust, Hose, Handschuhen und Stiefeln, Präzision (Attribut) 89 bis 99 % auf Waffe und Schmuck
+const ROLL_ST = {weapon:{m:WPN,x:['AGI']},guard:{m:WPN,x:['AGI']},helm:{m:['DamageRatio','HardHit']},shoulder:{m:['AmplifyCriticalDamage','HardHit']},chest:{m:['AmplifyAllDamage','Perfect']},pants:{m:['DamageRatio','Perfect','DecreaseDamage']},gloves:{m:['CombatSpeed','Perfect']},boots:{m:['MoveSpeed','Perfect']},cape:{m:['DamageRatio','HardHit']},neck:{m:['CombatSpeed','STR'],x:['AGI']},ear:{m:['MoveSpeed','STR'],x:['AGI']},ring:{m:['STR'],x:['AGI']}};
 const ROLL_CL = {Templar:{helm:{x:['AmplifyHpHealGet']},pants:{m:['DecreaseDamage']}},Cleric:{helm:{x:['AmplifyHpHealGet']},pants:{m:['DecreaseDamage']}},Chanter:{helm:{x:['AmplifyHpHealGet']},pants:{m:['DecreaseDamage']},chest:{x:['DecreaseWeaponDamage']},cape:{x:['DecreaseCriticalDamage']}},Gladiator:{pants:{m:['DecreaseDamage']}},
   Sorcerer:{helm:{x:['AmplifyHpHealGet']},chest:{x:['DecreaseWeaponDamage']}},Ranger:{helm:{x:['DecreaseWeaponDamage']},chest:{x:['DecreaseWeaponDamage']},cape:{x:['DecreaseWeaponDamage']}},Elementalist:{helm:{x:['DecreaseWeaponDamage']},chest:{x:['DecreaseWeaponDamage']}}};
 const isPas = x => /Passive|SO_SKILL_038/.test(x[2]);
@@ -183,7 +192,7 @@ const rollSkills = cls => { const f=L=>L.map(n=>DB_SK[cls].findIndex(x=>x[0]===n
 function rollTarget(S, id, want) { const g=S.gear[id], it=findItem(id,g.item,S.cls), P=pool(id,it), base=id.replace(/\d$/,''), n=it.lines+(it.fuse?1:0), L=Array.from({length:n},(_,i)=>g.lines[i]||null);
   const A=ROLL_ST[base]||{m:[]}, B=(ROLL_CL[S.cls]||{})[base]||{}, W=rollWeights(id,it,[]), sum=W.reduce((a,x)=>a+x[1],0)||1, ch=k=>((W.find(x=>x[0]===k)||[0,0])[1])/sum;
   let must=it.deity?[...new Set(bestLines(S,id,'dmg').map(l=>l[0]))].slice(0,n):[...new Set([...A.m,...(B.m||[])])].filter(k=>P[k]).sort((a,b)=>ch(b)-ch(a)); const extra=it.deity?[]:[...new Set([...(A.x||[]),...(B.x||[])])].filter(k=>P[k]&&!must.includes(k));
-  const skOk=!it.deity&&!/^(weapon|guard)$/.test(base)&&W.some(x=>x[0]==='SKILL'), sk=skOk?(base==='ring'?want.a:want.p):[], at=k=>L.findIndex(l=>l&&l[0]===k), skAt=j=>L.findIndex(l=>l&&l[0]==='SKILL'&&l[2]===j);
+  const skOk=!it.deity&&!/^(weapon|guard)$/.test(base)&&W.some(x=>x[0]==='SKILL'), cnt=skCount(S), need=j=>{ const lv=skLevel(S,j,cnt), t=skTarget(S,j); return lv==null||!t||lv<t||L.some(l=>l&&l[0]==='SKILL'&&l[2]===j)?0:1; }, sk=skOk?(base==='ring'?[...want.a].sort((a,b)=>need(a)-need(b)):want.p):[], at=k=>L.findIndex(l=>l&&l[0]===k), skAt=j=>L.findIndex(l=>l&&l[0]==='SKILL'&&l[2]===j);
   const mk=(type,k,j)=>{ const i=type==='sk'?skAt(j):at(k); return {type,k,j,i,has:i>=0,ch:ch(type==='sk'?'SKILL':k),r:P[k]}; };
   const M=must.map(k=>mk('spec',k)), O=[...(it.deity||!P.WeaponFixingDamage?[]:[mk('atk','WeaponFixingDamage')]),...sk.slice(0,2).map(j=>mk('sk','SKILL',j)),...extra.map(k=>mk('extra',k)),...sk.slice(2).map(j=>mk('sk','SKILL',j))];
   const T=M.length>n?[...M.filter(x=>x.has),...M.filter(x=>!x.has)].slice(0,n):[...M,...[...O.filter(x=>x.has),...O.filter(x=>!x.has)].slice(0,n-M.length)], ord={spec:0,atk:1,sk:2,extra:3}; T.sort((a,b)=>ord[a.type]-ord[b.type]);
@@ -201,5 +210,5 @@ function rollPlan(B, S, want) {
       y.own=g.lines[y.i]||null; y.fuse=it.fuse&&!g.fuse&&y.i>=it.lines; y.tried=JSON.stringify(S.gear[id].lines[y.i]||null)!==JSON.stringify(y.own); y.g=y.tried?[0,0]:diff(meas(put(copyS(S),id,it,y.i,y.to,y.fuse)),s0); return y; });
     const todo=rows.filter(x=>x.to), all=(X,L)=>L.reduce((T,l)=>put(T,id,it,l.i,l.to,l.fuse),copyS(X)), open=todo.filter(x=>!x.tried), c=(t,s)=>rows.filter(x=>x.type===t&&x.st===s).length;
     const o={id,it,rows,T:all(S,open),gb:todo.length?diff(meas(all(B,todo)),b0):[0,0],g:open.length?diff(meas(all(S,open)),s0):[0,0],tried:todo.some(x=>x.tried),spec:[c('spec','ok'),rows.filter(x=>x.type==='spec').length],unk:R.L.some(l=>l&&l[0]==='SKILL'&&l[2]==null)};
-    o.w=c('spec','miss')*100+c('spec','up')*40+c('atk','miss')*12+c('sk','miss')*10+c('atk','up')*5+c('extra','miss'); if (todo.length) out.push(o); else rest.push({...o,why:'best'}); }
+    o.w=(c('spec','miss')*100+c('spec','up')*40+c('atk','miss')*12+c('sk','miss')*10+c('atk','up')*5+c('extra','miss'))*(o.it.deity?.2:1); if (todo.length) out.push(o); else rest.push({...o,why:'best'}); }
   out.sort((a,b)=>b.w-a.w||b.gb[0]-a.gb[0]); cpS(S); return {out,rest}; }

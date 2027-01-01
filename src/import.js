@@ -7,10 +7,10 @@ const ncDesc = s => { const m=String(s).match(/^(.+?)\s*([+-][\d.,]+\s*%?)$/), k
 const nearStone = (k,v) => { let b=null; (MS[k]||[]).forEach((q,t)=>q&&q.forEach((x,i)=>{ const d=Math.abs(x-v); if (!b||d<b[0]) b=[d,t,i]; })); return b?[k,b[1],b[2]]:null; };
 function fromNC(d, target, pets) { // -> {S, miss:[Texte, die nicht zugeordnet werden konnten]}
   const c=d&&CLS.find(c=>c[2]===d.cls); if (!c) return null;
-  const S=emptyState(c[0]), miss=[], bare=s=>s.replace(/ \(PvP\)| \(PvE\)/,'').toLowerCase(); S.race=+d.race===1?'L':'D'; if (target) S.target={...target}; if (pets) S.pets={...pets}; if (d.w) { const i=wingOf(d.w[0]); if (i>=0) { S.we=i; S.wi[i]=d.w[1]; } }
+  const S=emptyState(c[0]), miss=[], ak={}, bare=s=>s.replace(/ \(PvP\)| \(PvE\)/,'').toLowerCase(); S.race=+d.race===1?'L':'D'; if (target) S.target={...target}; if (pets) S.pets={...pets}; if (d.w) { const i=wingOf(d.w[0]); if (i>=0) { S.we=i; S.wi[i]=d.w[1]; } }
   for (const x of d.it||[]) {
     if (/^Arcana/.test(x.p)) { const i=ARC_TYPES.findIndex(t=>x.n.startsWith(t[0]+' ')), set=Object.keys(ARC_SETS).find(k=>x.n.endsWith(' '+ARC_SETS[k][0])), g=NC_GRADE[x.g];
-      if (i>=0&&set&&ARC_DEITY[i][set]&&ARC_GRADE[g]) S.arc[i]={set:+set,grade:g,enh:Math.min(x.e,ARC_GRADE[g][2])}; else miss.push(x.n); continue; }
+      if (i>=0&&set&&ARC_DEITY[i][set]&&ARC_GRADE[g]) { S.arc[i]={set:+set,grade:g,enh:Math.min(x.e,ARC_GRADE[g][2])}; if (x.ak) ak[i]=x.ak; } else miss.push(x.n); continue; }
     const id=NC_SLOT[x.p]; if (!id) continue;
     const subs=(x.s||[]).filter(s=>STAT[s[0]]||void miss.push(s[0])), sk=(x.k||[]).map(z=>Array.isArray(z)?z:[z]);
     let it=items(id,c[0]).find(i=>bare(i.name)===bare(x.n)&&(!x.l||i.il===x.l));
@@ -28,6 +28,6 @@ function fromNC(d, target, pets) { // -> {S, miss:[Texte, die nicht zugeordnet w
   const ti={}; for (const t of d.ti||[]) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; else miss.push(t); } for (const [id,l] of d.to||[]) { const i=titleOf(id); if (i>=0) S.ti[i]=1; else for (const t of l) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; } } for (const k in ti) S.extra.push(['Titel',k,ti[k]]);
   const src=totals(S,{src:1}).src; // Rest zu den angezeigten Punkten: Pantheon, Spezieskenntnis usw.
   if (Object.values(d.st||{}).some(v=>+v)) for (const k of [...MAIN,...DEITY]) { const r=(+(d.st||{})[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0); if (r) S.attr[k]=r; }
-  S.who={n:d.n,sv:d.sv,gs:+(d.st||{}).ItemLevel||0,cp:d.cp,r:d.r,s:d.s,id:d.id,g:d.g,img:d.img,t:Date.now(),sig:d.sig||''};
+  S.who={n:d.n,sv:d.sv,gs:+(d.st||{}).ItemLevel||0,cp:d.cp,r:d.r,s:d.s,id:d.id,g:d.g,img:d.img,t:Date.now(),sig:d.sig||'',sk:d.sk||[],ak,sb:{}}; S.who.sb=skCount(S);
   return {S:clean(S),miss:[...new Set(miss)]};
 }

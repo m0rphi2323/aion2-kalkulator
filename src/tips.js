@@ -106,7 +106,7 @@ const TIP = {
   $bind:['Zufällige Zusatzlinien auf dem Teil. Welche Werte möglich sind, hängt vom Platz ab, wie hoch sie ausfallen von der Gegenstandsstufe.','Random bonus lines on the piece. The slot decides which stats are possible, the item level how high they can go.'],
   $fuse:['Seelenfusion gibt dem Teil eine Linie mehr.','Soul Fuse gives the piece one more line.'],
   $stone:['Steine, die du einsetzt. Größere und seltenere Steine geben mehr.','Stones you socket. Larger and rarer stones give more.'],
-  $bdmg:['Setzt die Linien, die den Schadensindex für dein Ziel am meisten erhöhen, jeweils mit Höchstwert.','Sets the lines that raise the damage index most for your target, each at its maximum.'],
+  $bcls:['Setzt die Linien ein, die den besten Spielern deiner Klasse auf diesem Teil am wichtigsten sind. Deine Skill-Stufen zählen mit.','Sets the lines that matter most to the best players of your class on this piece. Your skill levels are taken into account.'],$bdmg:['Setzt die Linien, die den Schadensindex für dein Ziel am meisten erhöhen, jeweils mit Höchstwert.','Sets the lines that raise the damage index most for your target, each at its maximum.'],
   $bcp:['Setzt die Linien mit der meisten Kampfkraft, jeweils mit Höchstwert.','Sets the lines with the most Combat Power, each at its maximum.'],
   $roll:['Wie gut der Wert gerollt ist: 0 % ist der kleinste mögliche Wert, 100 % der größte.','How good the roll is: 0% is the lowest possible value, 100% the highest.'],
   $lcp:['So viel Kampfkraft bringt diese eine Linie bei deinem jetzigen Build (geschätzt).','The Combat Power this single line adds to your current build (estimated).'],
