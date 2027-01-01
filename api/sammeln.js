@@ -2,7 +2,10 @@
 const H={'User-Agent':'Mozilla/5.0 (compatible; aion2-kalkulator)','Referer':'https://aion2.plaync.com/','Accept':'application/json'}, NC='https://aion2.plaync.com/api/character/', B='https://assets.playnccdn.com/static-aion2-gamedata/resources/';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)), json=async u=>{ await wait(200); const r=await fetch(u,{headers:H}); if (!r.ok) throw Error(r.status+' '+u.slice(0,90)); return r.json(); };
 const CL={Gladiator:[5,11],Templar:[9,21],Ranger:[13,31],Assassin:[17,41],Spiritmaster:[21,51],Sorcerer:[25,61],Cleric:[29,71],Chanter:[33,81],Brawler:[45,91]};
+let box=null;
 module.exports=async(req,res)=>{ try {
+  if (req.method==='POST') { box=typeof req.body==='string'?req.body:JSON.stringify(req.body); return res.status(200).send(String(box.length)); }
+  if (req.query.op==='get') return res.status(box?200:404).send(box||'leer');
   if (req.query.op==='pets') { const P={}; for (const g of ['cogni','fera','natura','varian','special']) for (const l of ['','/de']) for (let p=1;p<4;p++) { const h=await (await fetch(`https://wikily.gg${l}/aion-2/pets/${g}${p>1?'?page='+p:''}`,{headers:{'User-Agent':H['User-Agent']}})).text();
       for (const m of h.matchAll(/data-row-key="([^"]+)"[^>]*>.*?unsafe\/[^/]*\/([\w-]+)".*?data-part="title">([^<]+)</g)) { const o=P[m[1]]??={g}; o[l?'de':'en']=m[3]; o.i=Buffer.from(m[2],'base64url').toString().split('/').pop().slice(37); } if (!h.includes('rel="next"')) break; } return res.status(200).json(P); }
   const c=CL[req.query.cls]; if (!c) return res.status(400).json({error:'cls'});
