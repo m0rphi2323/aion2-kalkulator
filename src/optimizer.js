@@ -1,6 +1,6 @@
 // Optimizer: sucht für das gewählte Ziel die besten Rolls, Steine, Verstärkungen, Arkana usw.
 const copyS = S => JSON.parse(JSON.stringify(S));
-const score = (S,goal) => goal==='cp' ? gearCP(S) : index(totals(S),S.target);
+const score = (S,goal) => goal==='cp' ? cpS(S) : index(totals(S),S.target);
 const gearOn = S => SLOTS.filter(s=>S.gear[s.id]&&S.gear[s.id].on).map(s=>[s.id,S.gear[s.id],findItem(s.id,S.gear[s.id].item,S.cls)]).filter(x=>x[2]);
 const daeOf = S => S.cls==='Fighter' ? DAE.Fighter : DAE.std;
 const stoneKeys = S => { const b=score(S,'dmg'); return Object.keys(MS).filter(k=>MS[k][2]&&index(totals(S,{add:[[k,MS[k][2][2]]]}),S.target)>b); }; // nur Steine, die hier Schaden bringen

@@ -1,0 +1,33 @@
+// Liest die Charakterdatei der Questlog-App (characters.json). Die App liest per Npcap mit, was das Spiel empfängt, und speichert es auf dem eigenen PC.
+const QS = Object.fromEntries("1:STR,2:DEX,3:INT,4:CON,5:AGI,6:WIS,7:Justice,8:Freedom,9:Illusion,10:Life,11:Time,13:Destruction,14:Death,15:Wisdom,16:Destiny,17:Space,19:FixingDamage,28:AmplifyAllDamage,31:WeaponMax,32:AmplifyWeaponDamage,33:WeaponMin,38:CriticalAddDamage,41:CriticalDamageDefense,44:AmplifyCriticalDamage,47:DecreaseCriticalDamage,50:BossNpcAddDamage,51:BossNpcDefense,52:Defense,56:PvEAddDamage,57:PvEDamageDefense,58:PvPAddDamage,61:PvPDamageDefense,65:PvPAmplifyDamage,69:SealStoneAddDamage,70:DecreaseDamage,74:DecreaseWeaponDamage,76:PvPDecreaseDamage,98:BackAttackDamage,99:BackAttackDefense,100:BackAttackCritical,101:BackAttackCriticalResist,102:AmplifyBackAttack,103:DecreaseBackAttack,104:Accuracy,110:PvEAccuracy,113:PvPAccuracy,116:Evasion,122:PvEEvasion,125:PvPEvasion,128:Critical,132:PvPCritical,133:CriticalResist,136:PvPCriticalResist,146:AdditionalHitRate,147:AdditionalHitResistRate,158:AbnormalAccuracy,159:AbnormalResistance,193:HPMax,194:HPRegen,195:RestHPRegen,196:MaxHPRatio,197:MaxMPRatio,198:MPUseDecrease,199:MPMax,200:MPRegen,201:RestMPRegen,205:MoveSpeed,214:FlySpeed,215:CoolTimeDecrease,218:HpHealRate,220:HpPotionRate,221:HpPotionRegen,235:AmplifyHpHealGet,244:RestSPRegen,255:Block,256:BlockPierce,275:BattleHPRegen,276:BattleMPRegen,282:CombatSpeed,284:DefensePierce,298:FPMax,307:ArmorDefense,312:ArmorEvasion,317:WeaponFixingDamage,318:WeaponAccuracy,379:PvEAmplifyDamage,380:PvEDecreaseDamage,385:-CoolTimeDecrease,386:-MPUseDecrease,425:DamageRatio,426:DefenseRatio,427:AccuracyRatio,428:EvasionRatio,429:CriticalRatio,430:CriticalResistRatio,432:BlockRatio,442:Perfect,443:HardHit,444:Restoration,445:IronWall,446:PerfectResist,447:HardHitResist,448:IgnoreRestoration,449:IgnoreIronWall,520:BossNpcAmplifyDamage,521:BossNpcDecreaseDamage,534:AmplifySealStone,569:PvPBlock,587:FrontAttackDamage,588:FrontAttackDefense,589:AmplifyFrontAttack,590:DecreaseFrontAttack,591:FrontAttackCritical,592:FrontAttackCriticalResist".split(',').map(x=>x.split(':'))); // Stat-Nummern des Spiels
+QS[242]='Stamina';
+const wingOf = id => WINGS.findIndex(w=>w.ids.includes(String(id))), titleOf = id => TITLES.findIndex(t=>t.f.includes(String(id)[0])&&t.id===String(id).slice(1));
+const q100 = {FPMax:1,Stamina:1,RestSPRegen:1};
+function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
+  const num=x=>Number.isFinite(+x)?+x:0, arr=x=>Array.isArray(x)?x:[];
+  return Object.values(j&&j.characters||{}).filter(c=>c&&/^\d{5,25}$/.test(c.id)&&CLS.some(k=>k[0].toLowerCase()===String(c.class).toLowerCase())).map(c=>{
+    const o={img:String(c.id),n:String(c.name).slice(0,40),cls:CLS.find(k=>k[0].toLowerCase()===String(c.class).toLowerCase())[0],s:num(c.server),cp:num(c.combatPower),lv:num(c.level),at:num(c.updatedAt),pets:{},ti:[],wi:{},we:-1,ge:{},st:{},it:[]};
+    for (const x of arr(c.pets)) { const i=PET_ID.indexOf(String(x.pet)); if (i>=0&&x.level>0) o.pets[i]=Math.min(3,num(x.level)); }
+    for (const x of arr(c.ownedTitles)) { const i=titleOf(x); if (i>=0) o.ti.push(i); }
+    for (const x of arr(c.wings)) { const i=wingOf(x.wing); if (i>=0) o.wi[i]=Math.min(10,num(x.level)); }
+    o.we=c.equippedWing?wingOf(c.equippedWing):-1;
+    for (const g of arr(c.genus)) for (const e of arr(g.effects)) { const k=QS[e.option]; if (k&&STAT[k]) o.ge[k]=(o.ge[k]||0)+num(e.value); }
+    for (const x of arr(c.stats)) { const k=QS[x.stat]; if (!k) continue; if (k[0]==='-') o.st[k.slice(1)]=(o.st[k.slice(1)]||0)-num(x.value); else o.st[k]=(o.st[k]||0)+num(x.value)/(q100[k]?100:1); }
+    for (const g of arr(c.gear)) { const soul=new Set(arr(g.soulStats).map(x=>x.stat)), ln=f=>arr(g.stats).filter(x=>soul.has(x.stat)===f&&QS[x.stat]&&STAT[QS[x.stat]]).map(x=>[QS[x.stat],num(x.value)]); o.it.push([String(g.item),num(g.enchant),ln(false),ln(true)]); }
+    return o; }).sort((a,b)=>b.at-a.at);
+}
+// Sammlung und echte Endwerte in einen Build übernehmen. same: Gear im Build und im Spiel sind auf demselben Stand
+function applyQL(S, c, same=true, rest) {
+  S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; S.we=c.we; S.ge={...c.ge}; S.rest={};
+  const used=new Set();
+  if (same) for (const id in S.gear) { const g=S.gear[id], x=g.nid&&c.it.find(x=>x[0]===g.nid&&!used.has(x)), it=x&&findItem(id,g.item,S.cls); if (x) used.add(x); if (!it||it.custom) continue; // dasselbe Teil: Verstärkung und Linien direkt aus dem Spiel
+    g.enh=Math.min(x[1],it.enhMax); g.amp=Math.min(Math.max(0,x[1]-it.enhMax),it.ampMax);
+    const P=pool(id,it), ok=l=>P[l[0]]&&l[1]>=P[l[0]][0]&&l[1]<=P[l[0]][1], sk=g.lines.filter(l=>l&&l[0]==='SKILL').length, own=x[2], f=x[3];
+    if (it.lines&&own.length+sk<=it.lines&&[...own,...f].every(ok)&&own.length) { g.lines=[...own,...Array.from({length:sk},()=>['SKILL',1])]; if (it.fuse&&f.length) { while (g.lines.length<it.lines) g.lines.push(null); g.lines.push(f[0]); g.fuse=true; } } }
+  if (!Object.keys(c.st).length) return S;
+  if (!same) { S.rest={...rest}; if (rest) return S; }
+  const src=totals(S,{src:1}).src; for (const k of [...MAIN,...DEITY]) { const v=(c.st[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0)+(S.attr[k]||0); if (v) S.attr[k]=v; else delete S.attr[k]; }
+  const t=totals(S), conv=new Set(Object.values(CONV).flat());
+  for (const k in c.st) { if (MAIN.includes(k)||DEITY.includes(k)) continue; const d=Math.round(c.st[k]-(t[k]||0)); if (Math.abs(d)>(conv.has(k)?10:0)) S.rest[k]=d; }
+  return S;
+}

@@ -111,8 +111,21 @@ const PET_SOULS = [0,5,30,105];
 const petSum = pets => { const o={}; for (const i in pets) { const f=PETS[i]&&pets[i]&&PET_FX[PETS[i].g][pets[i]-1]; for (const k in f) o[k]=(o[k]||0)+f[k]; } return o; };
 function setPets(S, pets) { // nach einem Import stecken die Hauptwerte der Pets schon in den angezeigten Punkten
   if (S.who) { const a=petSum(S.pets), b=petSum(pets); for (const k of MAIN) { const d=(b[k]||0)-(a[k]||0); if (d) { S.attr[k]=(S.attr[k]||0)-d; if (!S.attr[k]) delete S.attr[k]; } } } S.pets=pets; }
-const ptCP = k => lineCP('weapon',{il:86,enhMax:15,tier:4},k,1,15)||0; // grobe Kampfkraft je Punkt, aus dem Sheet
+const PT = {HPMax:.23,Critical:7.5,STR:60,WeaponAccuracy:6.4,AGI:9,ArmorEvasion:0,CriticalResist:0,DEX:0,CON:3.5}, ptCP = k => PT[k]||0; // grobe Kampfkraft je Punkt
 const petCP = (g,lv) => lv ? Object.entries(PET_FX[g][lv-1]).reduce((a,[k,v])=>a+v*ptCP(k),0) : 0;
+
+// ---- Flügel und Titel: S.wi = {Nummer: Stufe}, S.we = angelegt, S.ti = {Nummer: 1} ----
+const wingOwn = (i,lv) => WINGS[i].ow.map(([k,v,g])=>[k,g?Math.round(v*lv/10):v]);
+const titleSum = S => { const o={}; for (const i in S.ti) for (const [k,v] of TITLES[i].fx) o[k]=(o[k]||0)+v; return Object.entries(o); };
+
+// ---- Kampfkraft: NC veröffentlicht keine Formel. Gewichte je Stat aus Community-Messungen, geprüft an zwei Charakteren mit vollständigen Spielwerten ----
+const CPW = {CombatSpeed:1,AmplifyAllDamage:.66,PvEAmplifyDamage:.61,BossNpcAmplifyDamage:.61,AmplifyWeaponDamage:.625,HardHit:1.02,AdditionalHitRate:.272,AmplifyCriticalDamage:.301,Perfect:.2,DecreaseDamage:.354,DecreaseWeaponDamage:.346,DecreaseCriticalDamage:.163}; // im Verhältnis zu 1 % Kampftempo, wächst mit dem Angriff
+const CPF = {CriticalAddDamage:5.4,PvEAddDamage:30,BossNpcAddDamage:25,MoveSpeed:2.98,CoolTimeDecrease:3,HardHitResist:.89,AmplifyHpHealGet:.314,HpHealRate:2,SKILL:45}; // feste Werte je Punkt, bei Prozent je 0,01 %
+function cpScore(t) { const g=k=>t[k]||0, r=(k,...a)=>a.reduce((s,x)=>s+g(x),0)*(1+g(k)/10000), A=(g('WeaponMin')+g('WeaponMax'))/2+g('WeaponFixingDamage')+g('FixingDamage'), F=45+.138*A;
+  let c=24.5*A*(1+g('DamageRatio')/10000)+5.7*r('AccuracyRatio','Accuracy','WeaponAccuracy')+6.9*r('CriticalRatio','Critical')+r('DefenseRatio','Defense','ArmorDefense')+.2*r('MaxHPRatio','HPMax');
+  for (const k in CPW) c+=F*CPW[k]*g(k)/100; for (const k in CPF) c+=CPF[k]*g(k); return c; }
+const cpS = S => { let n=0; for (const b in S.dn) { const N=nodesOf(S,b); for (const i of S.dn[b]) if (N[i].sk>=0) n++; } return cpScore(totals(S))+CPF.SKILL*n; };
+const estCP = S => S.who&&S.who.cp ? Math.round(S.who.cp+cpS(S)-S.who.b) : 0; // geladener Wert plus alles, was sich seitdem geändert hat
 
 // ---- Summen ----
 function totals(S, opt={}) {
@@ -137,6 +150,10 @@ function totals(S, opt={}) {
   for (const set in cnt) for (const [n,,,v,cond] of ARC_BONUS[set]) if (cnt[set]>=n && (!cond||S.arcCond)) for (const k in v) add(k,v[k],TR('Arkana-Set '+ARC_SETS[set][3],'Arcana set '+ARC_SETS[set][1]));
   for (const b in S.dae) for (const k in S.dae[b]) add(k,S.dae[b][k],'Daevanion '+b);
   { const p=petSum(S.pets); for (const k in p) add(k,p[k],'Pets'); }
+  for (const [k,v] of titleSum(S)) add(k,v,TR('Titelsammlung','Title collection'));
+  { const w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) add(k,v,TR('Angelegte Flügel','Equipped wings')); for (const i in S.wi) for (const [k,v] of wingOwn(i,S.wi[i])) add(k,v,TR('Flügelsammlung','Wing collection')); }
+  for (const k in S.ge) add(k,S.ge[k],TR('Spezieskenntnis','Genus Insight'));
+  for (const k in S.rest) add(k,S.rest[k],TR('Schrank, Monolith, Passive, Buffs (aus dem Spiel)','Closet, Monolith, passives, buffs (from the game)'));
   for (const k in S.attr) add(k,S.attr[k],TR('Zusatzpunkte','Extra points'));
   for (const e of S.extra) add(e[1],e[2],srcName(e[0]));
   if (S.shard) { add('AmplifySealStone',S.shard*500,TR('Siegelstein','Power Shard')); add('SealStoneAddDamage',S.shard*10,TR('Siegelstein','Power Shard')); }
@@ -165,23 +182,18 @@ function index(t, tgt, parts) { // parts: Liste, in die die einzelnen Faktoren f
   if (parts) parts.push(A,D,C,H,P,V);
   return A*D*C*H*P*V;
 }
-function gearCP(S) {
-  let cp=0;
-  for (const s of SLOTS) { const g=S.gear[s.id]; if (!g||!g.on) continue; const it=findItem(s.id,g.item,S.cls); if (!it) continue;
-    for (let i=0;i<it.lines+(g.fuse&&it.fuse?1:0);i++) { const l=g.lines[i]; if (l) cp+=lineCP(s.id,it,l[0],l[1],g.enh)||0; } }
-  return Math.round(cp);
-}
+const gearCP = S => Math.round(cpScore(totals(S))-cpScore(totals({...S,gear:Object.fromEntries(Object.entries(S.gear).map(([k,g])=>[k,{...g,lines:[]}]))}))); // Anteil der Seelenbindung
 function avgIL(S) { const on=SLOTS.filter(s=>'wgac'.includes(s.type)&&S.gear[s.id]&&S.gear[s.id].on); return on.length?on.reduce((a,s)=>a+findItem(s.id,S.gear[s.id].item,S.cls).il,0)/on.length:0; }
 
 // ---- Automatische Linien ----
 function bestLines(S, slotId, by) { // by: 'dmg' | 'cp'
   const g=S.gear[slotId], it=findItem(slotId,g.item,S.cls), P=pool(slotId,it), n=it.lines+(g.fuse&&it.fuse?1:0);
-  const cp = k => lineCP(slotId,it,k,P[k][1],it.enhMax)||0;
-  const keys = Object.keys(P).sort((a,b)=>cp(b)-cp(a)), out=[];
-  if (by==='dmg') { const tmp={...S,gear:{...S.gear,[slotId]:{...g,on:true,lines:[]}}};
-    while (out.length<n) { let best=null,bv=index(totals(tmp,{add:out}),S.target)*1.00001;
-      for (const k of keys) if (!out.some(l=>l[0]===k)) { const v=index(totals(tmp,{add:[...out,[k,P[k][1]]]}),S.target); if (v>bv) { bv=v; best=k; } }
-      if (!best) break; out.push([best,P[best][1]]); } }
+  const tmp={...S,gear:{...S.gear,[slotId]:{...g,on:true,lines:[]}}}, t0=totals(tmp), c0=cpScore(t0), C={};
+  for (const k in P) C[k]=cpScore(totals(tmp,{add:[[k,P[k][1]]]}))-c0;
+  const keys = Object.keys(P).sort((a,b)=>C[b]-C[a]), out=[], val = by==='dmg' ? t=>index(t,S.target) : cpScore;
+  while (out.length<n) { let best=null,bv=val(totals(tmp,{add:out}))*1.00001;
+    for (const k of keys) if (!out.some(l=>l[0]===k)) { const v=val(totals(tmp,{add:[...out,[k,P[k][1]]]})); if (v>bv) { bv=v; best=k; } }
+    if (!best) break; out.push([best,P[best][1]]); }
   for (const k of keys) { if (out.length>=n) break; if (!out.some(l=>l[0]===k)) out.push([k,P[k][1]]); }
   return out;
 }
@@ -196,7 +208,7 @@ function randomLines(S, slotId) { // Chancen aus dem Sheet; nicht gelistete Stat
 const rollValue = ([lo,hi]) => { const s=pick(Array.from({length:20},(_,i)=>[i,Math.pow(.83,i)])); return Math.round(lo+(hi-lo)*s/19); };
 
 // ---- Zustand ----
-const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],shard:0,target:{mode:'boss',pos:'side',crit:50}});
+const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],ti:{},wi:{},we:-1,ge:{},rest:{},shard:0,target:{mode:'boss',pos:'side',crit:50}});
 const newGear = it => ({on:true,item:it.id,enh:it.enhMax,amp:0,lines:[],fuse:false,ms:[]});
 function swapItem(S, id, it) { // anderes Teil in denselben Slot: Steine, Fusion und Roll-Qualität mitnehmen
   const old=S.gear[id], n=newGear(it), P=pool(id,it), o=old&&findItem(id,old.item,S.cls); if (!old) return n;
@@ -224,7 +236,7 @@ function clean(o) {
   for (const s of SLOTS) { const g=o.gear&&o.gear[s.id]; if (!g) continue; const it=findItem(s.id,String(g.item).slice(0,900),S.cls); if (!it) continue; const P=pool(s.id,it);
     S.gear[s.id]={on:!!g.on,item:it.id,enh:Math.round(num(g.enh,0,it.enhMax)),amp:Math.round(num(g.amp,0,it.ampMax)),fuse:!!g.fuse&&it.fuse,
       lines:(Array.isArray(g.lines)?g.lines:[]).slice(0,7).map(l=>!Array.isArray(l)?null:l[0]==='SKILL'?['SKILL',1]:own(P,l[0])?[l[0],Math.round(num(l[1],P[l[0]][0],P[l[0]][1]))]:null),
-      ...(/^\w{3,80}$/.test(g.ic)?{ic:g.ic}:{}),
+      ...(/^\w{3,80}$/.test(g.ic)?{ic:g.ic}:{}),...(/^\d{5,12}$/.test(g.nid)?{nid:String(g.nid)}:{}),
       ms:(Array.isArray(g.ms)?g.ms:[]).slice(0,it.sock).map(m=>Array.isArray(m)&&own(MS,m[0])&&MS[m[0]][m[1]]&&MS[m[0]][m[1]][m[2]]?[m[0],+m[1],+m[2]]:null)}; }
   for (const k of [...MAIN,...DEITY]) { const v=num(o.attr&&o.attr[k],-2000,2000); if (v) S.attr[k]=v; }
   if (Array.isArray(o.pan)) S.pan=S.pan.map((_,i)=>PAN.some(p=>p.id===o.pan[i]&&p.t===(i?i<5?'S':'F':'L'))?o.pan[i]:null);
@@ -233,8 +245,12 @@ function clean(o) {
   for (const b of DAE_BOARDS) for (const k in B[b]) { const v=num(o.dae&&o.dae[b]&&o.dae[b][k],0,B[b][k]); if (v) (S.dae[b]??={})[k]=v; }
   for (const b of DAE_BOARDS) { const N=nodesOf(S,b), a=o.dn&&o.dn[b]; if (Array.isArray(a)) setBoard(S,b,[...new Set(a)].filter(i=>N[i]&&!N[i].start).sort((x,y)=>x-y)); else if (S.dae[b]&&Object.keys(B[b]).every(k=>S.dae[b][k]===B[b][k])) S.dn[b]=allNodes(S,b); }
   for (const i in o.pets||{}) if (PETS[i]&&[1,2,3].includes(+o.pets[i])) S.pets[i]=+o.pets[i];
+  for (const i in o.ti||{}) if (own(TITLES,i)&&o.ti[i]) S.ti[i]=1;
+  for (const i in o.wi||{}) if (own(WINGS,i)) S.wi[i]=Math.round(num(o.wi[i],0,10)); if (own(WINGS,o.we)) S.we=+o.we;
+  for (const f of ['ge','rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);
-  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):''};
+  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{})};
+  if (S.who) S.who.b=Number.isFinite(w.b)?w.b:cpS(S);
   return S;
 }
 function switchClass(S, cls) { if (S.cls!==cls) delete S.who; S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;

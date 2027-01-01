@@ -55,7 +55,7 @@ main{display:grid;gap:14px;padding-block:12px 24px;grid-template-columns:minmax(
   <div class="row"><button data-a="undo" id="undo"><span class="de">Rückgängig</span><span class="en">Undo</span></button><button data-a="empty" id="empty"><span class="de">Leer anfangen</span><span class="en">Start empty</span></button>
   <details class="pop" id="colors"><summary><i class="dot"></i><span class="de">Farben</span><span class="en">Colors</span></summary><div id="colbox"></div></details>
   <div class="lg" role="group" aria-label="Sprache / Language"><button data-a="lang" data-k="de" id="lang-de">Deutsch</button><button data-a="lang" data-k="en" id="lang-en">English</button></div></div></div>
-  <div class="bar"><div id="find" style="display:contents"></div><details class="pop" id="saves"><summary id="savesum"></summary><div id="savebox"></div></details><button data-a="link" id="link"><span class="de">Link kopieren</span><span class="en">Copy link</span></button><div id="hits" role="status"></div><p class="s" id="who"></p></div>
+  <div class="bar"><div id="find" style="display:contents"></div><details class="pop" id="saves"><summary id="savesum"></summary><div id="savebox"></div></details><details class="pop" id="livepop"><summary id="livesum"></summary><div id="livebox"></div></details><button data-a="link" id="link"><span class="de">Link kopieren</span><span class="en">Copy link</span></button><div id="hits" role="status"></div><p class="s" id="who"></p></div>
   <div class="cls" id="cls" role="group" aria-label="Klasse / Class"></div>
 </header>
 <nav><div class="w"><div class="sum" id="sum"></div><div class="tabs" role="tablist" id="tabs"></div></div></nav>
@@ -103,14 +103,19 @@ footer{border-top:1px solid var(--line);padding-block:12px 24px}footer p{max-wid
 #msg{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-weight:700;z-index:9}#msg:empty{display:none}
 [data-t]:not(button,select,summary,label){cursor:help}.big [data-t] small,h3[data-t]{text-decoration:underline dotted color-mix(in oklab,var(--mut) 70%,transparent);text-underline-offset:3px}#stats [data-t]:hover>span:first-child,.sts [data-t]:hover>span,.sumg [data-t]:hover>span{color:var(--lil)}.hint{margin-bottom:8px;line-height:1.3}#stats details p.ti{display:block;color:var(--ink);padding-block:2px 4px}
 #tip{position:fixed;z-index:30;width:max-content;max-width:min(340px,calc(100vw - 16px));background:var(--pan2);border:1px solid var(--lil);border-radius:9px;padding:10px 12px;box-shadow:0 12px 34px #0009;font-size:13px;line-height:1.38;pointer-events:none}#tip[hidden]{display:none}#tip .th{display:block;font:400 16px/1.15 Marcellus,serif;margin-bottom:4px}#tip .rr{border:0;border-top:1px solid var(--line);margin-top:0}#tip p+.rr{margin-top:0}#tip p:not(.rr)+.rr{margin-top:7px}#tip .rr b{white-space:nowrap}#tip .s,#tip .fx{margin-top:5px}#tip .fx{border-top:1px solid var(--line);padding-top:6px;font-variant-numeric:tabular-nums}
+.bcp{grid-column:1/-1}.big .bcp b{font-size:27px}.big div:first-child b{font-size:27px}#livepop>div{width:min(400px,calc(100vw - 32px))}#livepop p{margin:0}
+.wg{display:grid;gap:7px;margin-top:10px}@media(min-width:760px){.wg{grid-template-columns:1fr 1fr}}.wi{display:flex;gap:10px;background:var(--pan2);border-radius:8px;padding:8px}.wi .ap{width:58px;height:58px}.wi small{display:block;line-height:1.3;margin-top:2px}.wi.no .ap{filter:grayscale(1);opacity:.55}.wi .row{margin-top:6px;gap:5px}.wi .row button{min-height:28px;padding:2px 9px;font-size:12.5px}.wi .row select{width:auto;min-height:28px;padding:1px 6px}@media(pointer:coarse){.wi .row button,.wi .row select{min-height:40px}}
+.g1{color:var(--ink)}.g2{color:var(--up)}.g3{color:#4aa3ff}html[data-m=light] .g3{color:#1b5fb0}
+.tl{margin-top:8px}.tl>div{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-block:4px}.tl small{display:block}.tl button{padding:0;min-height:28px}.tl a{font-size:12.5px}@media(pointer:coarse){.tl button{min-height:40px}.tl>div{grid-template-columns:40px minmax(0,1fr) auto auto}}
+.pq{position:relative;padding-left:66px;min-height:58px}.pq>.ap{position:absolute;left:0;top:0;width:56px;height:56px}.ap.pgH{box-shadow:inset 0 0 0 1px var(--her)}.ap.pgU{box-shadow:inset 0 0 0 1px var(--uni)}.ap.pgR,.ap.pgL{box-shadow:inset 0 0 0 1px #4aa3ff}
 </style>
 <div id="tip" role="tooltip" hidden></div>
 <footer><div class="w"><details><summary><span class="de">Was ist exakt, was geschätzt? Quellen</span><span class="en">What is exact, what is estimated? Sources</span></summary><div class="de">
 <p><b>Was ist exakt?</b> Basiswerte, Verstärkung, Zenit-Verstärkung, Roll-Spannen, Steine, Pantheon und Daevanion stammen aus dem Global-Client 2.0.16 (Stand 16.12.2026), ebenso die deutschen Namen. Die Anzeigewerte rechnen wie das Spiel: Punkte mal (1 + Prozent).</p>
-<p><b>Was ist eine Schätzung?</b> Roll-CP kommt aus dem Google Sheet „Soulbind Stat Scaling“ (Gegenstandsstufe 86, 98, 110, 126) und ist dazwischen und darunter hochgerechnet. Es zählt nur die Seelenbindungs-Linien, nicht die ganze Kampfkraft, denn deren Formel ist nicht öffentlich. Der Schadensindex folgt der Community-Formel und lässt Skills, Abklingzeiten und Gegner-Verteidigung weg: zum Vergleichen gut, kein DPS-Wert. Der MP-Grundwert ist geschätzt. Bei den Arkana-Set-Effekten widersprechen sich die Datenbanken, verwendet sind die Werte von MetaBot.</p></div><div class="en">
+<p><b>Was ist eine Schätzung?</b> NC veröffentlicht die Kampfkraft-Formel nicht. Die Seite nimmt deine echte Kampfkraft und rechnet jede Änderung mit gemessenen Gewichten je Stat dazu (Community-Messungen, geprüft an zwei Charakteren mit vollständigen Spielwerten, Abweichung rund 2 %). Nicht gemessene Werte wie Block oder Ausweichen zählen dabei nicht. Der Schadensindex folgt der Community-Formel und lässt Skills, Abklingzeiten und Gegner-Verteidigung weg: zum Vergleichen gut, kein DPS-Wert. Der MP-Grundwert ist geschätzt. Bei den Arkana-Set-Effekten widersprechen sich die Datenbanken, verwendet sind die Werte von MetaBot.</p></div><div class="en">
 <p><b>What is exact?</b> Base stats, enhancement, Amplified Enhancement, roll ranges, stones, Pantheon and Daevanion come from the Global client 2.0.16 (as of Dec 16, 2026), and so do the item names. Displayed stats use the in-game formula: points times (1 + percent).</p>
-<p><b>What is an estimate?</b> Roll CP comes from the Google Sheet “Soulbind Stat Scaling” (item levels 86, 98, 110, 126) and is extrapolated in between and below. It only counts Soul Binding lines, not full Combat Power, because that formula is not public. The damage index follows the community formula and leaves out skills, cooldowns and enemy defense: good for comparing, not a DPS value. Base MP is estimated. Databases disagree on Arcana set effects; the values used here are MetaBot’s.</p></div>
-<p><span class="de">Quellen</span><span class="en">Sources</span>: <a href="https://docs.google.com/spreadsheets/d/1IdRSs9i2LlLL1GkeZQOOIoxdfokJmIVItAwrCbUZ5ec/htmlview">Soulbind Stat Scaling</a>, <a href="https://aion2hub.com/database">AION2 Hub</a>, <a href="https://metabot.gg/de_DE/aion-2/stats">MetaBot</a>, <a href="https://zazenss.github.io/aion2bible/">Kanon's Aion 2 Bible</a>, <a href="https://gamewith.ai/aion2/en/items/110630036">GameWith</a>, <a href="https://wikily.gg/aion-2/pets">wikily</a> (Pets), <a href="https://aion2.plaync.com/">NC</a>. <span class="de">Charakterdaten und Spielbilder kommen direkt von NC, Bilder © NCSOFT.</span><span class="en">Character data and game images come straight from NC, images © NCSOFT.</span> <span class="de">Inoffizielles Fan-Projekt, nicht mit NC verbunden.</span><span class="en">Unofficial fan project, not affiliated with NC.</span></p></details>
+<p><b>What is an estimate?</b> NC does not publish the Combat Power formula. This page takes your real Combat Power and adds every change using measured weights per stat (community measurements, checked against two characters with complete in-game stats, off by about 2%). Stats nobody has measured, such as Block or Evasion, are not counted. The damage index follows the community formula and leaves out skills, cooldowns and enemy defense: good for comparing, not a DPS value. Base MP is estimated. Databases disagree on Arcana set effects; the values used here are MetaBot’s.</p></div>
+<p><span class="de">Quellen</span><span class="en">Sources</span>: <a href="https://docs.google.com/spreadsheets/d/1IdRSs9i2LlLL1GkeZQOOIoxdfokJmIVItAwrCbUZ5ec/htmlview">Soulbind Stat Scaling</a>, <a href="https://aion2hub.com/database">AION2 Hub</a>, <a href="https://metabot.gg/de_DE/aion-2/stats">MetaBot</a>, <a href="https://zazenss.github.io/aion2bible/">Kanon's Aion 2 Bible</a>, <a href="https://note.com/aida8/n/ne7995f21540c">Aida, CP-Formel</a>, <a href="https://aion2data.com/titles">Aion2Data</a> (Titel, Flügel, Bilder), <a href="https://gamewith.ai/aion2/en/items/110630036">GameWith</a>, <a href="https://wikily.gg/aion-2/pets">wikily</a> (Pets), <a href="https://aion2.plaync.com/">NC</a>. <span class="de">Charakterdaten und Spielbilder kommen direkt von NC, Bilder © NCSOFT.</span><span class="en">Character data and game images come straight from NC, images © NCSOFT.</span> <span class="de">Inoffizielles Fan-Projekt, nicht mit NC verbunden.</span><span class="en">Unofficial fan project, not affiliated with NC.</span></p></details>
 </div></footer>
 <div id="msg" role="status"></div>
 <script>
@@ -151,9 +156,12 @@ const STAT = {
   BossNpcDefense:['Verteidigung (Boss)','Boss Defense','n','pve'], BossNpcDecreaseDamage:['Schadensresistenz (Boss)','Boss Damage Tolerance','p','pve'],
   PvPAddDamage:['Angriffskraft (PvP)','PvP Attack','n','pvp'], PvPAmplifyDamage:['Schadensverstärkung (PvP)','PvP Damage Boost','p','pvp'], PvPAccuracy:['Präzision (PvP)','PvP Accuracy','n','pvp'], PvPCritical:['Krit.-Treffer (PvP)','PvP Critical Hit','n','pvp'],
   PvPDamageDefense:['Verteidigung (PvP)','PvP Defense','n','pvp'], PvPDecreaseDamage:['Schadensresistenz (PvP)','PvP Damage Tolerance','p','pvp'], PvPEvasion:['Ausweichen (PvP)','PvP Evasion','n','pvp'], PvPCriticalResist:['Krit.-Widerstand (PvP)','PvP Critical Hit Resist','n','pvp'], PvPBlock:['Block (PvP)','PvP Block','n','pvp'],
-  MoveSpeed:['Bewegungstempo','Move Speed','p','misc'], MPUseDecrease:['MP-Kosten-Verringerung','MP Cost Reduction','p','misc'], HpPotionRate:['LP-Trank-Regeneration +','HP Potion Recovery','p','misc'], FPMax:['FP (Flugkraft)','Flight Power','n','misc'],
+  MoveSpeed:['Bewegungstempo','Move Speed','p','misc'], MPUseDecrease:['MP-Kosten-Verringerung','MP Cost Reduction','p','misc'], HpPotionRate:['LP-Trank-Regeneration +','HP Potion Recovery increase','p','misc'], FPMax:['FP (Flugkraft)','Flight Power','n','misc'],
   SKILL:['Fertigkeit Lv. +1','Skill Lv. +1','n','misc'],
-  DecreaseBackAttack:['Schadensresistenz (Rückseitig)','Back Attack Damage Tolerance','p','def'], DecreaseFrontAttack:['Schadensresistenz (Frontal)','Front Attack Damage Tolerance','p','def'], Stamina:['Ausdauer','Stamina','n','misc']
+  DecreaseBackAttack:['Schadensresistenz (Rückseitig)','Back Attack Damage Tolerance','p','def'], DecreaseFrontAttack:['Schadensresistenz (Frontal)','Front Attack Damage Tolerance','p','def'], Stamina:['Ausdauer','Stamina','n','misc'],
+  BackAttackCritical:['Krit.-Treffer (Rückseitig)','Back Attack Critical Hit','n','off'], FrontAttackCritical:['Krit.-Treffer (Frontal)','Front Attack Critical Hit','n','off'], BackAttackCriticalResist:['Krit.-Widerstand (Rückseitig)','Back Attack Critical Hit Resist','n','def'], FrontAttackCriticalResist:['Krit.-Widerstand (Frontal)','Front Attack Critical Hit Resist','n','def'],
+  BlockPierce:['Block-Penetration','Block Penetration','n','off'], HpHealRate:['Heilungsverstärkung','Heal Boost','p','misc'], HpPotionRegen:['LP-Trank-Regeneration','HP Potion Recovery','n','misc'], FlySpeed:['Fluggeschwindigkeit','Flight Speed','p','misc'],
+  BattleHPRegen:['LP-Regeneration im Kampf','Combat Natural HP Regen','n','def'], RestHPRegen:['LP-Regeneration außerhalb des Kampfes','Out-of-Combat Natural HP Regen','n','def'], BattleMPRegen:['MP-Regeneration im Kampf','Combat Natural MP Regen','n','def'], RestMPRegen:['MP-Regeneration außerhalb des Kampfes','Out-of-Combat Natural MP Regen','n','def'], RestSPRegen:['Ausdauer-Regeneration außerhalb des Kampfes','Out-of-Combat Natural Stamina Regen','n','misc']
 };
 const MAIN = ['STR','AGI','DEX','WIS','INT','CON'];
 const DEITY = ['Destruction','Death','Wisdom','Time','Justice','Freedom','Illusion','Life','Destiny','Space'];
@@ -437,6 +445,8 @@ function itemIcon(type, pool, wp, it) { // -> Bildname ohne "Icon_" oder ''
   return ''; }
 const ARC_IMG = {1:'PveSet2',2:'DefenceSet2',5:'PveSet1',6:'CureSet1',7:'PvpSet1'}, ARC_PIC = ['Bell','Grail','Compass','Mirror','Parchment','Libra'];
 
+const PAN_IMG = {"LGuardian Lord Nahma":"statueL_A_u_MOB_AbBoss_01","LZikel's Apparition":"statueL_D_u_MOB_Zikel_01","LWarden Santras":"statueL_A_r_MOB_Santras_01","LIncarnated Warding Feather":"statueL_A_r_MOB_Protect_01","STranscendent Bakarma":"statueS_A_u_MOB_Bakarma_02","SKibelisk":"statueS_L_c_TeleportArtifact_L_01","SArtifact of Eternity":"statueS_A_r_SEQ_PortableArtifact_01","SAsahr's Mirror":"statueS_A_l_NPC_AsharMir_01","SFortress Guardian Notun":"statueL_A_l_MOB_Nothun_01","SGerod":"statueL_A_r_MOB_Gerod_01","SSealing Wings":"statueS_L_r_WingE_001","STeina":"statueS_L_u_NPC_Teina_01","SGlorious Wings":"statueS_D_r_WingE_001A","SDream Fragment":"statueS_A_r_DreamArtifact_01","SMirror of Desire":"statueS_A_r_MOB_Mirror_01","SFafnir's Poison Blood":"statusS_A_r_MOB_FafBlood_01","SGatekeeper Pinopi":"statueS_A_c_MOB_PinoBoss_01","SGrisilla":"statueS_D_u_NPC_Grisilla_01","SFurious Feruk":"statueS_A_c_MOB_Ferk_01","SWraith Giselle":"statueS_A_c_MOB_Giselle_01","SUrd":"statueS_A_c_NPC_F_NPC_Urd_01","SSelvis":"statueS_A_c_NPC_Celvice_01","FImmortal Gartua":"pic_A_MOB_Gartua_01_V02","FEternal Gartua":"pic_A_MOB_Gartua_01_V02","FAbyssal Ludra":"pic_A_u_MOB_Durbati_01_V01","FGuardian Lord Nahma":"pic_A_MOB_AbBoss_01","FFire Temple":"pic_A_u_Fire_Temple","FUrugugu":"pic_A_u_Urugugu_Canyon","FDraupnir":"pic_A_u_Draupnir","FSpecter Archon Axios":"pic_A_MOB_DstrArchonE_01","FExecutioner Barthien":"pic_A_MOB_AltKnife_07","FDrakan Battalion Weapon Guruta":"pic_A_MOB_BeritraD_04_V01","FSentinel K'nash":"pic_A_MOB_BeritraD_04_V01","FVisionary Karuka":"pic_A_MOB_Lycan_04","FDark Shadow Vishwada":"pic_A_MOB_BeritraD_03_V01","FResearcher Setram":"pic_A_MOB_BeritraD_03_V01","FSharp Shylak":"pic_A_MOB_DracoElite_01_V01","FBlack Tentacle Lawa":"pic_A_MOB_NagaElite_05","FCenturion Demiros":"pic_A_MOB_Undead_01","FDivine Ansas":"pic_A_MOB_Guardit_03","FPhantasm Kasia":"pic_A_MOB_Kasia_01","FDesecrator Newbold":"pic_A_MOB_AltKnife_06","FForest Warrior Aullamu":"pic_A_MOB_OwlElite_01_V01","FArgo, the Spirit King":"pic_A_MOB_EleKing_01_V02","FSoul Ruler Kashapa":"pic_A_MOB_Kashapa_01","FHigh Commander Lagta":"pic_A_MOB_Lagta_01","FSilent Dartan":"pic_A_MOB_BeritraD_01","FWatcher Kaira":"pic_A_MOB_BeritraD_01","FVakron Sky Island":"pic_A_u_BakronIsland","FFerocious Horn Den":"pic_A_u_HornCave","FKrao":"pic_A_u_KraoCave","FExecutor Tamasa":"pic_A_MOB_Radvima_01_CV02","FArdus Shrine":"pic_L_u_Ardus_Shrine","FImpetusium":"pic_D_u_Impetusium","FShulak":"pic_A_r_NPC_M_ShulackA_03","FTeina's Portrait":"pic_L_l_TeinaFrame_01","FDestruction Archons High Priest Hystan":"pic_D_l_NPC_Histan_01","FAddicted Hardirun":"pic_A_MOB_AddShulack_05","FVeteran Shujakan":"pic_A_MOB_Lycan_05","FHeretic Layla":"pic_A_MOB_SuraPriest_01_V04","FHarvest Manager Moshav":"pic_A_MOB_DrakanElite_03_V01","FAdvisor Resana":"pic_A_MOB_DrakanElite_03_V01","FPredator Garsan":"pic_A_MOB_UrsussElite_01_CV01","FDeceiver Trid":"pic_A_MOB_NornirVar_02_V02","FBlue Wave Kelpina":"pic_A_MOB_WaterEle_04_V01","FHigh Overseer Nutah":"pic_A_MOB_SkurvWar_04_V03","FSpecial Operations Leader Linx":"pic_A_MOB_FighterM_01_V03","FKusan the Mad Gladiator":"pic_A_MOB_KrallElite_01_V01","FRitualist Garshim":"pic_A_MOB_KrallElite_02_V01","FBloodfang Pnyn":"pic_A_MOB_KalnifElite_01_V01","FFurious Saursus":"pic_A_MOB_UrsussElite_01_V01","FScholar Aulla":"pic_A_MOB_OwlMagic_01_V01","FChaser Taulo":"pic_A_MOB_OwlElite_01_CV01","FShugo Alchemist":"pic_A_c_NPC_ShugoM_02","FCantas Valley":"pic_L_c_Cantas_Valley","FEllun River Marsh":"pic_L_c_Ellun_River_Marsh","FVerteron Fortress Ruins":"pic_L_c_Verteron_Fortress_Ruin","FTolbas Forest":"pic_L_c_Tolbas_Forest","FEllun River Midstream":"pic_L_r_Buffer_EllunRiver_Midstream","FPilgrim's Ridge":"pic_L_r_Buffer_Pilgrims_Ridge_Path","FZumion Stone Gate":"pic_L_r_StoneDoor_06","FDawn Legion Base":"pic_L_l_Dawn_Legion_Base","FDredgion Crash Site":"pic_D_c_Dredgion_Crash_Site","FNameless Cemetery":"pic_D_c_Unnamed_Cemetery","FSanctum Outpost":"pic_D_c_Sanctum_Watchpost","FMoslan Forest":"pic_D_c_Moslan_Forest","FQuai Campsite":"pic_D_r_Quairerk_Camp","FCalderon Canyon":"pic_D_r_Buffer_Calderon_Hill","FArchon Underground Fortress Door":"pic_D_r_MagicDoor_01","FSafe Haven":"pic_D_l_FugitiveVillage","FWind Breeze Merchants":"pic_L_r_NPC_F_ShugoA_01","FQuai Merchants":"pic_D_r_NPC_M_ShugoB_01","FArtisan Handicrafter":"pic_L_c_NPC_M_Master_03","FArtisan Alchemist":"pic_L_c_NPC_M_Master_04","FArtisan Chef":"pic_L_NPC_M_Master_05","FArtisan Armorsmith":"pic_L_NPC_F_Master_02","FArtisan Blacksmith":"pic_L_c_NPC_F_Master_01","FArtisan Essence Extractor":"pic_L_c_NPC_M_Master_01","FMelted Danar":"pic_A_MOB_DranaVar_02_V01","FBlack Warrior Aed":"pic_A_MOB_SuraWar_05_V02","FFaithful Rajit":"pic_A_MOB_DracoWar_01_V03","FBerserker Vargor":"pic_A_MOB_Varg_03_V01","FBlood Warrior Lannar":"pic_A_MOB_AltKnife_04_V02","FKernon of the West":"pic_A_MOB_Keneir_01_V02","FNeikel of the East":"pic_A_MOB_Keneir_01_V03","FRotten Kutar":"pic_A_MOB_BigMan_01_V03","FBlooming Korin":"pic_A_MOB_Coradon_01_V03","FBodyguard Teegant":"pic_A_MOB_Neuth_03"}; // Art + Name -> Bild icon_AD_…
+
 </script>
 <script>
 // Erklärungen zu den Werten: [Deutsch, Englisch]. Wirkung nach MetaBot und Kanon's Aion 2 Bible, in eigenen Worten.
@@ -522,11 +532,17 @@ const TIP = {
   MoveSpeed:['Du läufst schneller.','You move faster.'], MPUseDecrease:['Fertigkeiten kosten weniger MP.','Skills cost less MP.'], HpPotionRate:['LP-Tränke heilen mehr.','HP potions heal more.'],
   FPMax:['Vorrat zum Fliegen. Gesammelte Flügel erhöhen ihn.','Your supply for flying. Collected wings increase it.'], Stamina:['Vorrat zum Sprinten und Ausweichen, auch beim Reiten.','Your supply for sprinting and dodging, also while mounted.'],
   SKILL:['Hebt eine Fertigkeit um eine Stufe. Ohne Einfluss auf den Schadensindex, weil der keine einzelnen Fertigkeiten kennt.','Raises a skill by one level. Does not affect the damage index, which does not model single skills.'],
+  BackAttackCritical:['Krit.-Treffer-Punkte, die nur von hinten zählen.','Critical Hit points that only count from behind.'], FrontAttackCritical:['Krit.-Treffer-Punkte, die nur von vorne zählen.','Critical Hit points that only count from the front.'],
+  BackAttackCriticalResist:['Du wirst von hinten seltener kritisch getroffen.','You are hit critically less often from behind.'], FrontAttackCriticalResist:['Du wirst von vorne seltener kritisch getroffen.','You are hit critically less often from the front.'],
+  BlockPierce:['Ignoriert so viele Punkte vom Block des Gegners.','Ignores this many points of the target’s Block.'], HpHealRate:['Deine Heilfertigkeiten heilen mehr.','Your healing skills heal more.'], HpPotionRegen:['LP-Tränke geben zusätzlich so viele LP zurück.','HP potions restore this much extra HP.'], FlySpeed:['Du fliegst schneller.','You fly faster.'],
+  BattleHPRegen:['LP, die du im Kampf von selbst zurückbekommst.','HP you recover on your own in combat.'], RestHPRegen:['LP, die du außerhalb des Kampfes von selbst zurückbekommst.','HP you recover on your own out of combat.'], BattleMPRegen:['MP, die du im Kampf von selbst zurückbekommst.','MP you recover on your own in combat.'], RestMPRegen:['MP, die du außerhalb des Kampfes von selbst zurückbekommst.','MP you recover on your own out of combat.'], RestSPRegen:['Ausdauer, die du außerhalb des Kampfes zurückbekommst.','Stamina you recover out of combat.'],
   // Begriffe der Seite
   $index:['Vergleichszahl für deinen Schaden pro Treffer samt Tempo, gegen das gewählte Ziel. 10 % mehr Index heißt rund 10 % mehr Schaden. Es ist kein DPS-Wert: Fertigkeiten, Rotation und die Verteidigung des Gegners fehlen.','A comparison figure for your damage per hit including speed, against the chosen target. 10% more index means roughly 10% more damage. It is not DPS: skills, rotation and the target’s defense are left out.'],
-  $rollcp:['Kampfkraft, die allein aus deinen Seelenbindungs-Linien kommt. Jede Linie zählt nach Art, Höhe des Rolls, Gegenstandsstufe und Verstärkung, dann wird alles zusammengezählt. Die Werte je Linie stammen aus der Community-Tabelle „Soulbind Stat Scaling“.','Combat Power that comes from your soul binding lines alone. Each line counts by type, roll, item level and enhancement, then everything is added up. The values per line come from the community sheet “Soulbind Stat Scaling”.'],
+  $rollcp:['So viel deiner Kampfkraft kommt allein aus den Seelenbindungs-Linien. Gerechnet als Unterschied zwischen deinem Build mit und ohne diese Linien.','How much of your Combat Power comes from soul binding lines alone, calculated as the difference between your build with and without them.'],
   $il:['Durchschnittliche Gegenstandsstufe aller angelegten Waffen, Rüstungen und Accessoires. Leere Plätze zählen nicht mit.','Average item level of all equipped weapons, armor and accessories. Empty slots are not counted.'],
-  $cp:['Die Kampfkraft, die NC beim Laden geliefert hat. Sie ändert sich nicht, wenn du hier Gear tauschst. „Neu holen“ fragt sie neu ab.','The Combat Power NC reported when you loaded the character. It does not change when you swap gear here. “Refresh” asks again.'],
+  $cp:['Die echte Kampfkraft aus dem Spiel plus alles, was du hier änderst. NC verrät die Formel nicht, deshalb ist die Änderung geschätzt: jeder Wert mal sein gemessenes Gewicht. Pets, Flügel und Titel, die du als vorhanden markierst, ändern nichts, denn sie stecken schon in der echten Zahl.','Your real in-game Combat Power plus everything you change here. NC does not reveal the formula, so changes are estimated: each stat times its measured weight. Pets, wings and titles you mark as owned change nothing, because the real number already includes them.'],
+  $cpe:['Grobe Schätzung nur aus dem, was du hier eingestellt hast. Fertigkeiten und alles, was nicht eingetragen ist, fehlen. Lade deinen Charakter, dann startet die Zahl bei deiner echten Kampfkraft.','Rough estimate based only on what you set here. Skills and anything you have not entered are missing. Load your character and the number starts from your real Combat Power.'],
+  $live:['Verbindet die Seite mit deinem Spiel. Questlog liest mit, was das Spiel empfängt, ein kleiner Helfer reicht das an diese Seite weiter.','Connects this page to your game. Questlog reads what the game receives and a small helper passes it on to this page.'],
   $target:['Bestimmt, welche Werte zählen: Boss-Werte nur gegen Bosse, PvE-Werte gegen Monster und Bosse, PvP-Werte nur gegen Spieler.','Decides which stats count: Boss stats only against bosses, PvE stats against mobs and bosses, PvP stats only against players.'],
   $pos:['Werte für „Rückseitig“ und „Frontal“ zählen nur, wenn du auch von dort angreifst.','Back and Front stats only count when you attack from there.'],
   $crit:['Wie oft du kritisch triffst. Trag ein, was du im Spiel siehst. Mehr als 50 % geht auf Global nicht.','How often you crit. Enter what you see in game. Global caps it at 50%.'],
@@ -543,10 +559,10 @@ const TIP = {
   $bdmg:['Setzt die Linien, die den Schadensindex für dein Ziel am meisten erhöhen, jeweils mit Höchstwert.','Sets the lines that raise the damage index most for your target, each at its maximum.'],
   $bcp:['Setzt die Linien mit der meisten Kampfkraft, jeweils mit Höchstwert.','Sets the lines with the most Combat Power, each at its maximum.'],
   $roll:['Wie gut der Wert gerollt ist: 0 % ist der kleinste mögliche Wert, 100 % der größte.','How good the roll is: 0% is the lowest possible value, 100% the highest.'],
-  $lcp:['So viel Kampfkraft bringt diese eine Linie, nach der Community-Tabelle „Soulbind Stat Scaling“.','The Combat Power of this single line, based on the community sheet “Soulbind Stat Scaling”.'],
+  $lcp:['So viel Kampfkraft bringt diese eine Linie bei deinem jetzigen Build (geschätzt).','The Combat Power this single line adds to your current build (estimated).'],
   $ldmg:['So viel Schadensindex würdest du ohne diese Linie verlieren.','How much damage index you would lose without this line.'],
-  $gain:['So viel steigt dein gewähltes Ziel (Schadensindex oder Roll-CP), wenn du nur diesen einen Schritt machst.','How much your chosen goal (damage index or Roll CP) rises if you take just this one step.'],
-  $pcp:['Grobe Schätzung: Die Punkte aus den Pets mal die Kampfkraft je Punkt, abgeleitet aus der Community-Tabelle „Soulbind Stat Scaling“. NC nennt dafür keine Zahl.','Rough estimate: the points from your pets times the Combat Power per point, derived from the community sheet “Soulbind Stat Scaling”. NC gives no figure for this.']
+  $gain:['So viel steigt dein gewähltes Ziel (Schadensindex oder Kampfkraft), wenn du nur diesen einen Schritt machst.','How much your chosen goal (damage index or Combat Power) rises if you take just this one step.'],
+  $pcp:['Grobe Schätzung: Die Punkte aus den Pets mal die gemessene Kampfkraft je Punkt. NC nennt dafür keine Zahl.','Rough estimate: the points from your pets times the measured Combat Power per point. NC gives no figure for this.']
 };
 
 </script>
@@ -807,6 +823,718 @@ s|-|Black Dragon|Schwarzer Drache|BlackDragon_01`.split('\n').map(l=>{ const [g,
 
 </script>
 <script>
+// Flügel und Titel (Werte: metabot.gg und aion2data.com, Januar 2027). Reihenfolge nur am Ende erweitern, Build-Links speichern die Position.
+const fxOf = t => t ? t.split(',').map(x=>{ const [k,v]=x.split(':'); return [k,parseInt(v),v.endsWith('*')]; }) : [];
+// Spielnummern | Güte | Englisch | Deutsch | Bild | angelegt | im Besitz (* wächst von +1 bis +10)
+const WINGS = `30202100,40202100|u|Abyssal Waves Wings|Abgrundwellenflügel|B_021|FixingDamage:60,PvEAmplifyDamage:350,PvEDecreaseDamage:350,CoolTimeDecrease:400|FixingDamage:10,Defense:100,Accuracy:20
+30500200,40500200|u|Ancient Aullaeu Wings|Flügel des uralten Aulaus|E_002|FixingDamage:60,Defense:400,MPMax:250,MPRegen:90|Accuracy:20,DefensePierce:100,Critical:25
+30101200,40101200|u|Black Fragment Wings|Schwarzsplitterflügel|A_012|Critical:35,CriticalAddDamage:95,HPMax:500,HPRegen:250|Evasion:20,Block:20,FixingDamage:10
+30600300,40600300|u|Blue Butterfly Wings|Flügel des Blauschmetterlings|F_003|Defense:400,HPMax:500,HpPotionRegen:300,HpPotionRate:500|Accuracy:20,DefensePierce:100,Critical:25
+30400400,40400400|u|Blue Wave Wings|Blauwellenflügel|D_004|Evasion:35,CriticalResist:35,MPMax:250,MPRegen:90|CriticalResist:20,BackAttackCriticalResist:40,PvEAddDamage:20
+30100300,40100300|u|Brawler Wings|Flügel des Streiters|A_003|AbnormalResistance:300,AbnormalAccuracy:300,HPMax:500,Defense:400|AbnormalAccuracy:250,PvPAmplifyDamage:100,PvPDamageDefense:100
+30201900,40201900|u|Dark Veil Wings|Dunkelschleierflügel|B_019|AmplifyAllDamage:250,FixingDamage:60,BossNpcDefense:500,BossNpcDecreaseDamage:350|AmplifyAllDamage:100,BossNpcDefense:300,PvEAddDamage:20
+30202000,40202000|u|Dead Ego Wings|Flügel des erloschenen Egos|B_020|DefensePierce:500,HardHit:300,Restoration:300,IronWall:300|Defense:100,Accuracy:20,PvEDecreaseDamage:100
+30200701,30200702,40200701,40200702|u|Dramata Nest Wings|Dramatha-Nest-Flügel|B_007a|PvEAddDamage:95,PvEDamageDefense:500,PvEAccuracy:45,PvEAmplifyDamage:350|FixingDamage:10,Block:20,PvEAmplifyDamage:100
+30101000,40101000|u|Forest Spirit Wings|Waldgeistflügel|A_010|DecreaseDamage:250,Defense:400,BossNpcAddDamage:95,BossNpcAmplifyDamage:350|DecreaseDamage:100,BossNpcAddDamage:30,Accuracy:20
+30201400,40201400|u|Kromede Wings|Kromedes Flügel|B_014|FixingDamage:60,Critical:35,HPMax:500,HPRegen:250|HPMax:50,HPRegen:50,FixingDamage:10
+30100500,40100500|u|Nightmare Wings|Albtraumflügel|A_005|BossNpcAmplifyDamage:350,FixingDamage:60,Critical:35,Accuracy:35|BossNpcAddDamage:20,BossNpcDefense:300,PvEAmplifyDamage:100
+30401600,40401600|u|Ornate Golden Motif Wings|Flügel mit kunstvollem goldenen Motiv|D_016|Accuracy:35,Critical:35,BlockPierce:60,HardHit:300|FixingDamage:10,Defense:100,Accuracy:20
+30400300,40400300|u|Radiant Love Wings|Strahlende Liebesflügel|D_003|Defense:400,Evasion:35,HpPotionRate:550,MPRegen:90|BackAttackDamage:10,Critical:25,Accuracy:20
+30400500,40400500|u|Springflower Butterfly Wings|Flügel des Frühlingsblumenfalters|D_005|DefensePierce:500,BlockPierce:60,FixingDamage:60,Accuracy:35|Evasion:20,Block:20,FrontAttackDamage:20
+30101100,40101100|u|Talisra Wings|Flügel der Talisra der Leere|A_011|FixingDamage:60,Accuracy:35,CoolTimeDecrease:400,Defense:400|Defense:100,FixingDamage:10,Accuracy:20
+30200100,30200101,40200100,40200101|u|Ultimate Daeva Wings|Meisterhafte Daeva-Flügel|B_001a|HPMax:500,MPMax:250,DefensePierce:500,Critical:35|DefensePierce:100,Accuracy:20,FixingDamage:10
+30300300,40300300|l|Conqueror Wings|Flügel des Eroberers|C_003|Defense:300,BossNpcAddDamage:80,BossNpcDefense:400|BossNpcAddDamage:20,PvEDecreaseDamage:100,Evasion:100*
+30500101,40500101|l|Glorious Wings|Glorreiche Flügel|E_001a|MPUseDecrease:300,MPMax:200,MPRegen:80|Defense:100,Critical:25,AmplifyHpHealGet:300*
+30600200,40600200|l|Odyle Wings|Odflügel|F_002|HPMax:400,MPMax:200,MPRegen:80|FixingDamage:10,MPMax:50,Restoration:300*
+30500100,40500100|l|Sealing Wings|Siegelflügel|E_001|HPMax:400,HPRegen:200,AmplifyHpHealGet:500|FixingDamage:10,Accuracy:20,Block:100*
+30400200,40400200|l|Spirit Wings|Naturgeistflügel|D_002|HPMax:400,Defense:300,Block:50|Defense:100,MPMax:50,PvEDamageDefense:300*
+30200700,30200703,40200700,40200703|l|Superior Daeva Wings|Hochwertige Daeva-Flügel|B_007c|HPMax:400,MPMax:200,Accuracy:25|Defense:100,FrontAttackCriticalResist:40,CriticalResist:100*
+30100301,40100301|l|Warrior Wings|Flügel des Kriegers|A_003a|AbnormalAccuracy:300,Defense:300,MPMax:200|AbnormalResistance:250,PvPDecreaseDamage:100
+30200400,40200400|r|Aullaeu Wings|Flügel des Aulaus|B_004|MPMax:200,MPRegen:50|HPMax:50,HPRegen:50*
+30600100,40600100|r|Fairy's Dream Wings|Feentraumflügel|F_001|HpPotionRegen:300,HpPotionRate:500|HPMax:50
+30200500,30200503,40200500,40200503|r|Intermediate Daeva Wings|Fortgeschrittene Daeva-Flügel|B_005|HPMax:300,Defense:200|FixingDamage:10,HPMax:500*
+30400900,40400900|r|Violet Butterfly Wings|Flügel des Veilchenschmetterlings|D_009|FixingDamage:40,Defense:200|HPMax:50,HPRegen:50*
+30200600,30200601,40200600,40200601|c|Lesser Daeva Wings|Geringe Daeva-Flügel|B_006|HPMax:200|HPMax:50`.split('\n').map(l=>{ const a=l.split('|'); return {ids:a[0].split(','),g:a[1],en:a[2],de:a[3],ic:'Icon_Wing'+a[4],eq:fxOf(a[5]),ow:fxOf(a[6])}; });
+// Fraktion als erste Ziffer der Spielnummer (1 Elyos, 2 Asmodier, 3 beide) | Rest der Nummer | Englisch | Deutsch | Kategorie | Werte im Besitz
+const TITLES = `1|1010001|Draped in Sky|Himmelsbekleidet|q|Accuracy:5
+2|1010001|Wind-Adorned|Vom Wind umhüllt|q|Accuracy:5
+1|1010002|Discerner of Illusions|Illusionserkenner|q|Critical:5
+2|1010002|Keeper of Faith|Beschützer des Glaubens|q|Critical:5
+1|1010003|Illusion Illuminator|Enthüller der Illusion|q|Defense:20
+2|1010003|Severer of Cursed Bonds|Fluchbrecher|q|Defense:20
+12|1010004|Grasper of the Core|Der die Urquelle berührt|q|FixingDamage:2
+12|1010005|Overcame the Abyss||q|Critical:10
+12|1020001|Everything Has Its Use|Alles dient einem Zweck|q|HpPotionRate:100
+1|1020002|Nausea! Heartburn! Indigestion!|Übelkeit! Sodbrennen! Magenschmerzen!|q|BattleHPRegen:5
+2|1020002|Safe and Sound|Sicher und wohlauf|q|BattleHPRegen:5
+1|1020003|Light Fades but the Glass Remains|Verflossenes Licht, zurückgelassener Kelch|q|HpPotionRegen:2
+2|1020003|Even If I Must Give My All|Selbstaufopfernd|q|HpPotionRegen:2
+1|1020004|The Truth Left Unspoken|Die unausgesprochene Aufrichtigkeit|q|MPRegen:5
+2|1020004|I Tried So Hard...|Ich habe mich so bemüht …|q|MPRegen:5
+1|1020005|Lingering Warmth|Anhaltende Wärme|q|RestHPRegen:10
+2|1020005|Training Instructor|Ausbilder|q|RestHPRegen:10
+1|1020006|Infinite Labor|Unermüdliche Arbeitskraft|q|Critical:5
+2|1020006|IDIOT|Schon wieder reingelegt|q|Critical:5
+1|1020007|Moving Forward, Even Without Paradise|Auch ohne das Paradies weiterzuleben|q|SealStoneAddDamage:1
+2|1020007|All Warfare Is Based on Deception|Alle Kriegsführung basiert auf Täuschung|q|SealStoneAddDamage:1
+1|1020008|Dawn Shines Through the Mirage|Morgendämmerung scheint durch die Fata Morgana|q|BattleMPRegen:5
+2|1020008|Gullible|Leichtgläubig|q|BattleMPRegen:5
+1|1020009|New Perspective|Neue Perspektive|q|Stamina:100
+2|1020009|Lie Detector|Lügendetektor|q|Stamina:100
+1|1020010|Witness of the Hidden Truth|Zeuge der verborgenen Wahrheit|q|Accuracy:5
+2|1020010|Lingering Warmth|Anhaltende Wärme|q|Accuracy:5
+1|1020011|Give and Take|Geben und Nehmen|q|RestSPRegen:5
+2|1020011|New Perspective|Neue Perspektive|q|RestSPRegen:5
+1|1020012|Why Isn't This Working?|Warum funktioniert das nicht?|q|BattleHPRegen:5
+2|1020012|Verteron Traveler|Reisender Verterons|q|BattleHPRegen:5
+1|1020013|Violence Solves Everything|Gewalt ist manchmal die Lösung|q|RestSPRegen:5
+2|1020013|Early Adopter|Frühanwender|q|RestSPRegen:5
+1|1020014|No Fighting During Cutscenes|Keine Kämpfe während der Verwandlung|q|SealStoneAddDamage:1
+2|1020014|Burdened with Responsibility|Von Verantwortung belastet|q|SealStoneAddDamage:1
+1|1020015|Altgard Traveler|Reisender Altgards|q|Defense:10
+2|1020015|Sapling Planter|Setzlingspflanzer|q|Defense:10
+1|1020016|Early Adopter|Frühanwender|q|RestHPRegen:10
+2|1020016|Answer in Mind|Die Antwort steht schon fest|q|RestHPRegen:10
+1|1020017|Immovable Mask|Unabnehmbare Maske|q|RestHPRegen:10
+2|1020017|Give and Take|Geben und Nehmen|q|RestHPRegen:10
+1|1020018|Humane|Menschlich|q|RestSPRegen:5
+2|1020018|Watch My Back|Gib mir Rückendeckung!|q|RestSPRegen:5
+1|1020019|Stay Clear|Halte bloß Abstand|q|RestHPRegen:10
+2|1020019|Guerilla Fighter|Guerillakämpfer|q|RestHPRegen:10
+1|1020020|Get to Work!|Den willst du benutzen?|q|FixingDamage:1
+2|1020020|Last Hurrah|Ein würdiger Abschluss|q|FixingDamage:1
+1|1020021|I'll Put You to Rest|Ich werde dich erlösen|q|FrontAttackDamage:2
+2|1020021|Little Brat|Frechdachs|q|FrontAttackDamage:2
+1|1020022|Misaligned Fengshui|Gestörte Harmonie|q|MPRegen:5
+2|1020022|Always It|Immer der Fänger, nie der Gejagte|q|MPRegen:5
+1|1020023|Deja Vu|Déjà-vu|q|Accuracy:5
+2|1020023|Fight Poison with Poison|Mit Gift gegen Gift|q|Accuracy:5
+1|1020024|Air Filter|Luftreiniger|q|Evasion:5
+2|1020024|Heartbreaker|Herzensbrecher|q|Evasion:5
+1|1020025|The Road Goes Ever On|Im Alltag entdeckt|q|HpPotionRate:150
+2|1020025|Stay Clear|Halte bloß Abstand|q|HpPotionRate:150
+1|1020026|The Greater Threat Lies Within|Die größere Gefahr liegt im Inneren|q|CriticalAddDamage:2
+2|1020026|I Leave the Rest to You|Den Rest überlasse ich dir|q|CriticalAddDamage:2
+1|1020027|Decay Is a Kind of Growth|Zerfall ist auch Wachstum|q|BattleHPRegen:5
+2|1020027|Stuntman||q|BattleHPRegen:5
+1|1020028|See Ya Later|Lass uns mal was essen gehen|q|MPRegen:5
+2|1020028|Surprise Cameo|Überraschungsauftritt|q|MPRegen:5
+1|1020029|Pandora's Box|Büchse der Pandora|q|BattleHPRegen:5
+2|1020029|Driving the Highway to Hell|Auf dem Highway zur Hölle|q|BattleHPRegen:5
+1|1020030|Secret Stash|Versteckter Honigtopf|q|Evasion:5
+2|1020030|Let's Live Together!|Lasst uns zusammen leben!|q|Evasion:5
+1|1020031|Calm After the Storm|Ruhe nach dem Sturm|q|HPRegen:5
+2|1020031|Heir of Sparks|Erbe der Glut|q|HPRegen:5
+1|1020032|Patient Like Stone|Geduldig wie ein Fels|q|HpPotionRate:150
+2|1020032|Sculptor|Bildhauer|q|HpPotionRate:150
+1|1020033|A Greater Calling|Eine höhere Berufung|q|Defense:10
+2|1020033|Volunteer|Freiwilliger|q|Defense:10
+1|1020034|Failed Entrepreneur|Gescheitertes Investitionskonzept|q|Accuracy:10
+2|1020034|Lifeguard|Lebensretter|q|Accuracy:10
+1|1020035|Mushroom Hunter|Pilzjäger|q|BattleMPRegen:5
+2|1020035|Stomach Filling|Essenslieferant|q|BattleMPRegen:5
+1|1020036|Soulmate|Seelenverwandter|q|RestHPRegen:10
+2|1020036|Good Chemistry|Gute Teamchemie|q|RestHPRegen:10
+1|1020037|Weekend Farmer|Wochenendlandwirt|q|HPMax:90
+2|1020037|The Road Goes Ever On|Im Alltag entdeckt|q|HPMax:90
+1|1020038|Mad Scientist|Verrückter Wissenschaftler|q|DefensePierce:20
+2|1020038|Celebrity|Berühmtheit|q|DefensePierce:20
+1|1020039|Dutiful|Zur Mission berufen|q|MPRegen:5
+2|1020039|Worst of the Worst|Von Übel zu Übel|q|MPRegen:5
+1|1020040|Balance Restored|Die Gerechtigkeit wird siegen|q|FrontAttackDefense:30
+2|1020040|I Believe What I See|Das glaube ich erst, wenn ich es sehe|q|FrontAttackDefense:30
+1|1020041|Angel Investor|Frühinvestor|q|RestSPRegen:5
+2|1020041|Action over Words|Probieren geht über Studieren|q|RestSPRegen:5
+1|1020042|Names Lost in the Wind|Im Wind verbliebener Name|q|HPRegen:10
+2|1020042|Beasts Leave Behind a Stench|Bestien hinterlassen Gestank|q|HPRegen:10
+1|1020043|Human Vitamin|Stimmungsaufheller|q|HpPotionRate:200
+2|1020043|People Leave Memories|Menschen hinterlassen Erinnerungen|q|HpPotionRate:200
+1|1020044|Endless Hunt|Endlose Jagd|q|HPRegen:10
+2|1020044|Didn't Read the Fine Print|Lies das Kleingedruckte|q|HPRegen:10
+1|1020045|Scorching Wind|Wind in der Glut|q|RestMPRegen:5
+2|1020045|Food, Please|Füttere mich!|q|RestMPRegen:5
+1|1020046|Volunteer|Freiwilliger|q|HpPotionRate:200
+2|1020046|Even Better|Umso besser|q|HpPotionRate:200
+1|1020047|Headswap|Kopftausch|q|Accuracy:10
+2|1020047|Team Player|Teamplayer|q|Accuracy:10
+1|1020048|Full of Soul|Voller Seele|q|FixingDamage:2
+2|1020048|Needs Intensive Care|Notfallpatient|q|FixingDamage:2
+1|1020049|Transcender of Time|Transzendenter der Zeit|q|HPRegen:10
+2|1020049|Solo Player|Soloplayer|q|HPRegen:10
+1|1020050|Leaves a Sour Taste|Wo Feuer war, bleibt Asche|q|HPRegen:10
+2|1020050|Daditude|Mit Vaterherz|q|HPRegen:10
+1|1020051|At Wandering's End|Am Ende des Treibens|q|Defense:20
+2|1020051|Going Beyond Time|Jenseits der Zeit|q|Defense:20
+1|1020052|Drifting Swan|Treibender Schwan|q|BattleHPRegen:10
+2|1020052|My Instructor|Mein Ausbilder|q|BattleHPRegen:10
+1|1020053|Godforsaken|Keine Antwort|q|BackAttackDefense:30
+2|1020053|Everybody Has to Start Somewhere|Jeder fängt mal klein an|q|BackAttackDefense:30
+1|1020054|Living Fossil|Lebendes Fossil|q|HPMax:90
+2|1020054|How Have You Been?|Geht es dir gut?|q|HPMax:90
+1|1020055|Take Care of Yourself|Pass auf dich auf|q|CriticalResist:10
+2|1020055|Living Fossil|Lebendes Fossil|q|CriticalResist:10
+1|1020056|Sculptor|Bildhauer|q|MPRegen:5
+2|1020056|Full of Soul|Voller Seele|q|MPRegen:5
+1|1020057|Not to Be Missed|Nicht zu verpassen|q|Critical:10
+2|1020057|Forever in Our Hearts|In Erinnerungen lebend|q|Critical:10
+1|1020058|Courage to Face Flaws|Mut, sich Schwächen zu stellen|q|HpPotionRegen:4
+2|1020058|Ritualist|Erzpriester|q|HpPotionRegen:4
+1|1020059|The Market is Unforgiving||q|FrontAttackDamage:2
+2|1020059|Rumor Has It||q|FrontAttackDamage:2
+1|1020060|Reduce, Reuse, Recycle||q|HPMax:10
+2|1020060|Not All That Glitters is Gold||q|HPMax:10
+1|1020061|Defending Market Shares||q|MPRegen:5
+2|1020061|Return of the Ring||q|MPRegen:5
+1|1020062|At the Edge of a Cliff||q|FrontAttackCritical:5
+2|1020062|Vortex of Fate||q|FrontAttackCritical:5
+1|1020063|Tongue Tied||q|HPRegen:5
+2|1020063|Field Manager||q|HPRegen:5
+1|1020064|Top Secret||q|Defense:10
+2|1020064|A Change of Perspective||q|Defense:10
+1|1020065|Has Impeccable Taste||q|HPMax:10
+2|1020065|Daeva Live To Eat||q|HPMax:10
+1|1020066|Lose to Win||q|CriticalAddDamage:2
+2|1020066|Winter Is Coming||q|CriticalAddDamage:2
+1|1020067|Help Has Arrived||q|MPMax:10
+2|1020067|Master of Press Resistance||q|MPMax:10
+1|1020068|Survival of the Fittest||q|DefensePierce:10
+2|1020068|Everything Will Be Okay||q|DefensePierce:10
+1|1020069|See the Moon, Not the Finger||q|RestMPRegen:5
+2|1020069|Stolen Willpower||q|RestMPRegen:5
+1|1020070|It's Too Early for This||q|HPMax:10
+2|1020070|Late Goodbye||q|HPMax:10
+1|1020071|Grant Me Wisdom and Courage||q|Critical:5
+2|1020071|Strong Hands, Soft Heart||q|Critical:5
+1|1020072|On Edge||q|MPMax:10
+2|1020072|Reliable in a Pinch||q|MPMax:10
+1|1020073|Everything is Expendable||q|MPRegen:5
+2|1020073|Fight Against Eachother, Lose Together||q|MPRegen:5
+1|1020074|Always a Good Neighbor||q|HpPotionRegen:3
+2|1020074|Records Expunged||q|HpPotionRegen:3
+1|1020075|The Mystery Deepens||q|MPMax:10
+2|1020075|Leaving No Witnesses||q|MPMax:10
+1|1020076|Ugh! *retch*||q|AmplifyFrontAttack:30
+2|1020076|Analyzing Patterns...||q|AmplifyFrontAttack:30
+1|1020077|Secret Handshake||q|HPMax:20
+2|1020077|Borrowing From Peter To Pay Paul||q|HPMax:20
+1|1020078|Doing My Part||q|HpPotionRate:150
+2|1020078|Echoes of Tragedy||q|HpPotionRate:150
+1|1020079|Too Little, Too Late||q|Defense:10
+2|1020079|They're Red Flags for a Reason||q|Defense:10
+1|1020080|Biomimetic Technology||q|CriticalResist:5
+2|1020080|No Restraint||q|CriticalResist:5
+1|1020081|Spreading Propaganda||q|MPMax:10
+2|1020081|Pet Rock||q|MPMax:10
+1|1020082|Overreacting||q|FrontAttackDamage:2
+2|1020082|Love On A Knife's Edge||q|FrontAttackDamage:2
+1|1020083|Put the Nail in the Coffin||q|HPMax:20
+2|1020083|Free to Stay||q|HPMax:20
+1|1020084|Lyin' Eyes||q|BossNpcDecreaseDamage:50
+2|1020084|But First, Damage Control||q|BossNpcDecreaseDamage:50
+1|1020085|Awkward, But Well-Meaning||q|AmplifyAllDamage:30
+2|1020085|Empty Chairs at Empty Tables||q|AmplifyAllDamage:30
+1|1020086|Blueprint of Ruin||q|Evasion:5
+2|1020086|Repeating History||q|Evasion:5
+1|2010001|Tackle!|Bodycheck!|e|HPMax:30
+2|2010001|Rules on the Ledger|Regeln für das Handelsbuch|e|HPMax:30
+1|2010002|Uncrushable|Nicht totzukriegen|e|HPRegen:5
+2|2010002|The Forsaken|Der Verlassene|e|HPRegen:5
+1|2010003|War Diary|Kriegstagebuch|e|DefensePierce:10
+2|2010003|Hatching Eggs|Eier ausbrüten|e|DefensePierce:10
+1|2010004|Silver Tongue|Hervorragendes Kommunikationsmittel|e|MPRegen:5
+2|2010004|A Floor Beneath the Floor|Der Boden unter dem Boden|e|MPRegen:5
+1|2010005|Illegal Herbalist|Illegaler Kräutersammler|e|FrontAttackDamage:2
+2|2010005|Uprooted|Entwurzelt|e|FrontAttackDamage:2
+1|2010006|I'll Take You All On|Alle auf einmal!|e|Evasion:5
+2|2010006|Outlier|Ausreißer|e|Evasion:5
+1|2010007|Fallen into the Abyss|In den Abgrund gefallen|e|FixingDamage:1
+2|2010007|Second From Last|Das Zweitletzte|e|FixingDamage:1
+1|2010008|Recluse|Zurückgezogener Einsiedler|e|Block:5
+2|2010008|Only One Sacrifice Was Required|Ein Opfer reicht aus|e|Block:5
+1|2010009|Serpent's Head|Schlangenkopf|e|SealStoneAddDamage:1
+2|2010009|Can I Go to the Bathroom?|Darf ich mal aufs Klo?|e|SealStoneAddDamage:1
+1|2010010|Unauthorized Business Shutdown|Schließung eines illegalen Unternehmens|e|Critical:5
+2|2010010|Sharing is Caring|Lass uns teilen|e|Critical:5
+1|2010011|The Keep, the Cave, and the Wardrobe|Festung, Höhle und Garderobe|e|MPMax:10
+2|2010011|A House Divided|Eine geteilte Familie|e|MPMax:10
+1|2010012|Soaked in Tears|In Tränen getränkt|e|BackAttackDamage:2
+2|2010012|I'll Teach You a Lesson Kru|Dem zeig ich's, kru!|e|BackAttackDamage:2
+1|2010013|Mirror Reflecting the Past|Spiegelbild der Vergangenheit|e|Defense:10
+2|2010013|Sit!|Sitz!|e|Defense:10
+1|2010014|Queen's Gambit|Damengambit|e|FixingDamage:1
+2|2010014|A Coward's Repentance|Reue eines Feiglings|e|FixingDamage:1
+1|2010015|Escape Artist|Fluchtkünstler|e|Accuracy:5
+2|2010015|Rose from a Coffin|Aus dem Sarg erhoben|e|Accuracy:5
+1|2010016|I'll Finish This|Ich bringe es zu Ende|e|Evasion:5
+2|2010016|Shutting Down|Ausrüstung wird heruntergefahren.|e|Evasion:5
+1|2010017|Time Walker|Zeitwanderer|e|HPMax:60
+2|2010017|Rule of Three|Dreierregel|e|HPMax:60
+1|2010018|Waterfall Training|Wasserfalltraining|e|HPRegen:5
+2|2010018|Let Them Fight|Kämpft nun gegeneinander!|e|HPRegen:5
+1|2010019|Jackpot!|Goldgrube|e|DefensePierce:10
+2|2010019|Prison Break|Im Gefangenenlager der Balaur|e|DefensePierce:10
+1|2010020|Pilgrim to the Holy Land|Pilger ins Heilige Land|e|MPRegen:5
+2|2010020|You Have the Wrong Person|Ihr habt den Falschen erwischt!|e|MPRegen:5
+1|2010021|Archivist|Hüter der historischen Aufzeichnungen|e|Critical:5
+2|2010021|Don't Be Blinded by Greed|Geld allein macht nicht glücklich|e|Critical:5
+1|2010022|Living Bomb|Lebende Bombe|e|HPRegen:5
+2|2010022|My Dog Bites|Mein Hund beißt|e|HPRegen:5
+1|2010023|Deer Hunter|Hirschjäger|e|BackAttackDamage:2
+2|2010023|I'll Take You All On|Alle auf einmal!|e|BackAttackDamage:2
+1|2010024|Ring Around the Rosie|Ringelreihen|e|FixingDamage:1
+2|2010024|I Finally Have Your Attention|Endlich habe ich deine Aufmerksamkeit|e|FixingDamage:1
+1|2010025|Hibernating|Im Winterschlaf|e|PvEAccuracy:10
+2|2010025|Dragonslayer|Drachenjäger|e|PvEAccuracy:10
+1|2010026|Just Small Fry|Nur ein kleines Würmchen|e|MPRegen:5
+2|2010026|Keeper of Promises|Derjenige, der Versprechen hält|e|MPRegen:5
+1|2010027|Can I Go to the Bathroom?|Darf ich mal aufs Klo?|e|SealStoneAddDamage:1
+2|2010027|This Is Really Starting to Dragon|Der Drache ist erledigt|e|SealStoneAddDamage:1
+1|2010028|I Take Care of My Own|Ich sorge für meine Leute|e|HPMax:60
+2|2010028|Weight of Trust|Last des Vertrauens|e|HPMax:60
+1|2010029|Pruning Expert|Baumschnitt-Experte|e|FixingDamage:1
+2|2010029|Sit Still|Halt mal still|e|FixingDamage:1
+1|2010030|Yoink|Das ist jetzt meins!|e|DefensePierce:10
+2|2010030|Whack-a-Mole|Maulwurfjagd|e|DefensePierce:10
+1|2010031|Do Not Disturb|Nicht stören|e|HPRegen:5
+2|2010031|Social Distancing|Soziale Distanzierung|e|HPRegen:5
+1|2010032|I'm Watching You|Ich beobachte dich|e|HpPotionRate:150
+2|2010032|Panacea|Allheilmittel|e|HpPotionRate:150
+1|2010033|Eternal Fortress Wall|Burgmauer der Ewigkeit|e|BackAttackDamage:2
+2|2010033|This Is Not a Drill|Das ist keine Übung|e|BackAttackDamage:2
+1|2010034|Removing Stubborn Stains|Entfernung hartnäckiger Flecken|e|HPMax:60
+2|2010034|Dead Man's Chest|Schatz des Verstorbenen|e|HPMax:60
+1|2010035|Uncomfortable Gaze|Belastender Blick|e|CriticalResist:5
+2|2010035|Eternal Fortress Wall|Burgmauer der Ewigkeit|e|CriticalResist:5
+1|2010036|Quiet, Please|Seid ruhig|e|FixingDamage:1
+2|2010036|Uncrushable|Nicht totzukriegen|e|FixingDamage:1
+1|2010037|Proliferative|Wuchernd|e|BackAttackDamage:2
+2|2010037|Can't Hear You|Wie bitte?|e|BackAttackDamage:2
+1|2010038|Irretrievable|Unwiederbringlich|e|Defense:10
+2|2010038|Get Out!|Verlasse diesen Ort... Sofort!|e|Defense:10
+1|2010039|Neatly Gathered|Hübsch versammelt|e|Critical:5
+2|2010039|Philosopher's Stone|Stein der Weisen|e|Critical:5
+1|2010040|Dragon's Tail|Drachenschwanz|e|BackAttackDamage:2
+2|2010040|My Enemy's Enemy Is Still My Enemy|Der Feind meines Feindes ist trotzdem ein Feind|e|BackAttackDamage:2
+1|2010041|Unsealed|Entsiegelt|e|SealStoneAddDamage:1
+2|2010041|Archaeologist|Archäologe|e|SealStoneAddDamage:1
+1|2010042|Be Brave!|Nur Mut!|e|HPRegen:5
+2|2010042|Irretrievable|Unwiederbringlich|e|HPRegen:5
+1|2010043|Run for It!|Rennt um euer Leben!|e|MPRegen:5
+2|2010043|Anti-Doping Task Force|Dopingkontrolle!|e|MPRegen:5
+1|2010044|In the Heart of Enemy Territory|Im Herzen des Feindesgebiets|e|HPMax:60
+2|2010044|Heir of Eternity|Erbe der Ewigkeit|e|HPMax:60
+12|2010045|Get in Line!|Einer nach dem anderen|e|MPMax:10
+1|2010046|My Dog Bites|Mein Hund beißt|e|Accuracy:5
+2|2010046|Jackpot!|Goldgrube|e|Accuracy:5
+1|2010047|I Am Treely Sorry|Entschuldige, Bäumchen|e|FixingDamage:2
+2|2010047|Self-Flagellating|Selbstdiszipliniert|e|FixingDamage:2
+1|2010048|Krarak|Krak|e|BackAttackDefense:30
+2|2010048|No-Fly Zone||e|BackAttackDefense:30
+1|2010049|Friendly Fire!|Stopp! Eigenbeschuss!|e|Evasion:10
+2|2010049|Safety First|Sicherheitsfanatiker|e|Evasion:10
+1|2010050|Activated the Trap Card|Fallen aktiviert|e|Accuracy:10
+2|2010050|Here I Am|Hier bin ich|e|Accuracy:10
+1|2010051|Bigger Than It Looks|Geräumiger, als es aussieht|e|Critical:5
+2|2010051|Engraved in Stone|In Stein gemeißelt|e|Critical:5
+1|2010052|The High Walls of Elysium|Elysiums hohe Mauern|e|Block:5
+2|2010052|Mission Impossible||e|Block:5
+1|2010053|Breathtaking Knowledge|Atemberaubendes Wissen|e|Accuracy:5
+2|2010053|The High Walls of Pandemonium|Pandämoniums hohe Mauern|e|Accuracy:5
+1|2010054|Hazy Depth|Dunstige Tiefen|e|Defense:10
+2|2010054|Holding My Breath Now|Luft anhalten...!|e|Defense:10
+1|2010055|Heir of Eternity|Erbe der Ewigkeit|e|Critical:5
+2|2010055|Round and Round|Rundherum|e|Critical:5
+1|2010056|Untangling the Thread|Die Fäden entwirren|e|Evasion:5
+2|2010056|Photographic Memory|Perfektes Gedächtnis|e|Evasion:5
+1|2010057|Mission Impossible||e|CriticalResist:5
+2|2010057|Breathtaking Knowledge|Atemberaubendes Wissen|e|CriticalResist:5
+1|2010058|Professional Actor|Profi-Schauspieler|e|DefensePierce:10
+2|2010058|Hazy Apparition|Flüchtige Erscheinung|e|DefensePierce:10
+1|2010059|Photographic Memory|Perfektes Gedächtnis|e|Evasion:5
+2|2010059|Of a Convoluted Interior|Verworrenes Interieur|e|Evasion:5
+1|2010060|A Whale in a Shrimp Fight|Ein Wal mitten im Garnelenkampf|e|FixingDamage:2
+2|2010060|Open Up|Mach auf!|e|FixingDamage:2
+12|2010061|Through Hell and Back|Durch die Hölle und zurück|e|Block:10
+1|2010062|Red Light, Blue Light||e|PvEEvasion:5
+2|2010062|Would Still Plant My Apple Tree||e|PvEEvasion:5
+1|2010063|Dripped Out||e|FrontAttackDefense:20
+2|2010063|Apex Predator||e|FrontAttackDefense:20
+1|2010064|Diving Expert||e|FrontAttackCriticalResist:5
+2|2010064|Marauder Crackdown Team||e|FrontAttackCriticalResist:5
+1|2010065|Asking For Trouble||e|FrontAttackDamage:2
+2|2010065|Blooming Scarlet Desire||e|FrontAttackDamage:2
+1|2010066|Got The Wrong Person||e|MPMax:10
+2|2010066|Problem Solved, Anyways||e|MPMax:10
+1|2010067|Was Cute as a Kid||e|FrontAttackCritical:5
+2|2010067|Guardian of a False Fate||e|FrontAttackCritical:5
+1|2010068|Speedrunner||e|BattleMPRegen:5
+2|2010068|Silent Stage||e|BattleMPRegen:5
+1|2010069|The Doors Are Closed||e|BlockPierce:5
+2|2010069|Gently Down The Stream||e|BlockPierce:5
+1|2010070|There's An Item For That||e|BackAttackCriticalResist:5
+2|2010070|Neck's Too Long||e|BackAttackCriticalResist:5
+1|2010071|Fallen||e|FrontAttackDamage:2
+2|2010071|Master of Space||e|FrontAttackDamage:2
+1|2010072|Drawing Straws||e|FrontAttackDefense:20
+2|2010072|Krak! How Dare You!||e|FrontAttackDefense:20
+1|2010073|Rampaging Heart||e|BattleHPRegen:5
+2|2010073|Golden Temple||e|BattleHPRegen:5
+1|2010074|Not-So-Secret||e|FrontAttackCritical:5
+2|2010074|Severing Shadows||e|FrontAttackCritical:5
+1|2010075|How Deep Does This Go?||e|MPMax:10
+2|2010075|Immature||e|MPMax:10
+1|2010076|Mouthwatering||e|FrontAttackCriticalResist:5
+2|2010076|On Sabbatical||e|FrontAttackCriticalResist:5
+1|2010077|Evading the Ball||e|FrontAttackDamage:2
+2|2010077|X Marks The Spot||e|FrontAttackDamage:2
+1|2010078|Diamond in the Rough||e|BlockPierce:5
+2|2010078|Shoulders of Giants||e|BlockPierce:5
+1|2010079|War Zone||e|FrontAttackCritical:5
+2|2010079|Sauna||e|FrontAttackCritical:5
+1|2010080|Guards! Guards!||e|HpPotionRate:150
+2|2010080|Red String||e|HpPotionRate:150
+1|2010081|Living Weapon||e|BossNpcAmplifyDamage:50
+2|2010081|I'm Still Awake||e|BossNpcAmplifyDamage:50
+1|2020001|No Witness, No Murder|Ohne Zeugen kein Mord|e|FixingDamage:1
+2|2020001|Digging My Own Grave|Sein eigenes Grab schaufeln|e|FixingDamage:1
+1|2020002|Final Harvest|Letzte Ernte|e|HPMax:30
+2|2020002|House on the Cliff|Haus auf der Klippe|e|HPMax:30
+1|2020003|Deadly Flower|Tödliche Blume|e|Defense:10
+2|2020003|To Hide a Tree, Go To the Forest|Einen Baum versteckt man am besten im Wald|e|Defense:10
+1|2020004|Smashing!|Erster Geburtstag|e|MPRegen:5
+2|2020004|Everyone Has a Plan|Jeder hat einen Plan|e|MPRegen:5
+1|2020005|The Beacons Are Lit!|Entzündet das Signalfeuer|e|Evasion:5
+2|2020005|Wasting Hard Work|Verschwendung harter Arbeit|e|Evasion:5
+1|2020006|Where We Going?|Wohin gehen wir hin?|e|BackAttackDefense:30
+2|2020006|Banality of Evil|Banalität des Bösen|e|BackAttackDefense:30
+1|2020007|First, We Feast|Erstmal schlemmen wir!|e|CriticalAddDamage:2
+2|2020007|Bewitched|Benommen|e|CriticalAddDamage:2
+1|2020008|Seductive Gaze|Verführerischer Blick|e|FixingDamage:2
+2|2020008|Run! Now!|Jetzt! Lauf weg!|e|FixingDamage:2
+1|2020009|Drana Destroyer|Drana-Zerstörer|e|HpPotionRegen:4
+2|2020009|Over Here!|Hier entlang!|e|HpPotionRegen:4
+1|2020010|Throwing Eggs at a Rock|Mit Felsen gegen Eier|e|FrontAttackDefense:30
+2|2020010|Where Dusk Settles|Ruhestätte der Dämmerung|e|FrontAttackDefense:30
+1|2020011|Playing Dead|Totstellen|e|Accuracy:5
+2|2020011|Robbed in Broad Daylight|Am helllichten Tag ausgeraubt|e|Accuracy:5
+1|2020012|Obedient Revenge|Gehorsame Rache|e|CriticalResist:10
+2|2020012|Fierce But Cool|Feurig, aber besonnen|e|CriticalResist:10
+1|2020013|Please Stop Resurrecting Me|Hör auf, mich wiederzubeleben!|e|FixingDamage:1
+2|2020013|The Only Way Out Is Through|Der einzige Weg führt hindurch|e|FixingDamage:1
+1|2020014|Either-or|Entweder-oder|e|CriticalResist:10
+2|2020014|Hot Potato|Heiße Kartoffel|e|CriticalResist:10
+1|2020015|Broken Window|Zerbrochenes Fenster|e|PvEAccuracy:15
+2|2020015|Swift or Sure|Schnell oder sicher?|e|PvEAccuracy:15
+1|2020016|Punch Up, Not Down||e|Block:5
+2|2020016|Together Forever||e|Block:5
+1|2020017|Mad Scientist|Verrückter Wissenschaftler|e|Defense:10
+2|2020017|I Did This to Myself||e|Defense:10
+1|2020018|Well, Then...||e|CriticalDamageDefense:20
+2|2020018|Walked Right Into It||e|CriticalDamageDefense:20
+1|2020019|Turn The Lights Off||e|MPRegen:5
+2|2020019|Special Operations Forces||e|MPRegen:5
+1|2020020|Caged Bird||e|Evasion:10
+2|2020020|I Got Connections||e|Evasion:10
+1|2020021|No-Fly Zone||e|IronWall:20
+2|2020021|Ritual Abolitionist||e|IronWall:20
+1|2030001|Verteron Inquirer|Erforscher Verterons|e|Accuracy:5
+2|2030001|Altgard Inquirer|Erforscher Altgards|e|Accuracy:5
+1|2030002|Guardian of Verteron|Hüter Verterons|e|PvEAddDamage:4
+2|2030002|Guardian of Altgard|Hüter Altgards|e|PvEAddDamage:4
+1|2030003|Saint of Verteron|Heiliger Verterons|e|MPMax:20
+2|2030003|Saint of Altgard|Heiliger Altgards|e|MPMax:20
+12|2030004|Guardian of Ereshkigal|Hüter Ereshkigals|e|PvPAddDamage:4
+12|2030005|Saint of Ereshkigal|Heiliger Ereshkigals|e|PvPAccuracy:20
+1|2030006|Guardian of Eltnen||e|Defense:20
+2|2030006|Guardian of Morheim||e|Defense:20
+1|2030007|Saint of Eltnen||e|PvEDecreaseDamage:100
+2|2030007|Saint of Morheim||e|PvEDecreaseDamage:100
+1|3010001|Verteron Expert|Kenner Verterons|p|FixingDamage:1
+2|3010001|Altgard Expert|Kenner Altgards|p|FixingDamage:1
+1|3010002|Verteron Troubleshooter|Problemlöser Verterons|p|CriticalResist:5
+2|3010002|Altgard Troubleshooter|Problemlöser Altgards|p|CriticalResist:5
+12|3010003|Protector of Atreia|Beschützer Atreias|p|Accuracy:5
+12|3010004|Messenger of Atreia|Gesandter von Atreia|p|Evasion:5
+1|3010005|Island of Death, Poeta|Poeta, Insel des Todes|p|CriticalResist:5
+2|3010005|Betrayer and Survivor|Verräter und Überlebender|p|CriticalResist:5
+1|3010006|Dreaming of Paradise|Der Traum vom Paradies|p|FixingDamage:1
+2|3010006|Stranger in a Strange Land|Fremder in einem fremden Land|p|FixingDamage:1
+1|3010007|Searching for High Priestess Reda|Suche nach Hohepriesterin Reda|p|Critical:5
+2|3010007|You're in the Palm of Our Hands|Du bist in unserer Hand|p|Critical:5
+1|3010008|The Past Behind the Sealed Barrier|Die Geschichte hinter der verschlossenen Barriere|p|Accuracy:5
+2|3010008|Ill-Fated Encounter|Unheilvolle Begegnung|p|Accuracy:5
+1|3010009|Two-Faced|Zwei Gesichter|p|FrontAttackDefense:30
+2|3010009|I Only Wanted You|Ich wollte nur dich|p|FrontAttackDefense:30
+1|3010010|Encountering Kaisinel's Core|Kaisinels Urquelle begegnen|p|HPMax:120
+2|3010010|Encountering Zikel's Core|Zikels Urquelle begegnen|p|HPMax:120
+12|3010012|One Step at a Time|Jede Reise beginnt mit dem ersten Schritt|p|DefensePierce:10
+12|3010013|Designer Drip|In Luxus gehüllt|p|HPMax:60
+12|3010014|There's No "I" in Team|Einer für alle|p|PvEAddDamage:2
+12|3010015|Co-op Society|Lebensgenossenschaft|p|PvEAddDamage:2
+12|3010016|Cogni to the Bone|Cognia bis ins Mark|p|FrontAttackDamage:3
+12|3010017|Fera to the Bone|Fera bis ins Mark|p|BackAttackDamage:3
+12|3010018|Natura to the Bone|Natura bis ins Mark|p|FrontAttackCritical:10
+12|3010019|Varian to the Bone|Varianten bis ins Mark|p|BackAttackCritical:10
+12|3010020|Special to the Bone|Spezial bis ins Mark|p|PvEAddDamage:4
+12|3010021|Unbound by Genus|Von der Spezies gelöst|p|PvEAmplifyDamage:100
+12|3010022|Tamed|Gezähmt|p|MoveSpeed:30
+12|3010023|Ride All Creation|Alles bezwingen|p|MoveSpeed:50
+12|3010024|Bond with All Creation|Im Einklang mit allem|p|MoveSpeed:70
+12|3010025|Rule All Creation|Über alles herrschen|p|MoveSpeed:100
+12|3010026|The Unbreakable||p|FlySpeed:50
+12|3010027|Follow Me!||p|FlySpeed:100
+12|3010028|Walking a Fine Line||p|FlySpeed:100
+12|3010029|Playing God||p|FlySpeed:100
+1|3010030|Light Never Stands Alone||p|MPMax:15
+2|3010030|Shadows Cast Everywhere||p|MPMax:15
+1|3010031|In Pursuit of Light||p|CriticalDamageDefense:30
+2|3010031|Master of the Fragments||p|CriticalDamageDefense:30
+1|3010032|Eltnen Expert||p|BlockPierce:5
+2|3010032|Morheim Expert||p|BlockPierce:5
+1|3010033|Eltnen Troubleshooter||p|BattleMPRegen:5
+2|3010033|Morheim Troubleshooter||p|BattleMPRegen:5
+12|3020001|Holding on by a Thread|Am Seidenfaden hängen|c|FixingDamage:1
+12|3020002|Ecosystem Eradicator|Ökosystemvernichter|c|FrontAttackDamage:2
+12|3020003|Cogni Executioner|Cognia-Schlächter|c|Defense:10
+12|3020004|Fera Executioner|Fera-Schlächter|c|Evasion:5
+12|3020005|Natura Executioner|Natura-Schlächter|c|FixingDamage:1
+12|3020006|Varian Executioner|Varianten-Schlächter|c|HPMax:30
+12|3020007|Special Executioner|Spezial-Schlächter|c|MPMax:10
+1|3020008|Executioner of Kernon of the West|Vollstrecker von „Kernon des Westens“|c|CriticalAddDamage:2
+2|3020008|Executioner of Melted Danar|Vollstrecker von „Geschmolzener Danar“|c|CriticalAddDamage:2
+1|3020009|Executioner of Neikel of the East|Vollstrecker von „Neikel des Ostens“|c|Accuracy:5
+2|3020009|Executioner of Black Warrior Aed|Vollstrecker von „Dunkelkrieger Aed“|c|Accuracy:5
+1|3020010|Executioner of Rotten Kutar|Vollstrecker von „Verfaulter Kutar“|c|Evasion:5
+2|3020010|Executioner of Faithful Rajit|Vollstrecker von „Treuer Rajit“|c|Evasion:5
+1|3020011|Executioner of Blooming Korin|Vollstrecker von „Blühender Korin“|c|Accuracy:5
+2|3020011|Executioner of Berserker Vargor|Vollstrecker von „Berserker Vargor“|c|Accuracy:5
+1|3020012|Executioner of Kusan the Mad Gladiator|Vollstrecker von „Wahnstreiter Kusan“|c|FrontAttackDamage:2
+2|3020012|Executioner of Predator Garsan|Vollstrecker von „Verschlinger Garsan“|c|FrontAttackDamage:2
+1|3020013|Executioner of Ritualist Garshim|Vollstrecker von „Erzpriester Garshim“|c|FrontAttackCritical:5
+2|3020013|Executioner of Deceiver Trid|Vollstrecker von „Täuscherin Trid“|c|FrontAttackCritical:5
+1|3020014|Executioner of Bodyguard Teegant|Vollstrecker von „Leibgardist Teegant“|c|MPMax:10
+2|3020014|Executioner of Blood Warrior Lannar|Vollstrecker von „Blutkrieger Lannar“|c|MPMax:10
+1|3020015|Executioner of Furious Saursus|Vollstrecker von „Wütende Saursus“|c|HPMax:60
+2|3020015|Executioner of Advisor Resana|Vollstrecker von „Berater Resana“|c|HPMax:60
+1|3020016|Executioner of Bloodfang Pnyn|Vollstrecker von „Blutzahn Pnyn“|c|FlySpeed:50
+2|3020016|Executioner of Blue Wave Kelpina|Vollstrecker von „Blauwelle Kelpina“|c|FlySpeed:50
+1|3020017|Executioner of Forest Warrior Aullamu|Vollstrecker von „Waldkrieger Aullamu“|c|PvEAccuracy:10
+2|3020017|Executioner of Desecrator Newbold|Vollstrecker von „Schänder Newbold“|c|PvEAccuracy:10
+1|3020018|Executioner of Scholar Aulla|Vollstrecker von „Gelehrter Aulla“|c|CriticalResist:5
+2|3020018|Executioner of High Overseer Nutah|Vollstrecker von „Hauptaufseher Nutah“|c|CriticalResist:5
+1|3020019|Executioner of Chaser Taulo|Vollstrecker von „Verfolger Taulo“|c|PvEDamageDefense:10
+2|3020019|Executioner of Special Operations Leader Linx|Vollstrecker von „Sondereinsatzhauptmann Linx“|c|PvEDamageDefense:10
+1|3020020|Executioner of Heretic Layla|Vollstrecker von „Apostatin Layla“|c|PvEAccuracy:10
+2|3020020|Executioner of Specter Archon Axios|Vollstrecker von „Schattenarchon Axios“|c|PvEAccuracy:10
+1|3020021|Executioner of Centurion Demiros|Vollstrecker von „Zenturio Demiros“|c|SealStoneAddDamage:1
+2|3020021|Executioner of Executioner Barthien|Vollstrecker von „Henker Barthien“|c|SealStoneAddDamage:1
+1|3020022|Executioner of Divine Ansas|Vollstrecker von „Heiliger Ansas“|c|PvEAddDamage:2
+2|3020022|Executioner of Drakan Battalion Weapon Guruta|Vollstrecker von „Bataillonswaffe Guruta (Drakan)“|c|PvEAddDamage:2
+1|3020023|Executioner of Black Tentacle Lawa|Vollstrecker von „Schwarztentakel Lawa“|c|PvEAccuracy:10
+2|3020023|Executioner of Addicted Hardirun|Vollstrecker von „Vergifteter Hadirun“|c|PvEAccuracy:10
+1|3020024|Executioner of Harvest Manager Moshav|Vollstrecker von „Ernteaufseher Moshav“|c|MPMax:10
+2|3020024|Executioner of Veteran Shujakan|Vollstrecker von „Veteran Shujakan“|c|MPMax:10
+1|3020025|Executioner of Sentinel K'nash|Vollstrecker von „Überwachungswaffe K'nash“|c|PvEAccuracy:10
+2|3020025|Executioner of Visionary Karuka|Vollstrecker von „Visionärer Karuka“|c|PvEAccuracy:10
+1|3020026|Executioner of Researcher Setram|Vollstrecker von „Forscher Setram“|c|PvEAddDamage:2
+2|3020026|Executioner of Dark Shadow Vishwada|Vollstrecker von „Dunkelschatten Vishwada“|c|PvEAddDamage:2
+1|3020027|Executioner of Phantasm Kasia|Vollstrecker von „Traumtrug Kasia“|c|PvEDamageDefense:10
+2|3020027|Executioner of Sharp Shylak|Vollstrecker von „Scharfer Shylak“|c|PvEDamageDefense:10
+12|3020028|Executioner of Silent Dartan|Vollstrecker von „Schweigender Dartan“|c|BlockPierce:5
+12|3020029|Executioner of Soul Ruler Kashapa|Vollstrecker von „Seelenherrscher Kashapa“|c|CriticalAddDamage:3
+12|3020030|Executioner of High Commander Lagta|Vollstrecker von „Legat Lagta“|c|Critical:10
+12|3020034|Reckless Challenge|Tollkühne Herausforderung|c|HPRegen:5
+12|3020036|Just Getting Started|Gerade erst angefangen|c|PvPEvasion:5
+12|3020037|Evading the Grim Reaper|Auch im Tod unsterblich|c|PvPDamageDefense:10
+1|3020038|Novice Asmodian Hunter|Anfänger-Asmodierjäger|c|PvPEvasion:5
+2|3020038|Novice Elyos Hunter|Anfänger-Elyosjäger|c|PvPEvasion:5
+1|3020039|Intermediate Asmodian Hunter|Fortgeschrittener Asmodierjäger|c|PvPAccuracy:5
+2|3020039|Intermediate Elyos Hunter|Fortgeschrittener Elyosjäger|c|PvPAccuracy:5
+1|3020040|Veteran Asmodian Hunter|Erfahrener Asmodierjäger|c|PvPCriticalResist:5
+2|3020040|Veteran Elyos Hunter|Erfahrener Elyosjäger|c|PvPCriticalResist:5
+12|3020041|Deathbringer|Todesbringer|c|PvPEvasion:10
+1|3020042|Overtaking Black Wings|Auf schwarzen Flügeln|c|PvPAccuracy:15
+2|3020042|Overtaking White Wings|Auf weißen Flügeln|c|PvPAccuracy:15
+1|3020043|Treading on Black Wings|Schwarzflügeltreter|c|PvPCritical:10
+2|3020043|Treading on White Wings|Weißflügeltreter|c|PvPCritical:10
+1|3020044|Eternal Isle Wanderer|Wanderer der Insel der Ewigkeit|c|BlockPierce:5
+2|3020044|Immortal Isle Wanderer|Wanderer der Insel der Unsterblichkeit|c|BlockPierce:5
+1|3020045|Executioner of Eternal Gartua|Vollstrecker von „Ewiger Gartua“|c|FixingDamage:2
+2|3020045|Executioner of Immortal Gartua|Vollstrecker von „Unsterblicher Gartua“|c|FixingDamage:2
+1|3020046|Executioner of Agglomerated Verenom||c|Block:5
+2|3020046|Executioner of Edgewalker Pargon||c|Block:5
+1|3020047|Executioner of Old Boss Vigor||c|CriticalDamageDefense:20
+2|3020047|Executioner of Predator Colossus Balakh||c|CriticalDamageDefense:20
+1|3020048|Executioner of Severed Wings Zvein||c|FixingDamage:1
+2|3020048|Executioner of Crimson Blizzard Renulf||c|FixingDamage:1
+1|3020049|Executioner of Three-Horned Mino||c|CriticalResist:5
+2|3020049|Executioner of Frostarmor Harkhan||c|CriticalResist:5
+1|3020050|Executioner of Lamphus of Agony||c|RestMPRegen:5
+2|3020050|Executioner of Azure Tear Glacia||c|RestMPRegen:5
+1|3020051|Executioner of Gluttonous Egetis.||c|AmplifyWeaponDamage:30
+2|3020051|Executioner of Wings of Hellfire Fios||c|AmplifyWeaponDamage:30
+1|3020052|Executioner of Superbia, Sacred Beast of Life.||c|BossNpcDecreaseDamage:50
+2|3020052|Executioner of Lava Heart Batu||c|BossNpcDecreaseDamage:50
+1|3020053|Executioner of Rotten Root Meltlim||c|MPRegen:5
+2|3020053|Executioner of Elite Inquisitor Verant||c|MPRegen:5
+1|3020054|Executioner of Rabid Nihogg||c|WeaponMax:2
+2|3020054|Executioner of Mad Watcher Bulagan||c|WeaponMax:2
+1|3020055|Executioner of First Test Subject K'tima||c|MPMax:10
+2|3020055|Executioner of Vulcanarch Grymnir||c|MPMax:10
+1|3020056|Executioner of Third Unit Captain Karkoti||c|Restoration:20
+2|3020056|Executioner of Third Unit Captain Minasara||c|Restoration:20
+1|3020057|Executioner of Deputy Commander Vivajra||c|IronWall:20
+2|3020057|Executioner of Deputy Commander Sarvakha||c|IronWall:20
+1|3030001|Verteron Cartographer|Kartograph Verterons|e|Defense:10
+2|3030001|Altgard Cartographer|Kartograph Altgards|e|Defense:10
+1|3030002|Altgard Cartographer|Kartograph Altgards|e|FixingDamage:1
+2|3030002|Verteron Cartographer|Kartograph Verterons|e|FixingDamage:1
+12|3030003|Reshanta Cartographer||e|Critical:5
+12|3030004|It's Okay to Be Imperfect|Niemand ist perfekt|e|PvEAmplifyDamage:100
+12|3030005|BLEEP BLOOP BLEEP BLOOP|BIEP BIEP, Aktivierung!|e|PvEDamageDefense:10
+12|3030006|Gone with the Wind|Vom Winde verweht|e|PvEDamageDefense:10
+12|3030007|Shattered into Teeny, Tiny Pieces|Völlig zerschmettert|e|Critical:5
+12|3030008|Hello There|Hallo!|e|CriticalResist:5
+12|3030009|Nice to Meet You|Freut mich sehr!|e|PvEDamageDefense:10
+12|3030010|Teleportation Specialist|Spezialist der Teleportation|e|Critical:10
+12|3030011|Odyle Drops Keep Fallin' on My Head|Weicht dem Regen aus|e|PvEAddDamage:2
+12|3030012|Lady of the Lake|Die Herrin vom See|e|CriticalResist:5
+12|3030013|Up, Up, and Up Again!|Immer höher und höher!|e|PvEAddDamage:2
+12|3030014|Mysterious Racer|Mystischer Traktor|e|PvEAddDamage:2
+12|3030015|Standing on My Own Two Feet|Auf eigenen Beinen stehen|e|PvEAccuracy:10
+12|3030016|Ruuuuun!!|Renn!|e|PvEDamageDefense:10
+12|3030017|Catch Me If You Can|Fang mich, wenn du kannst|e|MPMax:10
+12|3030018|Tile Discerner|Ganz sicher diese Kachel!|e|PvEAccuracy:10
+12|3030019|Arr! Where's Me Treasure?|Aagh! Wo ist mein Schatz?|e|PvEAccuracy:10
+12|3030020|Shugo Festival Rookie|Shugofesta-Anfänger|e|MPMax:10
+12|3030021|Shugo Festival Expert|Shugofesta-Experte|e|CriticalResist:10
+1|3030022|Verteron Seal Breaker|Siegelbrecher Verterons|e|PvEAccuracy:10
+2|3030022|Altgard Seal Breaker|Siegelbrecher Altgards|e|PvEAccuracy:10
+1|3030023|Altgard Seal Breaker|Siegelbrecher Altgards|e|SealStoneAddDamage:1
+2|3030023|Verteron Seal Breaker|Siegelbrecher Verterons|e|SealStoneAddDamage:1
+12|3030024|Knock Knock Who's There|Was führt dich her?|e|PvEAddDamage:2
+12|3030025|Housekeeping Open Up|Von Garnison zu Garnison|e|PvEAccuracy:10
+12|3030028|Welcome|Herzlich willkommen!|e|PvEDamageDefense:10
+12|3030029|Alien|Außerirdischer|e|PvEAddDamage:4
+12|3030030|Headless Chicken||e|PvEAddDamage:2
+12|3030031|Tragedy of the Commons||e|PvEAddDamage:2
+1|3030032|Eltnen Seal Breaker||e|PvEAccuracy:10
+2|3030032|Morheim Seal Breaker||e|PvEAccuracy:10
+1|3030033|Morheim Seal Breaker||e|PvEAddDamage:2
+2|3030033|Eltnen Seal Breaker||e|PvEAddDamage:2
+12|3030034|One Does Not Simply Walk||e|PvEEvasion:10
+12|3030035|Into A Warzone||e|PvEAccuracy:10
+12|3030036|We'll Meet Again||e|DecreaseDamage:30
+12|3040001|Krao Cave Sightseer|Reisender der Kraohöhle|d|SealStoneAddDamage:1
+12|3040002|Krao Cave Tour Guide|Reiseführer der Kraohöhle|d|FixingDamage:1
+12|3040003|One Step Ahead|Immer einen Schritt voraus|d|Evasion:5
+12|3040006|Fire Temple Sightseer|Reisender des Feuertempels|d|FixingDamage:1
+12|3040007|Fire Temple Tour Guide|Reiseführer des Feuertempels|d|Defense:10
+12|3040008|Kromede Will Remember That|Kromede wird sich daran erinnern|d|PvEAddDamage:2
+12|3040011|Draupnir Sightseer|Reisender Draupnirs|d|CriticalAddDamage:2
+12|3040012|Draupnir Tour Guide|Reiseführer Draupnirs|d|PvEDamageDefense:10
+12|3040013|Pathfinder|Wegbereiter|d|Defense:10
+12|3040016|Urugugu Canyon Sightseer|Reisender der Uruguguschlucht|d|BackAttackCritical:5
+12|3040017|Urugugu Canyon Tour Guide|Reiseführer der Uruguguschlucht|d|PvEDamageDefense:10
+12|3040018|Totem Destroyer|Totemzerstörer|d|PvEAddDamage:2
+12|3040021|Vakron Sky Island Sightseer|Reisender von Vakrons Luftinsel|d|HPMax:60
+12|3040022|Vakron Sky Island Tour Guide|Reiseführer von Vakrons Luftinsel|d|DefensePierce:10
+12|3040023|Good-for-Nothing|Nichtsnutz|d|Accuracy:5
+12|3040026|Ferocious Horn Den Sightseer|Reisender der Grimmhornhöhle|d|HPMax:60
+12|3040027|Ferocious Horn Den Tour Guide|Reiseführer der Grimmhornhöhle|d|HPRegen:5
+12|3040028|Hey! I'm Walkin' Here!|Aus dem Weg!|d|PvEAccuracy:5
+12|3040031|Krao Cave Dweller|Bewohner der Kraohöhle|d|PvEAddDamage:2
+12|3040032|Draupnir Dweller|Bewohner von Draupnir|d|PvEAccuracy:10
+12|3040033|Urugugu Canyon Dweller|Bewohner der Uruguguschlucht|d|PvEDamageDefense:20
+12|3040034|Vakron Sky Island Dweller|Bewohner von Vakrons Luftinsel|d|PvEAccuracy:10
+12|3040035|Fire Temple Dweller|Bewohner des Feuertempels|d|PvEEvasion:10
+12|3040036|Ferocious Horn Den Dweller|Bewohner der Grimmhornhöhle|d|PvEAccuracy:10
+12|3040037|Dying Dramata's Nest Sightseer||d|HPMax:20
+12|3040038|Dying Dramata's Nest Tour Guide||d|MPMax:10
+12|3040039|Dying Dramata's Nest Dweller||d|Defense:10
+12|3040040|Subduer of Dying Dramata's Nest||d|Block:10
+12|3040041|Conqueror of Dying Dramata's Nest||d|Accuracy:10
+12|3040042|Cradle of Nihility Sightseer|Besucher der Wiege des Nichts|d|HPMax:20
+12|3040043|Cradle of Nihility Tour Guide|Kenner der Wiege des Nichts|d|MPMax:10
+12|3040044|Cradle of Nihility Dweller|Bewohner der Wiege des Nichts|d|Evasion:5
+12|3040045|Subduer of Cradle of Nihility||d|Defense:20
+12|3040046|Conqueror of Cradle of Nihility||d|Accuracy:10
+12|3040047|Corroded Decontamination Facility Sightseer||d|Block:5
+12|3040048|Dominator of Corroded Decontamination Facility||d|Accuracy:10
+12|3040049|Hall of Illusion Sightseer||d|HPMax:20
+12|3040050|Hall of Illusion Tour Guide||d|MPMax:10
+12|3040051|Hall of Illusion Dweller||d|Block:5
+12|3040052|Subduer of Hall of Illusion||d|Defense:20
+12|3040053|Conqueror of Hall of Illusion||d|WeaponMax:3
+12|3040054|Azure Breath Island Sightseer||d|HPMax:20
+12|3040055|Azure Breath Island Tour Guide||d|MPMax:10
+12|3040056|Azure Breath Island Dweller||d|Block:5
+12|3040057|Subduer of Azure Breath Island||d|Defense:20
+12|3040058|Conqueror of Azure Breath Island||d|WeaponMax:3
+12|3040059|Chalice of Muspel Dweller||d|PvEAddDamage:2
+12|3040060|Dominator of Chalice of Muspel||d|Accuracy:10
+12|3040061|Chalice of Muspel Sightseer||d|PvEDecreaseDamage:50
+12|3040062|Citadel of the Fallen Daeva Sightseer||d|HPMax:20
+12|3040063|Citadel of the Fallen Daeva Tour Guide||d|Block:5
+12|3040064|Citadel of the Fallen Daeva Dweller||d|WeaponMax:2
+12|3040065|Subduer of Citadel of the Fallen Daeva||d|MPMax:15
+12|3040066|Conqueror of Citadel of the Fallen Daeva||d|Accuracy:10
+12|3050007|Fashionista||r|Critical:5
+12|3050008|Fashion Forward|Die Vollendung der Mode ist...?|r|HPRegen:10
+12|3050009|Empty Closet|Ach, ich habe nichts zum Anziehen!|r|HPMax:120
+12|3050010|Shaking Off the World's Shackles|Die Ketten der Welt sprengen|r|DefensePierce:20
+12|3050011|Dominator of Dimensions|Beherrscher der Dimensionen|r|PvEDecreaseDamage:100
+12|3050012|Going Around in Circles|Im Kreis drehen|r|Critical:5
+12|3050013|Transformation Whizz|Verwandlungsgenie|r|Defense:20
+12|3050014|Splendent Glow|Strahlender Glanz|r|CriticalResist:5
+12|3050015|Green Glow|Grüner Glanz|r|CriticalAddDamage:2
+12|3050016|Azure Glow|Blauer Glanz|r|HPMax:90
+12|3050017|Golden Glow|Goldener Glanz|r|CriticalAddDamage:3
+12|3050018|Extractor|Ex-Traktor|r|PvEAccuracy:5
+12|3050019|Pouring Water into a Sieve|Fass ohne Boden|r|FixingDamage:1
+12|3050020|Perfectionist|Perfektionist|r|PvEAmplifyDamage:50
+12|3050023|No Heavy Lifting!|Keine schweren Lasten!|r|Accuracy:5
+12|3050024|High Roller|Einmal alles, bitte!|r|Defense:10
+12|3050027|Big Spender|Großzügiger Käufer|r|HpPotionRate:100
+12|3050028|Artisan Blacksmith|Meister der Schmiede|r|HPRegen:5
+12|3050029|Iron Arm|Eisenarm|r|Defense:10
+12|3050030|Blacksmithing Is Life|Dem Schmieden verschrieben|r|PvEDecreaseDamage:100
+12|3050031|Artisan Handicrafter|Meister des Kunsthandwerks|r|HPMax:30
+12|3050032|Extreme Detailing|Extreme Detailarbeit|r|Block:5
+12|3050033|You're My Gem|Du bist mein Edelstein|r|MPRegen:5
+12|3050034|Artisan Armorsmith|Meister der Rüstungsschmiede|r|FixingDamage:1
+12|3050035|Reliable Ally|Zuverlässiger Gefährte|r|PvEDecreaseDamage:50
+12|3050036|Warriors' Idol|Idol der Krieger|r|HpPotionRate:200
+12|3050037|Artisan Alchemist|Meister der Alchemie|r|CriticalAddDamage:2
+12|3050038|Seeker of Truths|Wahrheitssuchender|r|PvEDecreaseDamage:50
+12|3050039|Something from Nothing|Etwas aus dem Nichts erschaffen|r|FrontAttackDamage:3
+12|3050040|Artisan Chef|Meister der Küche|r|CriticalAddDamage:2
+12|3050041|Flavors and Flair|Stilvoller Genießer|r|HpPotionRate:150
+12|3050042|★★★ Chef|★★★-Koch|r|HPMax:90
+12|3050043|Artisan Crafter|Meister des Handwerks|r|FixingDamage:1
+12|3050044|Swift and Stealthy||r|BackAttackDamage:2
+12|3050045|Professional Extractor|Professioneller Extraktor|r|Critical:5
+12|3050046|The World Is My Resource|Die ganze Welt ist Material|r|CriticalAddDamage:3
+12|3050047|Extracting in My Sleep|Extrahiert auch im Schlaf|r|HPMax:60
+1|3050051|Heir of the Celestial Dragon||r|Accuracy:10
+2|3050051|Heir of the Demonic Dragon||r|Accuracy:10
+12|3051001|Scenery Collector|Landschaftensammler|r|Critical:10
+12|3051002|Click|Klick!|r|PvEDecreaseDamage:100
+12|3051003|Step by Step|Wohin die Schritte führen|r|CriticalResist:10
+12|3051004|Journey's Path|Spuren der Reise|r|Accuracy:10
+12|3051005|Ferocious Statue|Grimmige Statue|r|Evasion:5
+12|3051006|Eyes Wide Open|Augen auf!|r|FixingDamage:2
+12|3051007|Eagle Eye|Scharfsinn|r|Block:10
+12|3051008|Genuine Masterpiece|Echte Meisterstücke|r|PvEAmplifyDamage:100
+12|3051009|Hero's Footsteps|Schritte eines Helden|r|PvEDecreaseDamage:100
+12|3051010|Dweller of the Abyssal Forge|Bewohner der Abgrundsveredelung|r|HPMax:90
+12|3051011|Ruler of the Abyssal Forge|Herrscher der Abgrundsveredelung|r|DefensePierce:10
+12|3051012|Abyssal Forge Tour Guide|Kenner der Abgrundsveredelung|r|Defense:10`.split('\n').map(l=>{ const a=l.split('|'); return {f:a[0],id:a[1],en:a[2],de:a[3]||a[2],c:a[4],fx:fxOf(a[5])}; });
+// Spielnummern der Pets, gleiche Reihenfolge wie PETS
+const PET_ID = "1002,1005,1010,1017,1018,1026,1029,1030,1033,1040,1054,1065,1074,1075,1115,1078,1080,1093,1104,1105,1108,1109,1215,1200,1147,1184,1195,1162,1170,1137,1156,1201,1193,1171,1202,1044,1103,1191,1138,1196,1185,1004,1006,1007,1008,1011,1014,1015,1016,1114,1025,1022,1116,1034,1035,1036,1037,1038,1039,1041,1042,1045,1046,1047,1053,1059,1060,1066,1067,1071,1072,1083,1117,1089,1097,1098,1106,1124,1199,1188,1163,1118,1119,1120,1121,1123,1125,1126,1130,1134,1143,1181,1203,1189,1009,1021,1032,1043,1055,1057,1099,1122,1132,1145,1158,1198,1003,1012,1027,1031,1048,1049,1050,1051,1052,1058,1069,1073,1082,1086,1090,1091,1092,1094,1095,1096,1100,1101,1209,1214,1219,1168,1169,1155,1164,1165,1166,1213,1187,1178,1127,1131,1135,1136,1144,1207,1208,1210,1079,1081,1102,1133,1177,1190,1013,1028,1056,1061,1062,1063,1064,1068,1077,1084,1087,1088,1107,1110,1159,1140,1153,1192,1167,1172,1173,1194,1216,1128,1129,1141,1142,1148,1186,1217,1157,1174,1175,1180,1154,1161,1179,1206,1197,1218,1176,1183,1146,1182,1139,1160,1111,1112,1204,,,,1240,,1243,1244,1245,1250,,1278,1325,1363,1343,,,1001".split(',');
+
+</script>
+<script>
 // Figur: Flügel, Torbogen und darin das Charakterbild von NC. Ohne geladenen Charakter steht dort die gezeichnete Figur der Klasse.
 const M=s=>`<g>${s}</g><g transform="matrix(-1 0 0 1 420 0)">${s}</g>`;
 function feathers(o){ // Schwinge aus drei Lagen: lange Schwungfedern, Mittel- und Deckfedern entlang eines Knochenbogens
@@ -882,7 +1610,7 @@ function archFigure(cls, sex, img, name, sub, label) {
   const c={...colors(cls),sex};
   return `<svg viewBox="0 24 420 486" role="img" aria-label="${label}">${wings}<path d="${W}" fill="url(#abg)"/><g clip-path="url(#arch)"><g transform="translate(-105 62) scale(1.5)">${daeva(c).replace(/<(ellipse|circle) class="aura"[^>]*>/g,'')}</g>${img?`<rect x="88" y="60" width="244" height="426" fill="#07040c" class="pbg"/><image href="${img}" x="0" y="74" width="420" height="420" preserveAspectRatio="xMidYMid slice"/>`:''}<rect x="88" y="60" width="244" height="426" fill="url(#afd)"/></g>
   <path d="${W}" fill="none" stroke="url(#agd)" stroke-width="5"/><path d="M98 252Q98 104 210 72 322 104 322 252V476H98Z" fill="none" stroke="url(#agd)" stroke-width="1" opacity=".7"/><path d="M210 38l11 20-11 20-11-20z" fill="url(#agd)"/><path d="M210 48l5 10-5 10-5-10z" style="fill:var(--lil)"/><path d="M76 486H344L330 502H90Z" fill="url(#agd)"/>
-  <text x="210" y="452" text-anchor="middle" style="font:400 30px Marcellus,Georgia,serif" fill="#fff">${name}</text><text x="210" y="473" text-anchor="middle" style="font:600 14px Mulish,sans-serif" fill="#dccff0">${sub}</text></svg>`;
+  <text x="210" y="452" text-anchor="middle" style="font:400 30px Marcellus,Georgia,serif" fill="#fff">${name}</text><text x="210" y="473" id="figcp" text-anchor="middle" style="font:600 14px Mulish,sans-serif" fill="#dccff0">${sub}</text></svg>`;
 }
 
 </script>
@@ -1000,8 +1728,21 @@ const PET_SOULS = [0,5,30,105];
 const petSum = pets => { const o={}; for (const i in pets) { const f=PETS[i]&&pets[i]&&PET_FX[PETS[i].g][pets[i]-1]; for (const k in f) o[k]=(o[k]||0)+f[k]; } return o; };
 function setPets(S, pets) { // nach einem Import stecken die Hauptwerte der Pets schon in den angezeigten Punkten
   if (S.who) { const a=petSum(S.pets), b=petSum(pets); for (const k of MAIN) { const d=(b[k]||0)-(a[k]||0); if (d) { S.attr[k]=(S.attr[k]||0)-d; if (!S.attr[k]) delete S.attr[k]; } } } S.pets=pets; }
-const ptCP = k => lineCP('weapon',{il:86,enhMax:15,tier:4},k,1,15)||0; // grobe Kampfkraft je Punkt, aus dem Sheet
+const PT = {HPMax:.23,Critical:7.5,STR:60,WeaponAccuracy:6.4,AGI:9,ArmorEvasion:0,CriticalResist:0,DEX:0,CON:3.5}, ptCP = k => PT[k]||0; // grobe Kampfkraft je Punkt
 const petCP = (g,lv) => lv ? Object.entries(PET_FX[g][lv-1]).reduce((a,[k,v])=>a+v*ptCP(k),0) : 0;
+
+// ---- Flügel und Titel: S.wi = {Nummer: Stufe}, S.we = angelegt, S.ti = {Nummer: 1} ----
+const wingOwn = (i,lv) => WINGS[i].ow.map(([k,v,g])=>[k,g?Math.round(v*lv/10):v]);
+const titleSum = S => { const o={}; for (const i in S.ti) for (const [k,v] of TITLES[i].fx) o[k]=(o[k]||0)+v; return Object.entries(o); };
+
+// ---- Kampfkraft: NC veröffentlicht keine Formel. Gewichte je Stat aus Community-Messungen, geprüft an zwei Charakteren mit vollständigen Spielwerten ----
+const CPW = {CombatSpeed:1,AmplifyAllDamage:.66,PvEAmplifyDamage:.61,BossNpcAmplifyDamage:.61,AmplifyWeaponDamage:.625,HardHit:1.02,AdditionalHitRate:.272,AmplifyCriticalDamage:.301,Perfect:.2,DecreaseDamage:.354,DecreaseWeaponDamage:.346,DecreaseCriticalDamage:.163}; // im Verhältnis zu 1 % Kampftempo, wächst mit dem Angriff
+const CPF = {CriticalAddDamage:5.4,PvEAddDamage:30,BossNpcAddDamage:25,MoveSpeed:2.98,CoolTimeDecrease:3,HardHitResist:.89,AmplifyHpHealGet:.314,HpHealRate:2,SKILL:45}; // feste Werte je Punkt, bei Prozent je 0,01 %
+function cpScore(t) { const g=k=>t[k]||0, r=(k,...a)=>a.reduce((s,x)=>s+g(x),0)*(1+g(k)/10000), A=(g('WeaponMin')+g('WeaponMax'))/2+g('WeaponFixingDamage')+g('FixingDamage'), F=45+.138*A;
+  let c=24.5*A*(1+g('DamageRatio')/10000)+5.7*r('AccuracyRatio','Accuracy','WeaponAccuracy')+6.9*r('CriticalRatio','Critical')+r('DefenseRatio','Defense','ArmorDefense')+.2*r('MaxHPRatio','HPMax');
+  for (const k in CPW) c+=F*CPW[k]*g(k)/100; for (const k in CPF) c+=CPF[k]*g(k); return c; }
+const cpS = S => { let n=0; for (const b in S.dn) { const N=nodesOf(S,b); for (const i of S.dn[b]) if (N[i].sk>=0) n++; } return cpScore(totals(S))+CPF.SKILL*n; };
+const estCP = S => S.who&&S.who.cp ? Math.round(S.who.cp+cpS(S)-S.who.b) : 0; // geladener Wert plus alles, was sich seitdem geändert hat
 
 // ---- Summen ----
 function totals(S, opt={}) {
@@ -1026,6 +1767,10 @@ function totals(S, opt={}) {
   for (const set in cnt) for (const [n,,,v,cond] of ARC_BONUS[set]) if (cnt[set]>=n && (!cond||S.arcCond)) for (const k in v) add(k,v[k],TR('Arkana-Set '+ARC_SETS[set][3],'Arcana set '+ARC_SETS[set][1]));
   for (const b in S.dae) for (const k in S.dae[b]) add(k,S.dae[b][k],'Daevanion '+b);
   { const p=petSum(S.pets); for (const k in p) add(k,p[k],'Pets'); }
+  for (const [k,v] of titleSum(S)) add(k,v,TR('Titelsammlung','Title collection'));
+  { const w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) add(k,v,TR('Angelegte Flügel','Equipped wings')); for (const i in S.wi) for (const [k,v] of wingOwn(i,S.wi[i])) add(k,v,TR('Flügelsammlung','Wing collection')); }
+  for (const k in S.ge) add(k,S.ge[k],TR('Spezieskenntnis','Genus Insight'));
+  for (const k in S.rest) add(k,S.rest[k],TR('Schrank, Monolith, Passive, Buffs (aus dem Spiel)','Closet, Monolith, passives, buffs (from the game)'));
   for (const k in S.attr) add(k,S.attr[k],TR('Zusatzpunkte','Extra points'));
   for (const e of S.extra) add(e[1],e[2],srcName(e[0]));
   if (S.shard) { add('AmplifySealStone',S.shard*500,TR('Siegelstein','Power Shard')); add('SealStoneAddDamage',S.shard*10,TR('Siegelstein','Power Shard')); }
@@ -1054,23 +1799,18 @@ function index(t, tgt, parts) { // parts: Liste, in die die einzelnen Faktoren f
   if (parts) parts.push(A,D,C,H,P,V);
   return A*D*C*H*P*V;
 }
-function gearCP(S) {
-  let cp=0;
-  for (const s of SLOTS) { const g=S.gear[s.id]; if (!g||!g.on) continue; const it=findItem(s.id,g.item,S.cls); if (!it) continue;
-    for (let i=0;i<it.lines+(g.fuse&&it.fuse?1:0);i++) { const l=g.lines[i]; if (l) cp+=lineCP(s.id,it,l[0],l[1],g.enh)||0; } }
-  return Math.round(cp);
-}
+const gearCP = S => Math.round(cpScore(totals(S))-cpScore(totals({...S,gear:Object.fromEntries(Object.entries(S.gear).map(([k,g])=>[k,{...g,lines:[]}]))}))); // Anteil der Seelenbindung
 function avgIL(S) { const on=SLOTS.filter(s=>'wgac'.includes(s.type)&&S.gear[s.id]&&S.gear[s.id].on); return on.length?on.reduce((a,s)=>a+findItem(s.id,S.gear[s.id].item,S.cls).il,0)/on.length:0; }
 
 // ---- Automatische Linien ----
 function bestLines(S, slotId, by) { // by: 'dmg' | 'cp'
   const g=S.gear[slotId], it=findItem(slotId,g.item,S.cls), P=pool(slotId,it), n=it.lines+(g.fuse&&it.fuse?1:0);
-  const cp = k => lineCP(slotId,it,k,P[k][1],it.enhMax)||0;
-  const keys = Object.keys(P).sort((a,b)=>cp(b)-cp(a)), out=[];
-  if (by==='dmg') { const tmp={...S,gear:{...S.gear,[slotId]:{...g,on:true,lines:[]}}};
-    while (out.length<n) { let best=null,bv=index(totals(tmp,{add:out}),S.target)*1.00001;
-      for (const k of keys) if (!out.some(l=>l[0]===k)) { const v=index(totals(tmp,{add:[...out,[k,P[k][1]]]}),S.target); if (v>bv) { bv=v; best=k; } }
-      if (!best) break; out.push([best,P[best][1]]); } }
+  const tmp={...S,gear:{...S.gear,[slotId]:{...g,on:true,lines:[]}}}, t0=totals(tmp), c0=cpScore(t0), C={};
+  for (const k in P) C[k]=cpScore(totals(tmp,{add:[[k,P[k][1]]]}))-c0;
+  const keys = Object.keys(P).sort((a,b)=>C[b]-C[a]), out=[], val = by==='dmg' ? t=>index(t,S.target) : cpScore;
+  while (out.length<n) { let best=null,bv=val(totals(tmp,{add:out}))*1.00001;
+    for (const k of keys) if (!out.some(l=>l[0]===k)) { const v=val(totals(tmp,{add:[...out,[k,P[k][1]]]})); if (v>bv) { bv=v; best=k; } }
+    if (!best) break; out.push([best,P[best][1]]); }
   for (const k of keys) { if (out.length>=n) break; if (!out.some(l=>l[0]===k)) out.push([k,P[k][1]]); }
   return out;
 }
@@ -1085,7 +1825,7 @@ function randomLines(S, slotId) { // Chancen aus dem Sheet; nicht gelistete Stat
 const rollValue = ([lo,hi]) => { const s=pick(Array.from({length:20},(_,i)=>[i,Math.pow(.83,i)])); return Math.round(lo+(hi-lo)*s/19); };
 
 // ---- Zustand ----
-const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],shard:0,target:{mode:'boss',pos:'side',crit:50}});
+const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],ti:{},wi:{},we:-1,ge:{},rest:{},shard:0,target:{mode:'boss',pos:'side',crit:50}});
 const newGear = it => ({on:true,item:it.id,enh:it.enhMax,amp:0,lines:[],fuse:false,ms:[]});
 function swapItem(S, id, it) { // anderes Teil in denselben Slot: Steine, Fusion und Roll-Qualität mitnehmen
   const old=S.gear[id], n=newGear(it), P=pool(id,it), o=old&&findItem(id,old.item,S.cls); if (!old) return n;
@@ -1113,7 +1853,7 @@ function clean(o) {
   for (const s of SLOTS) { const g=o.gear&&o.gear[s.id]; if (!g) continue; const it=findItem(s.id,String(g.item).slice(0,900),S.cls); if (!it) continue; const P=pool(s.id,it);
     S.gear[s.id]={on:!!g.on,item:it.id,enh:Math.round(num(g.enh,0,it.enhMax)),amp:Math.round(num(g.amp,0,it.ampMax)),fuse:!!g.fuse&&it.fuse,
       lines:(Array.isArray(g.lines)?g.lines:[]).slice(0,7).map(l=>!Array.isArray(l)?null:l[0]==='SKILL'?['SKILL',1]:own(P,l[0])?[l[0],Math.round(num(l[1],P[l[0]][0],P[l[0]][1]))]:null),
-      ...(/^\w{3,80}$/.test(g.ic)?{ic:g.ic}:{}),
+      ...(/^\w{3,80}$/.test(g.ic)?{ic:g.ic}:{}),...(/^\d{5,12}$/.test(g.nid)?{nid:String(g.nid)}:{}),
       ms:(Array.isArray(g.ms)?g.ms:[]).slice(0,it.sock).map(m=>Array.isArray(m)&&own(MS,m[0])&&MS[m[0]][m[1]]&&MS[m[0]][m[1]][m[2]]?[m[0],+m[1],+m[2]]:null)}; }
   for (const k of [...MAIN,...DEITY]) { const v=num(o.attr&&o.attr[k],-2000,2000); if (v) S.attr[k]=v; }
   if (Array.isArray(o.pan)) S.pan=S.pan.map((_,i)=>PAN.some(p=>p.id===o.pan[i]&&p.t===(i?i<5?'S':'F':'L'))?o.pan[i]:null);
@@ -1122,8 +1862,12 @@ function clean(o) {
   for (const b of DAE_BOARDS) for (const k in B[b]) { const v=num(o.dae&&o.dae[b]&&o.dae[b][k],0,B[b][k]); if (v) (S.dae[b]??={})[k]=v; }
   for (const b of DAE_BOARDS) { const N=nodesOf(S,b), a=o.dn&&o.dn[b]; if (Array.isArray(a)) setBoard(S,b,[...new Set(a)].filter(i=>N[i]&&!N[i].start).sort((x,y)=>x-y)); else if (S.dae[b]&&Object.keys(B[b]).every(k=>S.dae[b][k]===B[b][k])) S.dn[b]=allNodes(S,b); }
   for (const i in o.pets||{}) if (PETS[i]&&[1,2,3].includes(+o.pets[i])) S.pets[i]=+o.pets[i];
+  for (const i in o.ti||{}) if (own(TITLES,i)&&o.ti[i]) S.ti[i]=1;
+  for (const i in o.wi||{}) if (own(WINGS,i)) S.wi[i]=Math.round(num(o.wi[i],0,10)); if (own(WINGS,o.we)) S.we=+o.we;
+  for (const f of ['ge','rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);
-  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):''};
+  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{})};
+  if (S.who) S.who.b=Number.isFinite(w.b)?w.b:cpS(S);
   return S;
 }
 function switchClass(S, cls) { if (S.cls!==cls) delete S.who; S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
@@ -1133,7 +1877,7 @@ function switchClass(S, cls) { if (S.cls!==cls) delete S.who; S.cls=cls; const g
 <script>
 // Optimizer: sucht für das gewählte Ziel die besten Rolls, Steine, Verstärkungen, Arkana usw.
 const copyS = S => JSON.parse(JSON.stringify(S));
-const score = (S,goal) => goal==='cp' ? gearCP(S) : index(totals(S),S.target);
+const score = (S,goal) => goal==='cp' ? cpS(S) : index(totals(S),S.target);
 const gearOn = S => SLOTS.filter(s=>S.gear[s.id]&&S.gear[s.id].on).map(s=>[s.id,S.gear[s.id],findItem(s.id,S.gear[s.id].item,S.cls)]).filter(x=>x[2]);
 const daeOf = S => S.cls==='Fighter' ? DAE.Fighter : DAE.std;
 const stoneKeys = S => { const b=score(S,'dmg'); return Object.keys(MS).filter(k=>MS[k][2]&&index(totals(S,{add:[[k,MS[k][2][2]]]}),S.target)>b); }; // nur Steine, die hier Schaden bringen
@@ -1229,16 +1973,52 @@ async function grab(J, region, server, id) {
   for (let n=0;n<2&&!(i.profile&&i.profile.combatPower);n++) { await new Promise(r=>setTimeout(r,1500)); i=await J(A+'info?'+q('en-US')); } // NC liefert die Kampfkraft manchmal erst beim zweiten Mal
   const list=e.equipment.equipmentList||[], names={}; for (const x of de&&de.equipment&&de.equipment.equipmentList||[]) names[x.slotPos]=x.name;
   const boards=(i.daevanion&&i.daevanion.boardList||[]).filter(b=>b.openNodeCount), it=[], dae={}, dn={}, jobs=[];
-  for (const x of list) { const row={p:x.slotPosName,n:x.name,d:names[x.slotPos]||x.name,g:x.grade,e:x.enchantLevel||0,a:x.exceedLevel||0,i:String(x.icon||'').split('/').pop().replace(/^Icon_|\.png.*$/g,'')}; it.push(row);
+  for (const x of list) { const row={p:x.slotPosName,n:x.name,d:names[x.slotPos]||x.name,g:x.grade,e:x.enchantLevel||0,a:x.exceedLevel||0,u:x.id,i:String(x.icon||'').split('/').pop().replace(/^Icon_|\.png.*$/g,'')}; it.push(row);
     if (!/^(Arcana|Rune|Belt|Amulet)/.test(x.slotPosName)) jobs.push(async()=>{ const d=await J(A+`equipment/item?${q('en-US')}&id=${x.id}&slotPos=${x.slotPos}&enchantLevel=${row.e}&exceedLevel=${row.a}`);
       row.l=d.level; row.m=(d.mainStats||[]).map(m=>[m.id,m.minValue||'',m.value,m.extra||'0']); row.s=(d.subStats||[]).map(s=>[s.id,s.value,s.added?1:0]); row.k=(d.subSkills||[]).map(s=>s.added?1:0); row.t=(d.magicStoneStat||[]).map(s=>[s.id,s.value]); }); }
   for (const b of boards) jobs.push(async()=>{ const d=await J(A+`daevanion/detail?${q('en-US')}&boardId=${b.id}`); dae[b.name]=(d.openStatEffectList||[]).map(x=>x.desc); dn[b.name]=(d.nodeList||[]).filter(n=>n.open&&/^(Stat|SkillLevel)$/.test(n.type)).map(n=>n.row.toString(36)+n.col.toString(36)).join(''); });
   await Promise.all([0,1,2,3].map(async()=>{ while (jobs.length) await jobs.shift()(); }));
   const p=i.profile;
   return {v:1,n:p.characterName,cls:p.className,race:p.raceId,lv:p.characterLevel,cp:p.combatPower,sv:p.serverName,r:region,s:server,id:c,g:p.gender===2||p.genderName==='Female'?'f':'m',img:(String(p.profileImage||'').match(/charKey=(\d+)/)||[])[1]||'',
-    st:Object.fromEntries((i.stat&&i.stat.statList||[]).map(s=>[s.type,s.value])), ti:(i.title&&i.title.titleList||[]).flatMap(t=>[...(t.equipStatList||[]),...(t.statList||[])].map(x=>x.desc)), it, dae, dn};
+    st:Object.fromEntries((i.stat&&i.stat.statList||[]).map(s=>[s.type,s.value])), ti:(i.title&&i.title.titleList||[]).flatMap(t=>(t.equipStatList||[]).map(x=>x.desc)), to:(i.title&&i.title.titleList||[]).map(t=>[t.id,(t.statList||[]).map(x=>x.desc)]), w:e.petwing&&e.petwing.wing?[e.petwing.wing.id,e.petwing.wing.enchantLevel||0]:0, it, dae, dn};
 }
 if (typeof module!=='undefined') module.exports=grab;
+
+</script>
+<script>
+// Liest die Charakterdatei der Questlog-App (characters.json). Die App liest per Npcap mit, was das Spiel empfängt, und speichert es auf dem eigenen PC.
+const QS = Object.fromEntries("1:STR,2:DEX,3:INT,4:CON,5:AGI,6:WIS,7:Justice,8:Freedom,9:Illusion,10:Life,11:Time,13:Destruction,14:Death,15:Wisdom,16:Destiny,17:Space,19:FixingDamage,28:AmplifyAllDamage,31:WeaponMax,32:AmplifyWeaponDamage,33:WeaponMin,38:CriticalAddDamage,41:CriticalDamageDefense,44:AmplifyCriticalDamage,47:DecreaseCriticalDamage,50:BossNpcAddDamage,51:BossNpcDefense,52:Defense,56:PvEAddDamage,57:PvEDamageDefense,58:PvPAddDamage,61:PvPDamageDefense,65:PvPAmplifyDamage,69:SealStoneAddDamage,70:DecreaseDamage,74:DecreaseWeaponDamage,76:PvPDecreaseDamage,98:BackAttackDamage,99:BackAttackDefense,100:BackAttackCritical,101:BackAttackCriticalResist,102:AmplifyBackAttack,103:DecreaseBackAttack,104:Accuracy,110:PvEAccuracy,113:PvPAccuracy,116:Evasion,122:PvEEvasion,125:PvPEvasion,128:Critical,132:PvPCritical,133:CriticalResist,136:PvPCriticalResist,146:AdditionalHitRate,147:AdditionalHitResistRate,158:AbnormalAccuracy,159:AbnormalResistance,193:HPMax,194:HPRegen,195:RestHPRegen,196:MaxHPRatio,197:MaxMPRatio,198:MPUseDecrease,199:MPMax,200:MPRegen,201:RestMPRegen,205:MoveSpeed,214:FlySpeed,215:CoolTimeDecrease,218:HpHealRate,220:HpPotionRate,221:HpPotionRegen,235:AmplifyHpHealGet,244:RestSPRegen,255:Block,256:BlockPierce,275:BattleHPRegen,276:BattleMPRegen,282:CombatSpeed,284:DefensePierce,298:FPMax,307:ArmorDefense,312:ArmorEvasion,317:WeaponFixingDamage,318:WeaponAccuracy,379:PvEAmplifyDamage,380:PvEDecreaseDamage,385:-CoolTimeDecrease,386:-MPUseDecrease,425:DamageRatio,426:DefenseRatio,427:AccuracyRatio,428:EvasionRatio,429:CriticalRatio,430:CriticalResistRatio,432:BlockRatio,442:Perfect,443:HardHit,444:Restoration,445:IronWall,446:PerfectResist,447:HardHitResist,448:IgnoreRestoration,449:IgnoreIronWall,520:BossNpcAmplifyDamage,521:BossNpcDecreaseDamage,534:AmplifySealStone,569:PvPBlock,587:FrontAttackDamage,588:FrontAttackDefense,589:AmplifyFrontAttack,590:DecreaseFrontAttack,591:FrontAttackCritical,592:FrontAttackCriticalResist".split(',').map(x=>x.split(':'))); // Stat-Nummern des Spiels
+QS[242]='Stamina';
+const wingOf = id => WINGS.findIndex(w=>w.ids.includes(String(id))), titleOf = id => TITLES.findIndex(t=>t.f.includes(String(id)[0])&&t.id===String(id).slice(1));
+const q100 = {FPMax:1,Stamina:1,RestSPRegen:1};
+function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
+  const num=x=>Number.isFinite(+x)?+x:0, arr=x=>Array.isArray(x)?x:[];
+  return Object.values(j&&j.characters||{}).filter(c=>c&&/^\d{5,25}$/.test(c.id)&&CLS.some(k=>k[0].toLowerCase()===String(c.class).toLowerCase())).map(c=>{
+    const o={img:String(c.id),n:String(c.name).slice(0,40),cls:CLS.find(k=>k[0].toLowerCase()===String(c.class).toLowerCase())[0],s:num(c.server),cp:num(c.combatPower),lv:num(c.level),at:num(c.updatedAt),pets:{},ti:[],wi:{},we:-1,ge:{},st:{},it:[]};
+    for (const x of arr(c.pets)) { const i=PET_ID.indexOf(String(x.pet)); if (i>=0&&x.level>0) o.pets[i]=Math.min(3,num(x.level)); }
+    for (const x of arr(c.ownedTitles)) { const i=titleOf(x); if (i>=0) o.ti.push(i); }
+    for (const x of arr(c.wings)) { const i=wingOf(x.wing); if (i>=0) o.wi[i]=Math.min(10,num(x.level)); }
+    o.we=c.equippedWing?wingOf(c.equippedWing):-1;
+    for (const g of arr(c.genus)) for (const e of arr(g.effects)) { const k=QS[e.option]; if (k&&STAT[k]) o.ge[k]=(o.ge[k]||0)+num(e.value); }
+    for (const x of arr(c.stats)) { const k=QS[x.stat]; if (!k) continue; if (k[0]==='-') o.st[k.slice(1)]=(o.st[k.slice(1)]||0)-num(x.value); else o.st[k]=(o.st[k]||0)+num(x.value)/(q100[k]?100:1); }
+    for (const g of arr(c.gear)) { const soul=new Set(arr(g.soulStats).map(x=>x.stat)), ln=f=>arr(g.stats).filter(x=>soul.has(x.stat)===f&&QS[x.stat]&&STAT[QS[x.stat]]).map(x=>[QS[x.stat],num(x.value)]); o.it.push([String(g.item),num(g.enchant),ln(false),ln(true)]); }
+    return o; }).sort((a,b)=>b.at-a.at);
+}
+// Sammlung und echte Endwerte in einen Build übernehmen. same: Gear im Build und im Spiel sind auf demselben Stand
+function applyQL(S, c, same=true, rest) {
+  S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; S.we=c.we; S.ge={...c.ge}; S.rest={};
+  const used=new Set();
+  if (same) for (const id in S.gear) { const g=S.gear[id], x=g.nid&&c.it.find(x=>x[0]===g.nid&&!used.has(x)), it=x&&findItem(id,g.item,S.cls); if (x) used.add(x); if (!it||it.custom) continue; // dasselbe Teil: Verstärkung und Linien direkt aus dem Spiel
+    g.enh=Math.min(x[1],it.enhMax); g.amp=Math.min(Math.max(0,x[1]-it.enhMax),it.ampMax);
+    const P=pool(id,it), ok=l=>P[l[0]]&&l[1]>=P[l[0]][0]&&l[1]<=P[l[0]][1], sk=g.lines.filter(l=>l&&l[0]==='SKILL').length, own=x[2], f=x[3];
+    if (it.lines&&own.length+sk<=it.lines&&[...own,...f].every(ok)&&own.length) { g.lines=[...own,...Array.from({length:sk},()=>['SKILL',1])]; if (it.fuse&&f.length) { while (g.lines.length<it.lines) g.lines.push(null); g.lines.push(f[0]); g.fuse=true; } } }
+  if (!Object.keys(c.st).length) return S;
+  if (!same) { S.rest={...rest}; if (rest) return S; }
+  const src=totals(S,{src:1}).src; for (const k of [...MAIN,...DEITY]) { const v=(c.st[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0)+(S.attr[k]||0); if (v) S.attr[k]=v; else delete S.attr[k]; }
+  const t=totals(S), conv=new Set(Object.values(CONV).flat());
+  for (const k in c.st) { if (MAIN.includes(k)||DEITY.includes(k)) continue; const d=Math.round(c.st[k]-(t[k]||0)); if (Math.abs(d)>(conv.has(k)?10:0)) S.rest[k]=d; }
+  return S;
+}
 
 </script>
 <script>
@@ -1251,7 +2031,7 @@ const ncDesc = s => { const m=String(s).match(/^(.+?)\s*([+-][\d.,]+\s*%?)$/), k
 const nearStone = (k,v) => { let b=null; (MS[k]||[]).forEach((q,t)=>q&&q.forEach((x,i)=>{ const d=Math.abs(x-v); if (!b||d<b[0]) b=[d,t,i]; })); return b?[k,b[1],b[2]]:null; };
 function fromNC(d, target, pets) { // -> {S, miss:[Texte, die nicht zugeordnet werden konnten]}
   const c=d&&CLS.find(c=>c[2]===d.cls); if (!c) return null;
-  const S=emptyState(c[0]), miss=[], bare=s=>s.replace(/ \(PvP\)| \(PvE\)/,'').toLowerCase(); S.race=+d.race===1?'L':'D'; if (target) S.target={...target}; if (pets) S.pets={...pets};
+  const S=emptyState(c[0]), miss=[], bare=s=>s.replace(/ \(PvP\)| \(PvE\)/,'').toLowerCase(); S.race=+d.race===1?'L':'D'; if (target) S.target={...target}; if (pets) S.pets={...pets}; if (d.w) { const i=wingOf(d.w[0]); if (i>=0) { S.we=i; S.wi[i]=d.w[1]; } }
   for (const x of d.it||[]) {
     if (/^Arcana/.test(x.p)) { const i=ARC_TYPES.findIndex(t=>x.n.startsWith(t[0]+' ')), set=Object.keys(ARC_SETS).find(k=>x.n.endsWith(' '+ARC_SETS[k][0])), g=NC_GRADE[x.g];
       if (i>=0&&set&&ARC_DEITY[i][set]&&ARC_GRADE[g]) S.arc[i]={set:+set,grade:g,enh:Math.min(x.e,ARC_GRADE[g][2])}; else miss.push(x.n); continue; }
@@ -1265,11 +2045,11 @@ function fromNC(d, target, pets) { // -> {S, miss:[Texte, die nicht zugeordnet w
     const ln=a=>[...subs.filter(s=>s[2]===a).map(s=>[s[0],top(s[0],ncVal(s[0],s[1]))]),...sk.filter(z=>z===a).map(()=>['SKILL',1])], own=ln(0).slice(0,it.lines);
     while (ln(1).length&&own.length<it.lines) own.push(null);
     const own0=itemIcon(SLOT[id].type,SLOT[id].pool,c[3],it);
-    S.gear[id]={...(x.i&&x.i!==own0?{ic:x.i}:{}),on:true,item:it.id,enh:x.e,amp:x.a,fuse:it.fuse&&ln(1).length>0,lines:[...own,...(it.fuse?ln(1).slice(0,1):[])],ms:(x.t||[]).slice(0,it.sock).map(([k,v])=>nearStone(k,ncVal(k,v)))};
+    S.gear[id]={...(x.i&&x.i!==own0?{ic:x.i}:{}),...(x.u?{nid:String(x.u)}:{}),on:true,item:it.id,enh:x.e,amp:x.a,fuse:it.fuse&&ln(1).length>0,lines:[...own,...(it.fuse?ln(1).slice(0,1):[])],ms:(x.t||[]).slice(0,it.sock).map(([k,v])=>nearStone(k,ncVal(k,v)))};
   }
   for (const b in d.dae||{}) { if (!DAE_BOARDS.includes(b)) { miss.push(b); continue; } for (const t of d.dae[b]) { const e=ncDesc(t); if (e) (S.dae[b]??={})[e[0]]=e[1]; else miss.push(t); } }
   for (const b in d.dn||{}) if (DAE_BOARDS.includes(b)) { const at={}; nodesOf(S,b).forEach((n,i)=>at[n.r.toString(36)+n.c.toString(36)]=i); setBoard(S,b,(d.dn[b].match(/../g)||[]).map(x=>at[x]).filter(i=>i!==undefined).sort((x,y)=>x-y)); }
-  const ti={}; for (const t of d.ti||[]) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; else miss.push(t); } for (const k in ti) S.extra.push(['Titel',k,ti[k]]);
+  const ti={}; for (const t of d.ti||[]) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; else miss.push(t); } for (const [id,l] of d.to||[]) { const i=titleOf(id); if (i>=0) S.ti[i]=1; else for (const t of l) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; } } for (const k in ti) S.extra.push(['Titel',k,ti[k]]);
   const src=totals(S,{src:1}).src; // Rest zu den angezeigten Punkten: Pantheon, Spezieskenntnis usw.
   if (Object.values(d.st||{}).some(v=>+v)) for (const k of [...MAIN,...DEITY]) { const r=(+(d.st||{})[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0); if (r) S.attr[k]=r; }
   S.who={n:d.n,sv:d.sv,cp:d.cp,r:d.r,s:d.s,id:d.id,g:d.g,img:d.img};
@@ -1311,7 +2091,10 @@ const figure = () => { const w=S.who; return archFigure(S.cls,w&&w.g,w&&w.img?PO
 
 // ---- Auswahl-Listen ----
 const GRP = { main:['Hauptwerte','Primary stats'], deity:['Gottheitswerte','Deity stats'], off:['Angriff','Offense'], def:['Verteidigung','Defense'], pve:['PvE und Boss','PvE and boss'], pvp:['PvP','PvP'], misc:['Sonstiges','Other'] };
-const statOpts = (keys,cur,dis=()=>0) => Object.keys(GRP).map(g=>{ const k=keys.filter(k=>STAT[k][3]===g); return k.length?`<optgroup label="${TR(...GRP[g])}">${k.map(k=>`<option value="${k}"${k===cur?' selected':''}${dis(k)?' disabled':''}>${esc(nm(k))}</option>`).join('')}</optgroup>`:''; }).join('');
+const gainTxt = ([c,d]) => (c>=.5?` · +${nf(Math.round(c))} CP`:'')+(d>5e-5?` · +${nf(d*100,d<.01?2:1)}${ps()} ${TR('Schaden','damage')}`:'');
+const statOpts = (keys,cur,dis=()=>0,val) => { const V=val&&Object.fromEntries(keys.map(k=>[k,val(k)])); return Object.keys(GRP).map(g=>{ const k=keys.filter(k=>STAT[k][3]===g); if (V) k.sort((a,b)=>V[b][0]-V[a][0]||V[b][1]-V[a][1]); return k.length?`<optgroup label="${TR(...GRP[g])}">${k.map(k=>`<option value="${k}"${k===cur?' selected':''}${dis(k)?' disabled':''}>${esc(nm(k))}${V?gainTxt(V[k]):''}</option>`).join('')}</optgroup>`:''; }).join(''); };
+// Was bringt ein Wert an dieser Stelle? kind: 'lines' oder 'ms', i: Nummer der Linie oder des Steins (wird vorher herausgerechnet)
+function slotGain(kind, i) { const g=S.gear[sel], a=[...g[kind]]; a[i]=null; const T={...S,gear:{...S.gear,[sel]:{...g,on:true,[kind]:a}}}, t0=totals(T), c0=cpScore(t0), x0=index(t0,S.target); return (k,v)=>{ const t=totals(T,{add:[[k,v]]}); return [cpScore(t)-c0,x0>0?index(t,S.target)/x0-1:0]; }; }
 const opt = (v,t,cur) => `<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`;
 
 // ---- Ansicht: Ausrüstung ----
@@ -1336,17 +2119,17 @@ function editor() {
     const P=pool(sel,it), n=lines(g,it), keys=Object.keys(P).concat(SHEET[s.pool]&&SHEET[s.pool].SKILL?['SKILL']:[]);
     h += `<div class="sec"><div class="row"><h3 data-t="$bind">${TR('Seelenbindung','Soul Binding')}</h3><div class="row">${it.deity||it.custom?'':`<button data-a="best" data-k="dmg" id="b-dmg" data-t="$bdmg">${TR('Beste für Schaden','Best for damage')}</button><button data-a="best" data-k="cp" id="b-cp" data-t="$bcp">${TR('Beste für CP','Best for CP')}</button>`}${it.custom?'':`<button data-a="max" id="b-max">${TR('Alle 100 %','All 100%')}</button><button data-a="rnd" id="b-rnd">${TR('Zufalls-Roll','Random roll')}</button>`}</div></div>
     ${it.fuse?`<label class="c" data-t="$fuse"><input type="checkbox" id="e-fuse" data-c="fuse"${g.fuse?' checked':''}>${TR('Zusatzlinie durch Seelenfusion','Extra line from Soul Fuse')}</label>`:''}`;
-    for (let i=0;i<n;i++) { const l=g.lines[i], sk=l&&l[0]==='SKILL', r=l&&!sk?P[l[0]]:null;
-      h += `<div class="ln${r?'':' sk'}"><select id="l-${i}"${l?` data-t="${l[0]}"`:''} data-c="ls" data-i="${i}" aria-label="${TR('Linie','Line')} ${i+1}">${opt('',`${TR('Linie','Line')} ${i+1}: ${TR('leer','empty')}`,l?l[0]:'')}${statOpts(keys,l?l[0]:'',k=>k!=='SKILL'&&g.lines.slice(0,n).some((x,j)=>x&&j!==i&&x[0]===k))}</select>
+    for (let i=0;i<n;i++) { const gv=slotGain('lines',i), l=g.lines[i], sk=l&&l[0]==='SKILL', r=l&&!sk?P[l[0]]:null;
+      h += `<div class="ln${r?'':' sk'}"><select id="l-${i}"${l?` data-t="${l[0]}"`:''} data-c="ls" data-i="${i}" aria-label="${TR('Linie','Line')} ${i+1}">${opt('',`${TR('Linie','Line')} ${i+1}: ${TR('leer','empty')}`,l?l[0]:'')}${statOpts(keys,l?l[0]:'',k=>k!=='SKILL'&&g.lines.slice(0,n).some((x,j)=>x&&j!==i&&x[0]===k),it.custom?null:k=>gv(k,k==='SKILL'?1:P[k][1]))}</select>
       ${r?`<input type="range" id="lr-${i}"${it.custom?' disabled':''} data-r="lv" data-i="${i}" min="${r[0]}" max="${r[1]}" value="${l[1]}" aria-label="Wert"><input type="number" id="ln-${i}" data-n="lv" data-i="${i}" step="${pc(l[0])?.01:1}" value="${pc(l[0])?l[1]/100:l[1]}" aria-label="${TR('Wert als Zahl','Value as number')}">`:''}<div class="rd" id="lo-${i}"></div></div>`; }
     h += `</div>`;
   }
   if (it.sock) { h += `<div class="sec"><div class="row"><h3 data-t="$stone">${'wga'.includes(s.type)?TR('Manasteine','Manastones'):TR('Seelensteine','Soulstones')}</h3><button data-a="msall" id="b-ms">${TR('Alle wie Stein 1','Copy stone 1 to all')}</button></div>`;
-    for (let i=0;i<it.sock;i++) { const m=g.ms[i]; h += `<div class="ms"><select id="m-${i}"${m?` data-t="${m[0]}"`:''} data-c="ms" data-i="${i}" aria-label="${TR('Stein','Stone')} ${i+1}">${opt('',`${TR('Stein','Stone')} ${i+1}: ${TR('leer','empty')}`,m?m[0]:'')}${statOpts(Object.keys(MS),m?m[0]:'')}</select><select id="mq-${i}" data-c="mq" data-i="${i}" aria-label="${TR('Größe','Size')}"${m?'':' disabled'}>${m?msOpts(m):''}</select></div>`; }
+    for (let i=0;i<it.sock;i++) { const m=g.ms[i], gv=slotGain('ms',i); h += `<div class="ms"><select id="m-${i}"${m?` data-t="${m[0]}"`:''} data-c="ms" data-i="${i}" aria-label="${TR('Stein','Stone')} ${i+1}">${opt('',`${TR('Stein','Stone')} ${i+1}: ${TR('leer','empty')}`,m?m[0]:'')}${statOpts(Object.keys(MS),m?m[0]:'',undefined,k=>{ const q=m&&MS[k][m[1]]?[m[1],m[2]]:[2,MS[k][2]?2:0]; return gv(k,(MS[k][q[0]]||MS[k].findLast(Boolean))[q[1]]); })}</select><select id="mq-${i}" data-c="mq" data-i="${i}" aria-label="${TR('Größe','Size')}"${m?'':' disabled'}>${m?msOpts(m,gv):''}</select></div>`; }
     h += `</div>`; }
   return h;
 }
-const msOpts = m => [2,1,0].flatMap(t=>MS[m[0]][t]?[2,1,0].map(q=>opt(t+'-'+q,`+${fv(m[0],MS[m[0]][t][q])} · ${TR(...MSG[t])}, ${TR(...MSQ[q])}`,m[1]+'-'+m[2])):[]).join('');
+const msOpts = (m,gv) => [2,1,0].flatMap(t=>MS[m[0]][t]?[2,1,0].map(q=>opt(t+'-'+q,`+${fv(m[0],MS[m[0]][t][q])} · ${TR(...MSG[t])}, ${TR(...MSQ[q])}${gainTxt(gv(m[0],MS[m[0]][t][q]))}`,m[1]+'-'+m[2])):[]).join('');
 function baseText(it,g) { const o={}; const a=(k,v)=>{if(v)o[k]=(o[k]||0)+v}; for (const k in it.main) a(k,it.main[k]);
   if (g.enh) for (const k in it.enh) a(k,Array.isArray(it.enh[k])?it.enh[k][g.enh-1]:rule(it.enh[k],it.enhMax,g.enh)); if (g.amp) for (const k in it.amp) a(k,rule(it.amp[k],it.ampMax,g.amp));
   const w=o.WeaponMax?[`${nm('WeaponFixingDamage')} ${nf(o.WeaponMin)}–${nf(o.WeaponMax)}`]:[]; return esc(w.concat(Object.keys(o).filter(k=>STAT[k]).map(k=>(w.length&&k==='WeaponFixingDamage'?'+ ':'')+nm(k)+' '+fv(k,o[k]))).join(' · ')); }
@@ -1361,10 +2144,10 @@ function vAttr() {
 // ---- Ansicht: Pantheon ----
 function vPan() {
   const A=PAN.filter(p=>p.r==='A'||p.r===S.race), txt=p=>`${pname(p)} · ${Object.entries(p.v).map(([k,v])=>`${nm(k).split(' [')[0]} ${v}`).join(', ')}`, name={L:TR('Koloss','Colossus'),S:TR('Steinstatue','Statue'),F:TR('Gemälde','Artwork')};
-  const sl=i=>{const t=i?i<5?'S':'F':'L', no=i?i<5?' '+i:' '+(i-4):''; return `<div class="q"><label for="n-${i}">${name[t]}${no}</label><select id="n-${i}" data-c="pan" data-i="${i}">${opt('',TR('— leer —','— empty —'),S.pan[i]||'')}${A.filter(p=>p.t===t).map(p=>`<option value="${esc(p.id)}"${p.id===S.pan[i]?' selected':''}${S.pan.includes(p.id)&&p.id!==S.pan[i]?' disabled':''}>${esc(txt(p))}</option>`).join('')}</select></div>`;};
+  const sl=i=>{const t=i?i<5?'S':'F':'L', no=i?i<5?' '+i:' '+(i-4):''; const cur=PAN.find(p=>p.id===S.pan[i]); return `<div class="q pq"><i class="ap${cur?' pg'+cur.g:''}">${cur?panPic(cur):''}</i><label for="n-${i}">${name[t]}${no}</label><select id="n-${i}" data-c="pan" data-i="${i}">${opt('',TR('— leer —','— empty —'),S.pan[i]||'')}${A.filter(p=>p.t===t).map(p=>`<option value="${esc(p.id)}"${p.id===S.pan[i]?' selected':''}${S.pan.includes(p.id)&&p.id!==S.pan[i]?' disabled':''}>${esc(txt(p))}</option>`).join('')}</select></div>`;};
   return `<div class="box"><div class="row" style="justify-content:space-between"><h2>Pantheon</h2><div class="row"><select id="race" data-c="race" style="width:auto" aria-label="${TR('Fraktion','Faction')}">${opt('D',TR('Asmodier','Asmodians'),S.race)}${opt('L','Elyos',S.race)}</select></div></div>
   <div class="tools" style="margin:12px 0 0"><select id="panfoc" aria-label="${TR('Schwerpunkt','Focus')}">${DEITY.map(d=>opt(d,TR('Schwerpunkt: ','Focus: ')+nm(d),'Wisdom')).join('')}</select><button class="p" data-a="panfill" id="panfill">${TR('Beste Stücke einsetzen','Fill with best pieces')}</button><button data-a="panclr" id="panclr">${TR('Leeren','Clear')}</button></div>
-  <div class="grid">${S.pan.map((_,i)=>sl(i)).join('')}</div></div>`;
+  <div class="grid pan">${S.pan.map((_,i)=>sl(i)).join('')}</div>${S.who?`<p class="s" style="margin-top:10px">${TR('Beim geladenen Charakter stecken deine Pantheon-Stücke schon in den Gottheitswerten. NC zeigt nicht, welche es sind. Was du hier einsetzt, kommt also obendrauf.','For a loaded character your Pantheon pieces are already part of the deity stats. NC does not show which ones you use. Anything you place here is added on top.')}</p>`:''}</div>`;
 }
 // ---- Ansicht: Arkana ----
 function vArc() {
@@ -1430,6 +2213,54 @@ function vPets() {
 const petKey = () => S.who?S.who.r+S.who.s:'x'; // Pets gelten für alle Charaktere auf einem Server
 const savePets = () => { const o=store.get('a2kalk.pets')||{}; o[petKey()]=S.pets; store.set('a2kalk.pets',o); };
 const knownPets = (r,sv) => { const o=store.get('a2kalk.pets')||{}; return o[r+sv]||o.x||{}; };
+const panPic = p => { const n=PAN_IMG[p.t+p.n]||PAN_IMG[p.t+p.n.replace('Wrathful ','')]||(p.n==='Torn Forbidden Pages'?'statueS_L_c_SEQ_TornBook_01':''); return n?pic('icon_AD_'+n):''; };
+// ---- Ansicht: Flügel und Titel ----
+let cf='no', cq='', cm=60;
+const raceNo = () => S.race==='L'?'1':'2', titleHere = t => t.f.includes(raceNo())||t.f.includes('3');
+const fxList = fx => fx.map(([k,v])=>`${STAT[k]?nm(k):TR('Max. Angriff','Max Attack')} +${STAT[k]?fv(k,v):nf(v)}`).join(', ');
+const gainOf = (t0,c0,fx,m=1) => { const t={...t0}; for (const [k,v] of fx) t[k]=(t[k]||0)+v*m; return cpScore(t)-c0; };
+function vColl() {
+  const t0=totals(S), c0=cpScore(t0), W=WINGS.map((w,i)=>({w,i,own:i in S.wi,lv:S.wi[i]||0,cp:gainOf(t0,c0,w.ow.map(([k,v,g])=>[k,v]))})), T=TITLES.map((t,i)=>({t,i,own:!!S.ti[i]})).filter(x=>titleHere(x.t)||x.own);
+  for (const x of T) x.cp=gainOf(t0,c0,x.t.fx);
+  const L=T.filter(x=>(cf==='all'||(cf==='own')===x.own)&&(!cq||(x.t.de+' '+x.t.en+' '+fxList(x.t.fx)).toLowerCase().includes(cq.toLowerCase()))).sort((a,b)=>b.cp-a.cp), cats={q:['Quest','Quest','quest'],p:['Wachstum','Progress','progress'],c:['Herausforderung','Challenge','challenge'],e:['Abenteuer','Exploration','exploration'],d:['Dungeon','Dungeon','dungeon'],r:['Gegenstand','Resource','resource']}, pf=t=>t.f.includes(raceNo())?raceNo():t.f[0];
+  const sum={}; for (const [k,v] of titleSum(S)) sum[k]=(sum[k]||0)+v; for (const i in S.wi) for (const [k,v] of wingOwn(i,S.wi[i])) sum[k]=(sum[k]||0)+v; if (WINGS[S.we]) for (const [k,v] of WINGS[S.we].eq) sum[k]=(sum[k]||0)+v;
+  const bestEq=WINGS.map((w,i)=>{ const b={...t0}; if (WINGS[S.we]) for (const [k,v] of WINGS[S.we].eq) b[k]-=v; return [i,gainOf(b,cpScore(b),w.eq),index(b,S.target)>0?(()=>{ const t={...b}; for (const [k,v] of w.eq) t[k]=(t[k]||0)+v; return index(t,S.target)/index(b,S.target)-1; })():0]; }), eqv=Object.fromEntries(bestEq.map(x=>[x[0],x]));
+  const cpTxt=c=>c>=.5?`+${nf(Math.round(c))} CP`:'';
+  return `<div class="pmain"><div><div class="box"><div class="row" style="justify-content:space-between"><h2>${TR('Flügel','Wings')}</h2><span class="s">${Object.keys(S.wi).length} / ${WINGS.length}</span></div><p class="s">${TR('Besitz zählt immer, auch wenn du die Flügel nicht trägst. Angelegt zählt nur ein Paar. Bei einigen wächst ein Wert mit der Verstärkung bis +10.','Owned effects always count, even when you do not wear the wings. Equipped counts for one pair only. On some wings one stat grows with enhancement up to +10.')}</p>
+  <div class="wg">${W.sort((a,b)=>a.own-b.own||eqv[b.i][1]-eqv[a.i][1]).map(({w,i,own,lv,cp})=>`<div class="wi${own?'':' no'}"><i class="ap">${pic(w.ic)}</i><div><b class="g${{u:4,l:3,r:2,c:1}[w.g]}">${esc(TR(w.de,w.en))}</b><small>${TR('Angelegt','Equipped')}: ${esc(fxList(w.eq))} <b class="up">${cpTxt(eqv[i][1])}${eqv[i][2]>1e-4?`, +${nf(eqv[i][2]*100,1)}${ps()} ${TR('Schaden','damage')}`:''}</b></small><small>${TR('Besitz','Owned')}: ${esc(fxList(w.ow))} <b class="up">${cpTxt(cp)}</b></small>
+  <div class="row"><button data-a="wing" data-i="${i}" id="w-${i}" aria-pressed="${own}">${own?TR('Hab ich','Owned'):TR('Fehlt','Missing')}</button><button data-a="wingeq" data-i="${i}" id="we-${i}" aria-pressed="${S.we===i}">${S.we===i?TR('Angelegt','Equipped'):TR('Anlegen','Equip')}</button>${own&&w.ow.some(x=>x[2])?`<select id="wl-${i}" data-c="wl" data-i="${i}" aria-label="${TR('Stufe','Level')}">${Array.from({length:11},(_,n)=>opt(n,'+'+n,lv)).join('')}</select>`:''}</div></div></div>`).join('')}</div></div>
+  <div class="box"><div class="row" style="justify-content:space-between"><h2>${TR('Titel','Titles')}</h2><span class="s">${T.filter(x=>x.own).length} / ${T.length} ${TR('mit Werten','with stats')}</span></div><p class="s">${TR('Jeder Titel, den du besitzt, gibt dauerhaft Werte. Die drei angelegten kommen beim Laden automatisch dazu.','Every title you own gives permanent stats. Your three equipped titles are added automatically when you load your character.')}</p>
+  <div class="tools" style="margin-top:8px"><input type="text" id="cq" data-q="c" value="${esc(cq)}" placeholder="${TR('Titel oder Wert suchen','Search title or stat')}" aria-label="${TR('Titel suchen','Search titles')}" style="flex:1 1 170px;width:auto"><select id="cf" data-c="cf" aria-label="${TR('Anzeigen','Show')}">${opt('no',TR('Nur fehlende','Missing only'),cf)}${opt('own',TR('Die ich habe','Owned'),cf)}${opt('all',TR('Alle','All'),cf)}</select><button data-a="tiall" id="tiall">${TR('Alle hab ich','Own all')}</button><button data-a="tinone" id="tinone">${TR('Zurücksetzen','Reset')}</button></div>
+  <div class="tl">${L.slice(0,cm).map(({t,i,own,cp})=>`<div><button data-a="title" data-i="${i}" id="ti-${i}" aria-pressed="${own}" aria-label="${esc(TR(t.de,t.en))}: ${own?TR('hab ich','owned'):TR('fehlt','missing')}">${own?'✓':'+'}</button><span><b>${esc(TR(t.de,t.en))}</b><small>${TR(...cats[t.c])}, ${esc(fxList(t.fx))}</small></span><b class="up">${cpTxt(cp)}</b><a href="https://aion2data.com/titles/${cats[t.c][2]}#t${pf(t)}${t.id}" target="_blank" rel="noopener">${TR('Woher?','How?')}</a></div>`).join('')||`<p>${TR('Hier ist nichts dabei.','Nothing here.')}</p>`}</div>${L.length>cm?`<button data-a="timore" id="timore" style="margin-top:8px">${TR(`Weitere zeigen (${L.length-cm})`,`Show more (${L.length-cm})`)}</button>`:''}</div></div>
+  <div><div class="box"><h2>${TR('Automatisch aus dem Spiel','Automatic from the game')}</h2><p class="s">${TR('NC zeigt deine Sammlung nicht. Mit der Questlog-App kommt alles von selbst: Pets, Flügel, Titel, Spezieskenntnis und deine echten Endwerte.','NC does not show your collection. With the Questlog app everything comes in by itself: pets, wings, titles, Genus Insight and your real final stats.')}</p><div class="row" style="margin-top:8px"><button class="p" data-a="liveopen" id="lv-open">${TR('Mit dem Spiel verbinden','Connect to the game')}</button></div>${S.who&&S.who.q?`<p class="s" style="margin-top:8px">${TR('Stand','Updated')}: ${new Date(S.who.q).toLocaleString(loc())}</p>`:''}</div>
+  <div class="box"><h2>${TR('Das bringt dir beides','What both give you')}</h2>${Object.entries(sum).filter(([k,v])=>STAT[k]&&v).sort((a,b)=>Object.keys(STAT).indexOf(a[0])-Object.keys(STAT).indexOf(b[0])).map(([k,v])=>`<p class="rr" data-t="${k}"><span>${esc(nm(k))}</span><b>+${fv(k,v)}</b></p>`).join('')||`<p class="s">${TR('Noch nichts markiert.','Nothing marked yet.')}</p>`}</div>
+  ${Object.keys(S.ge).length?`<div class="box"><h2>${TR('Spezieskenntnis','Genus Insight')}</h2>${Object.entries(S.ge).map(([k,v])=>`<p class="rr" data-t="${k}"><span>${esc(nm(k))}</span><b>+${fv(k,v)}</b></p>`).join('')}</div>`:''}
+  ${Object.keys(S.rest).length?`<div class="box"><div class="row" style="justify-content:space-between"><h2>${TR('Rest aus dem Spiel','Rest from the game')}</h2><button data-a="restclr" id="restclr">${TR('Entfernen','Remove')}</button></div><p class="s">${TR('Schrank, Monolith, passive Fertigkeiten und Buffs, die beim Auslesen aktiv waren. So stimmen alle Werte mit dem Spiel überein.','Closet, Monolith, passive skills and buffs that were active when the data was read. This makes every stat match the game.')}</p>${Object.entries(S.rest).filter(([k])=>STAT[k]).map(([k,v])=>`<p class="rr" data-t="${k}"><span>${esc(nm(k))}</span><b>${v>0?'+':'−'}${fv(k,Math.abs(v))}</b></p>`).join('')}</div>`:''}</div></div>`;
+}
+// ---- Sammlung merken und mit dem Spiel abgleichen ----
+const know = f => { const a=S.who?cpS(S):0; f(); if (S.who) S.who.b+=cpS(S)-a; }; // schon Vorhandenes eintragen: steckt in der echten Kampfkraft bereits drin
+const colls = () => store.get('a2kalk.coll')||{};
+function saveColl() { if (!S.who||!S.who.img) return; const o=colls(), c=o[S.who.img]; o[S.who.img]=c&&c.st?{...c,ti:Object.keys(S.ti).map(Number),wi:S.wi,we:S.we}:{man:1,ti:Object.keys(S.ti).map(Number),wi:S.wi,we:S.we}; store.set('a2kalk.coll',o); }
+function withColl(T) { const o=colls(), c=T.who&&o[T.who.img]; if (!c) return T;
+  if (c.st) { const same=!T.who.cp||Math.abs(c.cp/T.who.cp-1)<.02; applyQL(T,c,same,c.rest); if (same) { c.rest=T.rest; store.set('a2kalk.coll',o); } T.who.q=c.at; if (c.pw&&c.at>=Date.now()-36e5) T.who.cp=c.pw; }
+  else { for (const i of c.ti) if (TITLES[i]) T.ti[i]=1; T.wi={...c.wi,...T.wi}; if (T.we<0) T.we=c.we; }
+  T=clean(T); T.who.b=cpS(T); return T; }
+// Daten aus Questlog (und, wenn vorhanden, die Kampfkraft aus Shugo) aufnehmen
+function ingest(j) { const L=parseQL(j.q||j), o=colls(); for (const c of L) { const pw=j.p&&+j.p[c.n]; if (pw>0) c.pw=pw; if (o[c.img]&&o[c.img].rest) c.rest=o[c.img].rest; o[c.img]=c; } if (L.length) store.set('a2kalk.coll',o); return L; }
+let nextNC=0;
+async function loadQL(c, quiet) {
+  const w=S.who, ids=new Set(c.it.map(x=>x[0])), sameGear=w&&w.img===c.img&&Object.values(S.gear).every(g=>!g.nid||ids.has(g.nid));
+  if (sameGear||w&&w.img===c.img&&Date.now()<nextNC) { push(); applyQL(S,c,true); S.who.cp=c.pw||c.cp; S.who.q=c.at; S=clean(S); S.who.b=cpS(S); const o=colls(); if (o[c.img]) { o[c.img].rest=S.rest; store.set('a2kalk.coll',o); } savePets(); if (!quiet) say(TR(`${c.n}: Werte aus dem Spiel übernommen`,`${c.n}: stats taken from the game`)); return paint(); }
+  nextNC=Date.now()+9e4;
+  await ask(async()=>{ for (const r of [w&&w.s===c.s?w.r:region,...REG.map(x=>x[0])].filter((x,i,a)=>a.indexOf(x)===i)) { const h=(await nc({op:'search',region:r,name:c.n})).find(h=>h.img===c.img); if (h) return useNC(await nc({op:'char',region:h.r,server:h.s,id:h.id})); } say(TR('NC findet diesen Charakter nicht','NC cannot find this character')); });
+}
+// Live: aion2-live.cmd liefert die Dateien der Apps unter dieser Adresse, nur für diese Seite
+const LIVE = window.A2_LIVE??'http://localhost:47811/'; let live={on:false,ok:false,m:'',pend:null,L:[]}, liveT;
+async function tick() { clearTimeout(liveT); if (!live.on) return; const was=live.ok; try { const r=await fetch(LIVE+'?t='+encodeURIComponent(live.m),{signal:AbortSignal.timeout(4000),cache:'no-store'}), j=await r.json(); live.ok=true; if (j.q&&j.m!==live.m) { live.m=j.m; onLive(j); } } catch { live.ok=false; } if (was!==live.ok) paintHead(); liveT=setTimeout(tick,document.hidden?15000:3000); }
+function onLive(j) { const old=new Map(live.L.map(c=>[c.img,c])), L=live.L=ingest(j); if (!L.length) return; const w=S.who, cur=w&&L.find(c=>c.img===w.img), c=!cur||L[0].at>(old.get(L[0].img)||L[0]).at?L[0]:cur, key=c=>JSON.stringify([c.cp,c.pw,c.st,c.it,c.ti.length,c.wi,c.we,c.pets]);
+  if (w&&w.img===c.img&&old.has(c.img)&&key(old.get(c.img))===key(c)) return;
+  if (w&&Math.abs(cpS(S)-w.b)>.5) { live.pend=c; return paintHead(); } // eigene Versuche nicht überschreiben
+  live.pend=null; loadQL(c,w&&w.cp===(c.pw||c.cp)); }
 // ---- Ansicht: Weitere Werte ----
 const SK = Object.keys(SRC);
 function vExtra() {
@@ -1453,9 +2284,9 @@ function vOpt() {
     if (JSON.stringify(S.pan)!==JSON.stringify(found.pan)) ch.push(['Pantheon',TR('neu besetzt','refilled')]); if (JSON.stringify(S.dae)!==JSON.stringify(found.dae)) ch.push(['Daevanion',TR('alle Bretter voll','all boards complete')]);
     res=ch.length?`<div class="res"><p><b class="num">${nf(Math.round(a))} → ${nf(Math.round(b))}</b> <b class="up">+${nf((b/Math.max(1,a)-1)*100,1)}${ps()}</b></p><button class="p" data-a="optuse" id="optuse">${TR('Übernehmen','Apply')}</button><button data-a="optno" id="optno">${TR('Verwerfen','Discard')}</button></div><div class="scroll"><table class="chg"><tbody>${ch.map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`).join('')}</tbody></table></div>`:`<p style="margin-top:10px">${TR('Mit dieser Auswahl geht es nicht besser, dein Build ist hier schon am Maximum.','Nothing better with this selection, your build is already at the maximum here.')}</p>`; }
   if (!on.length) return `<div class="box"><h2>${TR('Noch keine Ausrüstung','No gear yet')}</h2><p>${TR('Lade oben deinen Charakter oder lege unter „Ausrüstung“ ein Set an. Dann siehst du hier, was dein Gear am meisten verbessert.','Load your character at the top or equip a set under “Gear”. Then you will see here what improves your gear the most.')}</p></div>`;
-  const btn=x=>`<button data-a="step" data-i="${steps.indexOf(x)}" id="st-${steps.indexOf(x)}">${TR('Übernehmen','Apply')}</button>`, plus=x=>`<span class="num up" data-t="$gain">+${nf(x.d*100,x.d<.1?2:1)}${ps()}</span>`, row=(x,pre)=>`<li>${plus(x)}<span>${typeof pre==='string'?`<b>${esc(pre)}</b>`:''}${esc(x.text)}${x.hint?` <small>(${esc(x.hint)})</small>`:''}</span>${btn(x)}</li>`;
+  const btn=x=>`<button data-a="step" data-i="${steps.indexOf(x)}" id="st-${steps.indexOf(x)}">${TR('Übernehmen','Apply')}</button>`, b0=goal==='cp'?cpS(S):0, plus=x=>`<span class="num up" data-t="$gain">${goal==='cp'?`+${nf(Math.round(x.d*b0))} CP`:`+${nf(x.d*100,x.d<.1?2:1)}${ps()}`}</span>`, row=(x,pre)=>`<li>${plus(x)}<span>${typeof pre==='string'?`<b>${esc(pre)}</b>`:''}${esc(x.text)}${x.hint?` <small>(${esc(x.hint)})</small>`:''}</span>${btn(x)}</li>`;
   const parts=on.map(([id,g,it])=>({id,g,it,q:gradeOf(S,id),st:steps.filter(x=>x.id===id).sort((a,b)=>a.ms-b.ms)})).sort((a,b)=>{ const v=p=>p.st[0]?(p.st[0].ms?0:1)+p.st[0].d:-1; return v(b)-v(a); }), rest=steps.filter(x=>!x.id);
-  return `<div class="box"><div class="row" style="justify-content:space-between"><h2>${TR('Was bringt dir jetzt am meisten?','What helps you most right now?')}</h2><select id="ogoal" data-c="goal" style="width:auto" aria-label="${TR('Ziel','Goal')}">${opt('dmg',TR('Mehr Schaden','More damage'),goal)}${opt('cp',TR('Mehr Roll-CP','More Roll CP'),goal)}</select></div>
+  return `<div class="box"><div class="row" style="justify-content:space-between"><h2>${TR('Was bringt dir jetzt am meisten?','What helps you most right now?')}</h2><select id="ogoal" data-c="goal" style="width:auto" aria-label="${TR('Ziel','Goal')}">${opt('dmg',TR('Mehr Schaden','More damage'),goal)}${opt('cp',TR('Mehr Kampfkraft','More Combat Power'),goal)}</select></div>
   <ol class="top">${steps.filter(x=>!x.ms).slice(0,3).map(x=>`<li>${plus(x)}<b>${esc(x.where)}</b><span>${esc(x.text)}</span>${x.hint?`<small>${esc(x.hint)}</small>`:''}${btn(x)}</li>`).join('')}</ol>${steps.length?'':`<p>${TR('Für dieses Ziel ist alles am Maximum.','Everything is at its maximum for this goal.')}</p>`}</div>
   <div class="box"><h2>${TR('Deine Teile im Einzelnen','Your pieces in detail')}</h2><p class="s">${TR('Die Note bewertet die Seelenbindung: 100 % wäre das bestmögliche Ergebnis auf genau diesem Teil. Das Plus gilt je Schritt, gerechnet von deinem jetzigen Build aus.','The grade rates the soul binding: 100% would be the best possible result on this exact piece. Gains are per step, measured from your current build.')}</p>
   ${parts.map(p=>`<details class="part" data-o="${p.id}"${openP.has(p.id)?' open':''}><summary><span class="gr gr${p.q?p.q.g[0]:'x'}"${p.q?` data-t="$grade" data-g="${p.id}"`:''}>${p.q?p.q.g:'–'}</span><span><b>${esc(iname(p.it))}</b> <small>${sn(SLOT[p.id])}, ${TR('Stufe','level')} ${p.it.il}, +${p.g.enh}${p.q&&!p.it.custom?`, ${nf(p.q.p*100)}${ps()}`:''}</small></span><span class="nx">${p.st[0]?`${plus(p.st[0])} <small>${esc(p.st[0].text)}</small>`:`<small>${TR('nichts mehr zu holen','nothing left to gain')}</small>`}</span></summary>${p.st.length?`<ul>${p.st.map(row).join('')}</ul>`:''}</details>`).join('')}</div>
@@ -1478,12 +2309,13 @@ function vCmp() {
 const FIN = [['atk','Angriffskraft','Attack'],['def','Verteidigung','Defense'],['acc','Präzision','Accuracy'],['crit','Krit. Treffer','Critical Hit'],['hp','LP','HP'],['mp','MP (ca.)','MP (approx.)'],['cs','Kampftempo','Combat Speed',1],['ms','Bewegung','Move Speed',1],['eva','Ausweichen','Evasion'],['cres','Krit.-Widerst.','Crit Resist'],['block','Block','Block']];
 const HIDE = new Set(['WeaponMin','WeaponMax']);
 function paintStats() {
-  const {t,src}=totals(S,{src:1}), f=finals(t), R=ref&&totals(ref), rf=R&&finals(R), ix=index(t,S.target), ri=R&&index(R,S.target), cp=gearCP(S), il=avgIL(S);
+  const {t,src}=totals(S,{src:1}), f=finals(t), R=ref&&totals(ref), rf=R&&finals(R), ix=index(t,S.target), ri=R&&index(R,S.target), cp=gearCP(S), il=avgIL(S), ec=estCP(S);
   const pct=R&&ri?` <span class="${ix>=ri?'up':'dn'}" style="font-size:18px">${ix>=ri?'+':'−'}${nf(Math.abs(ix/ri-1)*100,1)}${ps()}</span>`:'', p1=v=>nf(v/100,1)+ps();
-  $('sum').innerHTML=`<span data-t="$index">${TR('Schaden','Damage')} <b>${nf(Math.round(ix))}</b>${pct.replace('18px','15px')}</span><span data-t="$rollcp">Roll-CP <b>${nf(cp)}</b></span><span data-t="$atk">${TR('Angriff','Attack')} <b>${nf(f.atk)}</b></span><span data-t="$hp">${TR('LP','HP')} <b>${nf(f.hp)}</b></span><span data-t="CombatSpeed">${TR('Tempo','Speed')} <b>${p1(f.cs)}</b></span>`;
+  if ($('figcp')&&ec) $('figcp').textContent=`${TR('Kampfkraft','Combat Power')} ${nf(ec)}`;
+  $('sum').innerHTML=`${ec?`<span data-t="$cp">${TR('Kampfkraft','Power')} <b>${nf(ec)}</b>${Math.abs(ec-S.who.cp)>=1?` <span class="${ec>S.who.cp?'up':'dn'}">${ec>S.who.cp?'+':'−'}${nf(Math.abs(ec-S.who.cp))}</span>`:''}</span>`:''}<span data-t="$index">${TR('Schaden','Damage')} <b>${nf(Math.round(ix))}</b>${pct.replace('18px','15px')}</span><span data-t="$rollcp">Roll-CP <b>${nf(cp)}</b></span><span data-t="$atk">${TR('Angriff','Attack')} <b>${nf(f.atk)}</b></span><span data-t="$hp">${TR('LP','HP')} <b>${nf(f.hp)}</b></span><span data-t="CombatSpeed">${TR('Tempo','Speed')} <b>${p1(f.cs)}</b></span>`;
   const g=S.target, groups=Object.keys(GRP).map(G=>{ const ks=Object.keys(STAT).filter(k=>STAT[k][3]===G&&k!=='SKILL'&&(t[k]||R&&R[k])); if (!ks.length) return '';
     return `<h3>${TR(...GRP[G])}</h3>`+ks.map(k=>`<details data-k="${k}"${open.has(k)?' open':''}><summary data-t="${k}"><span>${esc(nm(k))}</span><b>${fv(k,t[k]||0)}${R?diff(t[k]||0,R[k]||0,v=>fv(k,v)):''}</b></summary><p class="ti">${esc(TR(...TIP[k]))}</p>${merge(src[k]||[]).map(([l,v])=>`<p><span>${esc(l)}</span><span>${fv(k,v)}</span></p>`).join('')}</details>`).join(''); }).join('');
-  $('stats').innerHTML=`<p class="s hint">${TR('Maus drauf oder antippen: was der Wert macht und wie er berechnet wird.','Hover or tap a stat to see what it does and how it is calculated.')}</p><div class="big"><div data-t="$index" tabindex="0"><small>${TR('Schadensindex','Damage index')}</small><b>${nf(Math.round(ix))}${pct}</b></div><div data-t="$rollcp" tabindex="0"><small>${TR('Roll-CP (Bindung)','Roll CP (binding)')}</small><b>${nf(cp)}</b></div><div data-t="$il" tabindex="0"><small>${TR('Ø Gegenst.-Stufe','Avg. item level')}</small><b>${nf(il,1)}</b></div>${S.who?`<div style="grid-column:1/-1" data-t="$cp" tabindex="0"><small>${TR('Kampfkraft im Spiel (beim Import)','In-game Combat Power (at import)')}</small><b>${S.who.cp?nf(S.who.cp):TR('von NC nicht geliefert','not provided by NC')}</b></div>`:''}</div>
+  $('stats').innerHTML=`<p class="s hint">${TR('Maus drauf oder antippen: was der Wert macht und wie er berechnet wird.','Hover or tap a stat to see what it does and how it is calculated.')}</p><div class="big">${S.who?`<div data-t="$cp" tabindex="0" class="bcp"><small>${TR('Kampfkraft','Combat Power')}</small><b>${ec?nf(ec)+(Math.abs(ec-S.who.cp)>=1?` <span class="${ec>S.who.cp?'up':'dn'}" style="font-size:17px">${ec>S.who.cp?'+':'−'}${nf(Math.abs(ec-S.who.cp))}</span>`:''):TR('von NC nicht geliefert','not provided by NC')}</b>${ec&&Math.abs(ec-S.who.cp)>=1?`<small>${TR('im Spiel','in game')} ${nf(S.who.cp)}</small>`:''}</div>`:il?`<div data-t="$cpe" tabindex="0" class="bcp"><small>${TR('Kampfkraft, grob geschätzt','Combat Power, rough estimate')}</small><b>${TR('ca.','approx.')} ${nf(Math.round(cpS(S)/500)*500)}</b></div>`:''}<div data-t="$index" tabindex="0" class="bcp"><small>${TR('Schadensindex','Damage index')}</small><b>${nf(Math.round(ix))}${pct}</b></div><div data-t="$rollcp" tabindex="0"><small>${TR('Roll-CP (Bindung)','Roll CP (binding)')}</small><b>${nf(cp)}</b></div><div data-t="$il" tabindex="0"><small>${TR('Ø Gegenst.-Stufe','Avg. item level')}</small><b>${nf(il,1)}</b></div></div>
   <div class="two" style="margin:0 0 10px"><select id="g-mode" data-t="$target" data-c="mode" aria-label="${TR('Ziel','Target')}">${opt('boss',TR('Ziel: Boss','Target: boss'),g.mode)}${opt('mob',TR('Ziel: Monster','Target: mobs'),g.mode)}${opt('pvp',TR('Ziel: Spieler','Target: players'),g.mode)}</select><select id="g-pos" data-t="$pos" data-c="pos" aria-label="Position">${opt('side',TR('seitlich','from the side'),g.pos)}${opt('back',TR('von hinten','from behind'),g.pos)}${opt('front',TR('frontal','from the front'),g.pos)}</select></div>
   <label class="c s" data-t="$crit" for="g-crit" style="margin-bottom:8px"><span style="flex:1">${TR('Krit-Chance in % (Global-Cap 50)','Crit chance in % (Global cap 50)')}</span><input type="number" id="g-crit" data-n="crit" min="0" max="50" value="${g.crit}" style="width:80px"></label>
   <div class="fin">${FIN.map(([k,d,e,p])=>`<div data-t="${FTIP[k]}" tabindex="0"><span>${TR(d,e)}</span><b>${p?p1(f[k]):nf(f[k])}${R?diff(f[k],rf[k],p?p1:nf):''}</b></div>`).join('')}</div>${groups}`;
@@ -1493,10 +2325,11 @@ const FTIP = {atk:'$atk',def:'$def',acc:'$acc',crit:'$fcrit',hp:'$hp',mp:'$mp',c
 function tipHtml(k, el) {
   const t=totals(S), g=x=>t[x]||0, f=finals(t), x=v=>nf(v,3), sum=(...a)=>`<p class="fx">${a.join('')}</p>`, row=(l,v)=>`<p class="rr"><span>${l}</span><b>${v}</b></p>`, ix=index(t,S.target);
   const form=(parts,ratio,res)=>sum(`(${parts.filter(p=>p[1]).map(p=>`${esc(p[0])} ${nf(p[1],p[1]%1?1:0)}`).join(' + ')||0}) × (1 + ${nf(g(ratio)/100,2)}${ps()}) = <b>${nf(res)}</b>`), pt=(...a)=>a.map(k=>[nm(k),g(k)]);
-  let head=STAT[k]?nm(k):({$index:TR('Schadensindex','Damage index'),$rollcp:TR('Roll-CP','Roll CP'),$il:TR('Gegenstandsstufe','Item level'),$cp:TR('Kampfkraft','Combat Power'),$target:TR('Ziel','Target'),$pos:'Position',$crit:TR('Krit-Chance','Crit chance'),$grade:TR('Note','Grade'),$enh:TR('Verstärkung','Enhancement'),$amp:TR('Zenit-Verstärkung','Amplified Enhancement'),$bind:TR('Seelenbindung','Soul Binding'),$fuse:TR('Seelenfusion','Soul Fuse'),$stone:TR('Steine','Stones'),$bdmg:TR('Beste für Schaden','Best for damage'),$bcp:TR('Beste für CP','Best for CP'),$roll:'Roll',$lcp:'CP',$ldmg:TR('Schaden','Damage'),$gain:TR('Gewinn','Gain'),$pcp:TR('Kampfkraft der Pets','Pet Combat Power')}[k]||TR(...FIN.find(a=>FTIP[a[0]]===k).slice(1,3))), more='';
+  let head=STAT[k]?nm(k):({$index:TR('Schadensindex','Damage index'),$rollcp:TR('Roll-CP','Roll CP'),$il:TR('Gegenstandsstufe','Item level'),$cp:TR('Kampfkraft','Combat Power'),$cpe:TR('Kampfkraft, geschätzt','Combat Power, estimated'),$live:'Live',$target:TR('Ziel','Target'),$pos:'Position',$crit:TR('Krit-Chance','Crit chance'),$grade:TR('Note','Grade'),$enh:TR('Verstärkung','Enhancement'),$amp:TR('Zenit-Verstärkung','Amplified Enhancement'),$bind:TR('Seelenbindung','Soul Binding'),$fuse:TR('Seelenfusion','Soul Fuse'),$stone:TR('Steine','Stones'),$bdmg:TR('Beste für Schaden','Best for damage'),$bcp:TR('Beste für CP','Best for CP'),$roll:'Roll',$lcp:'CP',$ldmg:TR('Schaden','Damage'),$gain:TR('Gewinn','Gain'),$pcp:TR('Kampfkraft der Pets','Pet Combat Power')}[k]||TR(...FIN.find(a=>FTIP[a[0]]===k).slice(1,3))), more='';
   if (k==='$index') { const p=[]; index(t,S.target,p); const n=[TR('Grundschaden je Treffer','Base damage per hit'),TR('Schadensverstärkung','Damage Boost'),TR('Krit','Crit'),TR('Wucht','Double Chance'),'Position',TR('Kampftempo','Combat Speed')];
     more=p.map((v,i)=>i&&v===1?'':row(n[i],i?'× '+x(v):nf(Math.round(v)))).join('')+row(TR('Schadensindex','Damage index'),'= '+nf(Math.round(ix)))+`<p class="s">${TR('Im Grundschaden stecken Waffe, Perfektion, Mehrfachtreffer, Angriffskraft und feste Zusatzwerte. Formel nach Kanon’s Aion 2 Bible.','Base damage contains weapon, Perfect, Multi-Hit, Attack and flat bonuses. Formula based on Kanon’s Aion 2 Bible.')}</p>`; }
   else if (k==='$grade') { const q=gradeOf(S,el.dataset.g); if (q) { head+=' '+q.g; more=S.gear[el.dataset.g].item[0]==='~'?'':row(TR('Dieses Teil','This piece'),nf(q.p*100)+ps()); } }
+  else if (k==='$cp'&&S.who&&S.who.cp) more=row(TR('Aus dem Spiel','From the game'),nf(S.who.cp))+row(TR('Deine Änderungen','Your changes'),(estCP(S)<S.who.cp?'−':'+')+nf(Math.abs(estCP(S)-S.who.cp)));
   else if (k==='$atk') more=form([[TR('Waffe im Schnitt','Weapon average'),(g('WeaponMin')+g('WeaponMax'))/2],...pt('WeaponFixingDamage','FixingDamage')],'DamageRatio',f.atk);
   else if (k==='$def') more=form(pt('ArmorDefense','Defense'),'DefenseRatio',f.def); else if (k==='$acc') more=form(pt('WeaponAccuracy','Accuracy'),'AccuracyRatio',f.acc);
   else if (k==='$fcrit') more=form(pt('Critical'),'CriticalRatio',f.crit); else if (k==='$hp') more=form(pt('HPMax'),'MaxHPRatio',f.hp); else if (k==='$mp') more=form(pt('MPMax'),'MaxMPRatio',f.mp);
@@ -1507,7 +2340,8 @@ function tipHtml(k, el) {
     if (cap) more+=`<p class="s">${full?TR('Maximum erreicht: ','Maximum reached: '):TR('Maximum: ','Maximum: ')}${fv(k,cap)}</p>`;
     if (!full&&ix>0) { const st=pc(k)?100:10, gain=tg=>index(totals(S,{add:[[k,st]]}),tg)/index(t,tg)-1, d=gain(S.target);
       if (d>1e-7) more+=row(`+${pc(k)?nf(1)+ps():TR('10 Punkte','10 points')}`,`<span class="up">+${nf(d*100,2)}${ps()} ${TR('Schaden','damage')}</span>`);
-      else if (grp==='off'||grp==='pve'||grp==='pvp') more+=`<p class="s">${['boss','pvp'].some(m=>['side','back','front'].some(p=>gain({mode:m,pos:p,crit:50})>1e-7))?TR('Zählt bei deinem gewählten Ziel nicht in den Schadensindex.','Does not count towards the damage index for your chosen target.'):TR('Der Schadensindex berücksichtigt diesen Wert nicht.','The damage index does not include this stat.')}</p>`; } }
+      { const c=cpScore(totals(S,{add:[[k,st]]}))-cpScore(t); if (c>=.5) more+=row(`+${pc(k)?nf(1)+ps():TR('10 Punkte','10 points')}`,`<span class="up">+${nf(Math.round(c))} CP</span>`); }
+      if (d<=1e-7&&(grp==='off'||grp==='pve'||grp==='pvp')) more+=`<p class="s">${['boss','pvp'].some(m=>['side','back','front'].some(p=>gain({mode:m,pos:p,crit:50})>1e-7))?TR('Zählt bei deinem gewählten Ziel nicht in den Schadensindex.','Does not count towards the damage index for your chosen target.'):TR('Der Schadensindex berücksichtigt diesen Wert nicht.','The damage index does not include this stat.')}</p>`; } }
   return `<b class="th">${esc(head)}</b><p>${esc(TR(...TIP[k]))}</p>${more}`;
 }
 let tipEl=null, tipT;
@@ -1526,14 +2360,14 @@ new MutationObserver(()=>{ if (tipEl&&!tipEl.isConnected) hideTip(); }).observe(
 const merge = a => { const m={}; for (const [l,v] of a) m[l]=(m[l]||0)+v; return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
 function paintLines() { // CP und Schadensanteil je Linie
   if (tab!=='gear') return; const g=S.gear[sel], it=g&&findItem(sel,g.item,S.cls); if (!it||!it.lines) return;
-  const full=index(totals(S),S.target), P=pool(sel,it);
+  const P=pool(sel,it);
   for (let i=0;i<lines(g,it);i++) { const o=$('lo-'+i), l=g.lines[i]; if (!o) continue; if (!l) { o.textContent=''; continue; }
-    const cp=lineCP(sel,it,l[0],l[1],g.enh), d=g.on?full/index(totals(S,{skip:[sel,i]}),S.target)-1:0, r=P[l[0]];
-    o.innerHTML=`${r&&!it.custom?`<span data-t="$roll">Roll <b>${r[1]>r[0]?Math.round((l[1]-r[0])/(r[1]-r[0])*100):100}${ps()}</b> ${TR('von','from')} ${fv(l[0],r[0])} ${TR('bis','to')} ${fv(l[0],r[1])}</span>`:''}${cp!=null?`<span data-t="$lcp">CP <b>${nf(Math.round(cp))}</b></span>`:''}${d>1e-6?`<span data-t="$ldmg">${TR('Schaden','Damage')} <b class="up">+${nf(d*100,2)}${ps()}</b></span>`:''}`; }
+    const [cp,d]=slotGain('lines',i)(l[0],l[1]), r=P[l[0]];
+    o.innerHTML=`${r&&!it.custom?`<span data-t="$roll">Roll <b>${r[1]>r[0]?Math.round((l[1]-r[0])/(r[1]-r[0])*100):100}${ps()}</b> ${TR('von','from')} ${fv(l[0],r[0])} ${TR('bis','to')} ${fv(l[0],r[1])}</span>`:''}${cp>=.5?`<span data-t="$lcp">CP <b>+${nf(Math.round(cp))}</b></span>`:''}${d>1e-6?`<span data-t="$ldmg">${TR('Schaden','Damage')} <b class="up">+${nf(d*100,2)}${ps()}</b></span>`:''}`; }
 }
 
 // ---- Zeichnen ----
-const TABS = [['gear','Ausrüstung',vGear,'Gear'],['optimizer','Upgrades und Optimizer',vOpt,'Upgrades and optimizer'],['werte','Haupt- und Gottheitswerte',vAttr,'Primary and deity stats'],['pantheon','Pantheon',vPan,'Pantheon'],['arkana','Arkana',vArc,'Arcana'],['daevanion','Daevanion',vDae,'Daevanion'],['pets','Pets',vPets,'Pets'],['weitere','Weitere Werte',vExtra,'More stats'],['vergleich','Vergleich und Discord',vCmp,'Compare and Discord']];
+const TABS = [['gear','Ausrüstung',vGear,'Gear'],['optimizer','Upgrades und Optimizer',vOpt,'Upgrades and optimizer'],['werte','Haupt- und Gottheitswerte',vAttr,'Primary and deity stats'],['pantheon','Pantheon',vPan,'Pantheon'],['arkana','Arkana',vArc,'Arcana'],['daevanion','Daevanion',vDae,'Daevanion'],['pets','Pets',vPets,'Pets'],['sammlung','Flügel und Titel',vColl,'Wings and titles'],['weitere','Weitere Werte',vExtra,'More stats'],['vergleich','Vergleich und Discord',vCmp,'Compare and Discord']];
 function paint() {
   const id=document.activeElement&&document.activeElement.id;
   $('cls').innerHTML=CLS.map(c=>`<button data-a="cls" data-k="${c[0]}" id="k-${c[0]}" aria-pressed="${c[0]===S.cls}">${ico(WI[c[3]])}${cname(c[0])}</button>`).join('');
@@ -1556,7 +2390,7 @@ const J=async p=>{const r=await fetch(p);if(!r.ok)throw Error(r.status);return r
 try{const d=await grab(J,new URLSearchParams(location.search).get('region')||'eu',m[1],m[2]),z=new Uint8Array(await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
 let b='';for(const x of z)b+=String.fromCharCode(x);location.href='${PAGE}#nc='+btoa(b).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')}catch(e){alert(${JSON.stringify(TR('NC antwortet gerade nicht, bitte in ein paar Minuten noch einmal. Fehler: ','NC is not answering right now, please try again in a few minutes. Error: '))}+e.message)}})()`);
 async function nc(params) { const r=await fetch(RELAY+'?'+new URLSearchParams(params)); if (!r.ok) throw Error(r.status===429||r.status===503?TR('NC lässt gerade keine weiteren Abfragen zu. Bitte in ein paar Minuten noch einmal.','NC is limiting requests right now. Please try again in a few minutes.'):TR('NC ist gerade nicht erreichbar. Bitte später noch einmal.','NC cannot be reached right now. Please try again later.')); return r.json(); }
-function useNC(d) { const r=fromNC(d,S&&S.target,knownPets(d.r,d.s)); if (!r) return say(TR('Diese Klasse kenne ich nicht','Unknown class')); if (S) push(); S=r.S; tab='gear'; hits=null;
+function useNC(d) { const r=fromNC(d,S&&S.target,knownPets(d.r,d.s)); if (!r) return say(TR('Diese Klasse kenne ich nicht','Unknown class')); if (S) push(); S=withColl(r.S); savePets(); tab='gear'; hits=null;
   say(r.miss.length?TR('Geladen. Nicht zugeordnet: ','Loaded. Not recognized: ')+r.miss.slice(0,4).join(', '):TR(`${S.who.n} geladen`,`${S.who.n} loaded`)); paint(); }
 async function ask(f) { if (busy) return; busy=true; paintHead(); try { await f(); } catch (e) { say(e instanceof TypeError?TR('Keine Verbindung zur Charakter-Suche','No connection to the character search'):e.message); } busy=false; paintHead(); }
 function paintHead() {
@@ -1564,7 +2398,9 @@ function paintHead() {
   $('find').innerHTML = RELAY!=null ? `<form id="ncform" role="search"><select id="ncreg" aria-label="Region">${REG.map(r=>opt(r[0],TR(r[1],r[2]),region)).join('')}</select><input type="text" id="ncname" maxlength="30" autocomplete="off" spellcheck="false" value="${esc(query)}" placeholder="${TR('Charaktername','Character name')}" aria-label="${TR('Charaktername','Character name')}"><button class="p" id="ncgo"${busy?' disabled':''}>${busy?TR('Lädt …','Loading …'):TR('Charakter laden','Load character')}</button></form>`
     : `<details class="pop" id="ncpop"><summary>${TR('Charakter laden','Load character')}</summary><div style="right:auto;left:0"><p>${TR('Einmal einrichten, danach reicht ein Klick:','Set it up once, then it takes one click:')}</p><ol style="padding-left:18px;margin:6px 0"><li>${TR('Zieh diesen Knopf in deine Lesezeichenleiste:','Drag this button to your bookmarks bar:')} <p style="margin:6px 0"><a id="bm" draggable="true" href="${esc(bookmark())}" style="display:inline-block;background:var(--act);color:#fff;border-radius:7px;padding:5px 11px;font-weight:700;text-decoration:none">Aion 2 → ${TR('Kalkulator','Calculator')}</a></p></li><li>${TR('Öffne deinen Charakter auf der','Open your character on the')} <a href="${NCSITE}" target="_blank" rel="noopener">${TR('offiziellen NC-Seite','official NC site')}</a>.</li><li>${TR('Klick dort auf das Lesezeichen. Der Kalkulator öffnet sich mit deinem Gear.','Click the bookmark there. The calculator opens with your gear.')}</li></ol></div></details>`;
   $('hits').innerHTML = !hits?'':hits.length?`<p class="s" style="grid-column:1/-1">${busy?TR('Wird geladen, das dauert etwa 10 Sekunden …','Loading, this takes about 10 seconds …'):TR('Welcher bist du? Einfach anklicken.','Which one is you? Just click.')}</p>`+hits.map((h,i)=>`<button data-a="hit" data-i="${i}" id="h-${i}"${busy?' disabled':''}><i class="ap rnd">${ico(WI[clsOf(pcCls(h.pc))[3]])}${/^\d+$/.test(h.img)&&+h.s?`<img src="${PORTRAIT(+h.s,h.img)}" alt="" loading="lazy">`:''}</i><span><b>${esc(h.n)}</b><small>${esc(h.sv)}, ${h.pc?cname(pcCls(h.pc))+' ':''}Lv. ${h.lv}</small></span></button>`).join(''):`<p class="s">${TR('Niemand mit diesem Namen in dieser Region gefunden.','Nobody with this name found in this region.')}</p>`;
-  const w=S.who; $('who').innerHTML=w?`<b style="color:var(--ink)">${esc(w.n)}</b> · ${esc(w.sv)} ${w.cp?` · ${TR('Kampfkraft','Combat Power')} ${nf(w.cp)}`:''}${RELAY!=null&&w.id?` · <button data-a="again" id="again" style="min-height:24px;padding:0 8px"${busy?' disabled':''}>${TR('Neu holen','Refresh')}</button>`:''} <span>· ${TR('Pets, Flügel, Monolith und gesammelte Titel liefert NC nicht. Pets klickst du unter „Pets“ an, den Rest trägst du unter „Weitere Werte“ ein.','NC does not provide pets, wings, Monolith or collected titles. Set pets under “Pets” and the rest under “More stats”.')}</span>`:'';
+  $('livesum').innerHTML=`<i class="dot" style="background:${live.on?live.ok?'var(--up)':'var(--dn)':'var(--line)'}"></i>${live.on&&live.ok?TR('Live verbunden','Live'):TR('Live verbinden','Go live')}`; $('livesum').dataset.t='$live';
+  if (!$('livebox').innerHTML||$('livebox').dataset.k!==LANG+live.on+live.ok+live.L.length+LX) { $('livebox').dataset.k=LANG+live.on+live.ok+live.L.length+LX; $('livebox').innerHTML=liveBox(); }
+  const w=S.who; $('who').innerHTML=(live.pend?`<button class="p" data-a="livego" id="livego" style="min-height:26px">${TR('Im Spiel hat sich etwas geändert: übernehmen','Something changed in game: apply')}</button> `:'')+(w?`<b style="color:var(--ink)">${esc(w.n)}</b> · ${esc(w.sv)} ${w.cp?` · ${TR('Kampfkraft','Combat Power')} ${nf(w.cp)}`:''}${RELAY!=null&&w.id?` · <button data-a="again" id="again" style="min-height:24px;padding:0 8px"${busy?' disabled':''}>${TR('Neu holen','Refresh')}</button>`:''} <span>· ${w.q?TR('Sammlung und Endwerte aus dem Spiel, Stand ','Collection and final stats from the game, as of ')+new Date(w.q).toLocaleString(loc(),{dateStyle:'short',timeStyle:'short'}):TR('Pets, Flügelsammlung und gesammelte Titel zeigt NC nicht. „Live verbinden“ holt sie aus dem Spiel, oder du klickst sie an.','NC does not show pets, wing collection or collected titles. “Go live” gets them from the game, or you click them yourself.')}</span>`:'');
   $('savesum').innerHTML=TR('Meine Builds','My builds')+(saved.length?` (${saved.length})`:'');
   if (!$('savebox').contains(document.activeElement)||document.activeElement.id!=='bname') $('savebox').innerHTML=`<div class="row" style="flex-wrap:nowrap"><input type="text" id="bname" maxlength="40" value="${esc(S.who?S.who.n:'')}" placeholder="${TR('Name, z. B. Raid-Set','Name, e.g. raid set')}" aria-label="${TR('Name des Builds','Build name')}"><button class="p" data-a="save" id="save">${TR('Speichern','Save')}</button></div>
     <div id="svlist">${saved.map((b,i)=>`<div class="sv"><span>${esc(b.n)} <small>${cname(b.s.cls)}</small></span><button data-a="load" data-i="${i}" id="sl-${i}">${TR('Laden','Load')}</button><button data-a="del" data-i="${i}" id="sd-${i}" aria-label="${esc(b.n)} ${TR('löschen','delete')}">✕</button></div>`).join('')}</div>
@@ -1572,6 +2408,13 @@ function paintHead() {
     <div class="row"><button data-a="file" id="file"${saved.length?'':' disabled'}>${TR('Alle als Datei','All as file')}</button><button data-a="fileopen" id="fileopen">${TR('Datei laden','Load file')}</button><input type="file" id="filein" accept=".json,application/json" hidden></div>`;
   if (id&&$(id)&&document.activeElement!==$(id)) $(id).focus({preventScroll:true});
 }
+let LX='';
+const LPATH='%APPDATA%\\Questlog\\aion-2\\characters.json';
+const liveBox = () => `<p>${live.on?live.ok?TR('Verbunden. Änderungen im Spiel erscheinen hier nach ein paar Sekunden.','Connected. Changes in game show up here after a few seconds.'):TR('Warte auf den Helfer. Läuft aion2-live.cmd? Fragt der Browser nach dem lokalen Netzwerk, auf Zulassen klicken.','Waiting for the helper. Is aion2-live.cmd running? If the browser asks about the local network, click Allow.'):TR('Dein Charakter mit Pets, Flügeln, Titeln und echten Endwerten, direkt aus dem Spiel. Du brauchst Windows und die Questlog-App, die Npcap mitbenutzt.','Your character with pets, wings, titles and real final stats, straight from the game. You need Windows and the Questlog app, which uses Npcap.')}</p>
+  ${live.on?'':`<ol style="padding-left:18px;margin:8px 0"><li>${TR('Questlog starten und mit dem Charakter im Spiel sein.','Start Questlog and be in game with your character.')}</li><li><a href="${PAGE}aion2-live.cmd" download>aion2-live.cmd</a> ${TR('laden, doppelklicken und offen lassen.','download it, double-click it and keep it open.')}</li><li>${TR('Hier auf Live verbinden klicken.','Click Go live here.')}</li></ol>`}
+  <button class="p" data-a="live" id="live">${live.on?TR('Trennen','Disconnect'):TR('Live verbinden','Go live')}</button>
+  <p class="s" style="margin:12px 0 6px">${TR('Ohne Helfer geht es auch einmalig: Diesen Pfad kopieren, „Datei wählen“ klicken und den Pfad bei Dateiname einfügen.','Without the helper you can do it once by hand: copy this path, click “Choose file” and paste it as the file name.')}</p><div class="row"><button data-a="lpath" id="lpath">${TR('Pfad kopieren','Copy path')}</button><button data-a="lfile" id="lfile">${TR('Datei wählen','Choose file')}</button><input type="file" id="qlin" accept=".json,application/json" hidden></div>
+  ${live.L.length?`<div style="margin-top:8px">${live.L.map((c,i)=>`<div class="sv"><span>${esc(c.n)} <small>${cname(c.cls)}, ${nf(c.pw||c.cp)}</small></span><button data-a="lpick" data-i="${i}" id="lp-${i}">${TR('Laden','Load')}</button></div>`).join('')}</div>`:''}<p class="s" style="margin-top:8px">${TR('Der Helfer liest nur diese Datei und gibt sie nur an diese Seite weiter. Er verändert nichts am Spiel. Mitlese-Programme wie Questlog nutzt du auf eigenes Risiko.','The helper only reads that file and only passes it to this page. It changes nothing in the game. You use traffic-reading apps like Questlog at your own risk.')}</p>`;
 const HUES = [[302,1,'Violett','Purple'],[265,1,'Blau','Blue'],[220,.85,'Eisblau','Ice blue'],[180,.7,'Türkis','Teal'],[150,.8,'Grün','Green'],[85,.7,'Gold','Gold'],[50,.85,'Orange','Orange'],[20,1,'Rot','Red'],[350,1,'Pink','Pink'],[280,.08,'Grau','Gray']];
 let theme={h:302,k:1,m:'dark'};
 function paintTheme() { const e=document.documentElement; e.style.setProperty('--h',theme.h); e.style.setProperty('--k',theme.k); e.dataset.m=theme.m; store.set('a2kalk.theme',theme);
@@ -1586,8 +2429,8 @@ const gear = () => S.gear[sel];
 // Build-Code: kompakte Liste, gepackt und als Text. STAT-Reihenfolge darf deshalb nur am Ende erweitert werden.
 const PAGE = location.hostname.endsWith('.vercel.app') ? location.origin+'/' : 'https://m0rphi2323.github.io/aion2-kalkulator/', KEYS = Object.keys(STAT), kx = k => KEYS.indexOf(k);
 const bits = (n,a) => { const o=new Set(a); let s=''; for (let i=0;i<n;i+=5) { let v=0; for (let j=0;j<5;j++) v=v*2+(o.has(i+j)?1:0); s+=v.toString(32); } return s; }, unbits = s => [...s].flatMap((c,i)=>[0,1,2,3,4].filter(j=>parseInt(c,32)>>(4-j)&1).map(j=>i*5+j));
-const pack = S => [S.cls,S.race,Object.entries(S.gear).map(([k,g])=>[k,g.on?1:0,g.item,g.enh,g.amp,g.fuse?1:0,g.lines.map(l=>l?[kx(l[0]),l[1]]:0),g.ms.map(m=>m?[kx(m[0]),m[1],m[2]]:0),g.ic||0]),Object.entries(S.attr).map(([k,v])=>[kx(k),v]),S.pan.map(p=>PAN.findIndex(x=>x.id===p)),S.arc.map(a=>a?[a.set,a.grade,a.enh]:0),S.arcCond?1:0,Object.entries(S.dae).filter(([b])=>!S.dn[b]).map(([b,o])=>[b,Object.entries(o).map(([k,v])=>[kx(k),v])]),S.extra.map(e=>[e[0],kx(e[1]),e[2]]),S.shard,[S.target.mode,S.target.pos,S.target.crit],S.who||0,DAE_BOARDS.map((b,i)=>S.dn[b]?bits(boardNodes(S.cls,i).length,S.dn[b]):0),PETS.map((p,i)=>S.pets[i]||0).join('').replace(/0+$/,'')];
-const unpack = a => ({cls:a[0],race:a[1],gear:Object.fromEntries(a[2].map(g=>[g[0],{on:g[1],item:g[2],enh:g[3],amp:g[4],fuse:g[5],lines:g[6].map(l=>l?[KEYS[l[0]],l[1]]:null),ms:g[7].map(m=>m?[KEYS[m[0]],m[1],m[2]]:null),ic:g[8]||''}])),attr:Object.fromEntries(a[3].map(x=>[KEYS[x[0]],x[1]])),pan:a[4].map(i=>PAN[i]?PAN[i].id:null),arc:a[5].map(x=>x?{set:x[0],grade:x[1],enh:x[2]}:null),arcCond:a[6],dae:Object.fromEntries(a[7].map(([b,l])=>[b,Object.fromEntries(l.map(x=>[KEYS[x[0]],x[1]]))])),extra:a[8].map(e=>[e[0],KEYS[e[1]],e[2]]),shard:a[9],target:{mode:a[10][0],pos:a[10][1],crit:a[10][2]},who:a[11],dn:Object.fromEntries((a[12]||[]).flatMap((x,i)=>x?[[DAE_BOARDS[i],unbits(x)]]:[])),pets:Object.fromEntries([...(a[13]||'')].flatMap((x,i)=>+x?[[i,+x]]:[]))});
+const pack = S => [S.cls,S.race,Object.entries(S.gear).map(([k,g])=>[k,g.on?1:0,g.item,g.enh,g.amp,g.fuse?1:0,g.lines.map(l=>l?[kx(l[0]),l[1]]:0),g.ms.map(m=>m?[kx(m[0]),m[1],m[2]]:0),g.ic||0]),Object.entries(S.attr).map(([k,v])=>[kx(k),v]),S.pan.map(p=>PAN.findIndex(x=>x.id===p)),S.arc.map(a=>a?[a.set,a.grade,a.enh]:0),S.arcCond?1:0,Object.entries(S.dae).filter(([b])=>!S.dn[b]).map(([b,o])=>[b,Object.entries(o).map(([k,v])=>[kx(k),v])]),S.extra.map(e=>[e[0],kx(e[1]),e[2]]),S.shard,[S.target.mode,S.target.pos,S.target.crit],S.who||0,DAE_BOARDS.map((b,i)=>S.dn[b]?bits(boardNodes(S.cls,i).length,S.dn[b]):0),PETS.map((p,i)=>S.pets[i]||0).join('').replace(/0+$/,''),[bits(TITLES.length,Object.keys(S.ti).map(Number)),Object.entries(S.wi).map(([i,l])=>[+i,l]),S.we,...[S.ge,S.rest].map(o=>Object.entries(o).filter(([k])=>STAT[k]).map(([k,v])=>[kx(k),v])),[S.rest.WeaponMin||0,S.rest.WeaponMax||0]]];
+const unpack = a => ({cls:a[0],race:a[1],gear:Object.fromEntries(a[2].map(g=>[g[0],{on:g[1],item:g[2],enh:g[3],amp:g[4],fuse:g[5],lines:g[6].map(l=>l?[KEYS[l[0]],l[1]]:null),ms:g[7].map(m=>m?[KEYS[m[0]],m[1],m[2]]:null),ic:g[8]||''}])),attr:Object.fromEntries(a[3].map(x=>[KEYS[x[0]],x[1]])),pan:a[4].map(i=>PAN[i]?PAN[i].id:null),arc:a[5].map(x=>x?{set:x[0],grade:x[1],enh:x[2]}:null),arcCond:a[6],dae:Object.fromEntries(a[7].map(([b,l])=>[b,Object.fromEntries(l.map(x=>[KEYS[x[0]],x[1]]))])),extra:a[8].map(e=>[e[0],KEYS[e[1]],e[2]]),shard:a[9],target:{mode:a[10][0],pos:a[10][1],crit:a[10][2]},who:a[11],dn:Object.fromEntries((a[12]||[]).flatMap((x,i)=>x?[[DAE_BOARDS[i],unbits(x)]]:[])),pets:Object.fromEntries([...(a[13]||'')].flatMap((x,i)=>+x?[[i,+x]]:[])),...(a[14]?(([ti,wi,we,ge,rest,w])=>({ti:Object.fromEntries(unbits(ti).map(i=>[i,1])),wi:Object.fromEntries(wi),we,ge:Object.fromEntries(ge.map(x=>[KEYS[x[0]],x[1]])),rest:{...Object.fromEntries(rest.map(x=>[KEYS[x[0]],x[1]])),WeaponMin:w[0],WeaponMax:w[1]}}))(a[14]):{})});
 const pipe = async (bytes,T) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(T)).arrayBuffer());
 const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), un64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const code = async () => 'A3.'+b64(await pipe(new TextEncoder().encode(JSON.stringify(pack(S))),new CompressionStream('deflate-raw')));
@@ -1621,9 +2464,13 @@ const ACT = {
   arcall(){ push(); const k=+$('arcset').value; S.arc=S.arc.map((_,i)=>ARC_DEITY[i][k]?{set:k,grade:4,enh:5}:null); },
   board(k){ dbSel=k; }, node(_,i){ push(); toggleNode(S,dbSel,i); }, way(k){ const w=bestWay(S,k); push(); setBoard(S,k,[...(S.dn[k]||[]),...w.p].sort((a,b)=>a-b)); },
   daefull(k){ push(); setBoard(S,k,allNodes(S,k)); }, daeclr(k){ push(); setBoard(S,k,[]); },
-  pgen(k){ pg=k; }, pet(k,i){ push(); const n=+k, p={...S.pets}; if (p[i]===n) { if (n>1) p[i]=n-1; else delete p[i]; } else p[i]=n; setPets(S,p); savePets(); },
-  petall(){ push(); const p={...S.pets}; PETS.forEach((x,i)=>{ if (x.g===pg) p[i]=3; }); setPets(S,p); savePets(); }, petnone(){ push(); const p={...S.pets}; PETS.forEach((x,i)=>{ if (x.g===pg) delete p[i]; }); setPets(S,p); savePets(); },
-  exadd(k){ push(); S.extra.push([k,'PvEAddDamage',0]); }, exdel(_,i){ push(); S.extra.splice(i,1); },
+  pgen(k){ pg=k; }, pet(k,i){ push(); const n=+k, p={...S.pets}; if (p[i]===n) { if (n>1) p[i]=n-1; else delete p[i]; } else p[i]=n; know(()=>setPets(S,p)); savePets(); },
+  petall(){ push(); const p={...S.pets}; PETS.forEach((x,i)=>{ if (x.g===pg) p[i]=3; }); know(()=>setPets(S,p)); savePets(); }, petnone(){ push(); const p={...S.pets}; PETS.forEach((x,i)=>{ if (x.g===pg) delete p[i]; }); know(()=>setPets(S,p)); savePets(); },
+  exadd(k){ push(); S.extra.push([k,'PvEAddDamage',0]); }, exdel(_,i){ push(); know(()=>S.extra.splice(i,1)); },
+  wing(_,i){ push(); know(()=>{ if (i in S.wi) { delete S.wi[i]; } else S.wi[i]=0; }); saveColl(); }, wingeq(_,i){ push(); S.we=S.we===i?-1:i; }, title(_,i){ push(); know(()=>{ if (S.ti[i]) delete S.ti[i]; else S.ti[i]=1; }); saveColl(); },
+  tiall(){ push(); know(()=>TITLES.forEach((t,i)=>{ if (titleHere(t)) S.ti[i]=1; })); saveColl(); }, tinone(){ push(); know(()=>{ S.ti={}; }); saveColl(); }, timore(){ cm+=120; }, restclr(){ push(); know(()=>{ S.rest={}; }); },
+  liveopen(){ $('livepop').open=true; $('livepop').scrollIntoView({block:'center'}); return 1; }, live(){ live.on=!live.on; live.ok=false; live.m=''; store.set('a2kalk.live',live.on); if (live.on) tick(); paintHead(); return 1; }, livego(){ const c=live.pend; live.pend=null; return loadQL(c)||1; },
+  lpath(){ copyOut(LPATH,TR('Pfad kopiert','Path copied')); return 1; }, lfile(){ $('qlin').click(); return 1; }, lpick(_,i){ $('livepop').open=false; return loadQL(live.L[i])||1; },
   ref(){ ref=JSON.parse(JSON.stringify(S)); say(TR('Gemerkt. Änderungen werden jetzt angezeigt.','Remembered. Changes are now shown.')); }, unref(){ ref=null; },
   swap(){ push(); const a=ref; ref=JSON.parse(JSON.stringify(S)); S=clean(a); },
   hit(_,i){ const h=hits[i]; return ask(async()=>useNC(await nc({op:'char',region:h.r,server:h.s,id:h.id}))); }, again(){ const w=S.who; return ask(async()=>useNC(await nc({op:'char',region:w.r,server:w.s,id:w.id}))); },
@@ -1654,7 +2501,7 @@ const CH = {
   mq(v,i){ const m=gear().ms[i]; [m[1],m[2]]=v.split('-').map(Number); },
   pan(v,i){ S.pan[i]=v||null; }, race(v){ S.race=v; S.pan=S.pan.map(id=>PAN.some(p=>p.id===id&&(p.r==='A'||p.r===v))?id:null); },
   arc(v,i){ S.arc[i]=v?{set:+v,grade:S.arc[i]?S.arc[i].grade:4,enh:S.arc[i]?S.arc[i].enh:0}:null; }, arcg(v,i){ S.arc[i].grade=+v; S.arc[i].enh=Math.min(S.arc[i].enh,ARC_GRADE[v][2]); }, arce(v,i){ S.arc[i].enh=+v; }, arccond(v,i,e){ S.arcCond=e.checked; },
-  exs(v,i){ S.extra[i][0]=v; }, exk(v,i){ const e=S.extra[i]; if (pc(v)!==pc(e[1])) e[2]=pc(v)?e[2]*100:e[2]/100; e[1]=v; }, shard(v){ S.shard=+v; },
+  exs(v,i){ S.extra[i][0]=v; }, exk(v,i){ const e=S.extra[i]; know(()=>{ if (pc(v)!==pc(e[1])) e[2]=pc(v)?e[2]*100:e[2]/100; e[1]=v; }); }, wl(v,i){ know(()=>{ S.wi[i]=+v; }); saveColl(); }, cf(v){ cf=v; cm=60; }, shard(v){ S.shard=+v; },
   pf(v){ pf=v; },
   ow(v,i,e){ optw[e.dataset.i]=e.checked; found=null; }, goal(v){ goal=v; found=null; }, ogear(v){ optw.gear=+v; found=null; },
   mode(v){ S.target.mode=v; }, pos(v){ S.target.pos=v; }
@@ -1663,16 +2510,17 @@ const NUM = { // v als Zahl im Feld
   lv(v,d,done){ const l=gear().lines[d.i], r=pool(sel,findItem(sel,gear().item,S.cls))[l[0]], x=Math.round(pc(l[0])?v*100:v); if (!done&&(x<r[0]||x>r[1])) return; l[1]=Math.min(r[1],Math.max(r[0],x)); $('lr-'+d.i).value=l[1]; },
   attr(v,d){ const T=totals(S,{src:1}), tot=(T.src[d.k]||[]).reduce((a,x)=>a+x[1],0); const own=Math.max(-2000,Math.min(2000,v-(tot-(S.attr[d.k]||0)))); if (own) S.attr[d.k]=own; else delete S.attr[d.k]; },
   dae(v,d){ const B=(S.cls==='Fighter'?DAE.Fighter:DAE.std)[d.b][d.k], x=Math.max(0,Math.min(B,Math.round(pc(d.k)?v*100:v))); (S.dae[d.b]??={})[d.k]=x; if (!x) delete S.dae[d.b][d.k]; },
-  ex(v,d){ const e=S.extra[d.i]; e[2]=Math.max(-1e6,Math.min(1e6,pc(e[1])?Math.round(v*100):v)); },
+  ex(v,d){ const e=S.extra[d.i]; know(()=>{ e[2]=Math.max(-1e6,Math.min(1e6,pc(e[1])?Math.round(v*100):v)); }); },
   crit(v){ S.target.crit=Math.max(0,Math.min(50,v)); }
 };
 let drag=null;
-document.addEventListener('input',e=>{ const d=e.target.dataset; if (d.q) { pq=e.target.value; const c=e.target.selectionStart; paint(); $('pq').setSelectionRange(c,c); return; } if (e.target.id==='hucus') { const [h,k]=hueOf(e.target.value); theme={...theme,h,k,x:e.target.value}; const st=document.documentElement.style; st.setProperty('--h',h); st.setProperty('--k',k); return; }
+document.addEventListener('input',e=>{ const d=e.target.dataset; if (d.q) { const id=e.target.id, c=e.target.selectionStart; if (id==='cq') { cq=e.target.value; cm=60; } else pq=e.target.value; paint(); $(id).setSelectionRange(c,c); return; } if (e.target.id==='hucus') { const [h,k]=hueOf(e.target.value); theme={...theme,h,k,x:e.target.value}; const st=document.documentElement.style; st.setProperty('--h',h); st.setProperty('--k',k); return; }
   if (d.r||d.n) { if (drag!==e.target.id) { push(); drag=e.target.id; $('undo').disabled=false; } }
   if (d.r) { const g=gear(), v=+e.target.value; if (d.r==='lv') { const l=g.lines[d.i]; l[1]=v; $('ln-'+d.i).value=pc(l[0])?v/100:v; } else { g[d.r]=v; $('o-'+d.r).textContent='+'+v; $('o-base').innerHTML=baseText(findItem(sel,g.item,S.cls),g); } quick(); }
   else if (d.n && e.target.value!=='') { NUM[d.n](+e.target.value,d,false); if (d.n!=='crit') quick(); else { paintLines(); store.set('a2kalk.state',S); } } });
 document.addEventListener('change',async e=>{ const d=e.target.dataset; drag=null;
   if (e.target.id==='hucus') return paintTheme();
+  if (e.target.id==='qlin') { const f=e.target.files[0]; e.target.value=''; if (!f) return; try { const L=live.L=ingest({q:JSON.parse(await f.text())}); if (!L.length) throw 0; paintHead(); const w=S.who, c=L.find(c=>w&&c.img===w.img)||(L.length===1?L[0]:null); if (c) { $('livepop').open=false; await loadQL(c); } else say(TR('Gelesen. Wähle jetzt deinen Charakter aus der Liste.','Read. Now pick your character from the list.')); } catch { say(TR('Das ist keine Charakterdatei von Questlog','This is not a Questlog character file')); } return; }
   if (e.target.id==='filein') { try { const o=JSON.parse(await e.target.files[0].text()), a=readSaved(o.saved); if (!a.length) throw 0; saved=[...a,...saved.filter(b=>!a.some(x=>x.n===b.n))]; store.set('a2kalk.saved',saved); say(TR(`${a.length} Builds geladen`,`${a.length} builds loaded`)); } catch { say(TR('In der Datei sind keine Builds','No builds in this file')); } return paint(); }
   if (d.c) { if (!['ow','goal','ogear','pf'].includes(d.c)) push(); CH[d.c](e.target.value,+d.i,e.target); paint(); } else if (d.n) { NUM[d.n](+e.target.value||0,d,true); setTimeout(paint); } else if (d.r) setTimeout(paint); });
 const readSaved = sv => (Array.isArray(sv)?sv:[]).slice(0,300).map(b=>({n:String(b&&b.n).slice(0,40),s:clean(b&&b.s)})).filter(b=>b.s);
@@ -1687,7 +2535,7 @@ function start(d) {
   const ui=(d&&d.ui)||store.get('a2kalk.ui')||{}; S=clean(d&&d.S)||clean(store.get('a2kalk.state'))||emptyState(); if (JSON.stringify(S.gear)===JSON.stringify(exampleState().gear)) S=emptyState(); // frühere Version startete mit einem Beispiel
   ref=clean(ui.ref); LANG=['de','en'].includes(ui.lang)?ui.lang:/^de/i.test(navigator.language||'de')?'de':'en'; if (SLOT[ui.sel]) sel=ui.sel;
   saved=readSaved(store.get('a2kalk.saved')); const th=store.get('a2kalk.theme'); if (th&&th.h>=0&&th.h<=360&&th.k>=0&&th.k<=1) theme={h:+th.h,k:+th.k,m:th.m==='light'?'light':'dark',x:/^#[0-9a-f]{6}$/i.test(th.x)?th.x:undefined};
-  const h=location.hash.slice(1); if (h==='en'||h==='de') LANG=h; else if (TABS.some(t=>t[0]===h)) tab=h; paint(); fromHash();
+  const h=location.hash.slice(1); if (h==='en'||h==='de') LANG=h; else if (TABS.some(t=>t[0]===h)) tab=h; live.on=!!store.get('a2kalk.live')&&!(window.claude&&window.claude.hot); paint(); fromHash(); tick();
 }
 const hot=window.claude&&window.claude.hot;
 if (hot&&hot.snapshot) hot.snapshot(()=>({S,ui:{ref,lang:LANG,sel}}));
