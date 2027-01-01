@@ -21,6 +21,8 @@ function bestArcana(S, goal='dmg') {
   return win;
 }
 const panKnown = S => !S.who||(S.who.q?S.pan.some(Boolean)||Object.keys(S.pu).length>0:S.pan.every(Boolean)); // NC zeigt das Pantheon nicht, erst die Daten aus dem Spiel
+// Nur per Name geladen: NC zeigt Pets, Titel, Flügelsammlung und Genus Insight nicht. Unbekannt ist nicht dasselbe wie leer
+const known = (S,k) => k==='pan'?panKnown(S):!S.who||!!S.who.q||!/^(gen|pets|ti|wing)$/.test(k)||(k==='gen'?Object.keys(S.ge).length:k==='pets'?Object.keys(S.pets).length>20:k==='ti'?Object.keys(S.ti).length>20:Object.keys(S.wi).length>3)>0;
 function bestPan(S, goal='dmg') { // Plätze mit unbekannten Stücken bleiben, wie sie sind
   const T={...S,pan:S.pan.map(()=>null)}, A=PAN.filter(p=>p.r==='A'||p.r===S.race), sum=p=>Object.values(p.v).reduce((a,b)=>a+b,0), f=valOf(S,goal);
   T.pan.forEach((_,i)=>{ if (S.pu[i]) return; const t=i?i<5?'S':'F':'L'; let b=null,bv=-1; for (const p of A) { if (p.t!==t||T.pan.includes(p.id)) continue; T.pan[i]=p.id; const v=f(totals(T))*(1+sum(p)*1e-9); T.pan[i]=null; if (v>bv) { bv=v; b=p.id; } } T.pan[i]=b; });
@@ -50,11 +52,11 @@ const ownWing = (S,goal) => { const t={...totals(S)}, f=valOf(S,goal), w=WINGS[S
 // Der Upgrade-Weg: von sicher nach schwer, Runen zuletzt. f wendet die Stufe an, rows sind Bereiche, lad die Teile mit einzelnen Stufen
 const STAGES = [
   {k:'safe',f(S,goal){ S.we=ownWing(S,goal); for (const [id,g,it] of gearOn(S)) if (!it.custom&&!isRune(id)) g.enh=Math.max(g.enh,Math.min(it.enhMax,10)); },lad:['enh',0,10]},
-  {k:'farm',f(S,goal){ for (const k of ['ms','arc','pan','gen']) AREA[k](S,goal); },rows:['ms','arc','pan','gen']},
+  {k:'farm',f(S,goal){ for (const k of ['ms','arc','pan','gen']) if (known(S,k)) AREA[k](S,goal); },rows:['ms','arc','pan','gen']},
   {k:'enh',f(S){ for (const [id,g,it] of gearOn(S)) if (!it.custom&&!isRune(id)) g.enh=it.enhMax; },lad:['enh',10,99]},
   {k:'lines',f(S,goal){ AREA.lines(S,goal); },rows:['lines']},
   {k:'amp',f(S){ AREA.enh(S); },lad:['amp',0,99]},
-  {k:'coll',f(S,goal){ for (const k of ['dae','pets','ti','wing']) AREA[k](S,goal); },rows:['dae','pets','ti','wing']},
+  {k:'coll',f(S,goal){ for (const k of ['dae','pets','ti','wing']) if (known(S,k)) AREA[k](S,goal); },rows:['dae','pets','ti','wing']},
   {k:'rune',f(S){ AREA.rune(S); },lad:['enh',0,99,1]}];
 function roadmap(S, goal) { const T=copyS(S), x0=index(totals(S),S.target); let c=cpS(S), d=0; const c0=c;
   return STAGES.map((s,i)=>{ s.f(T,goal); const t=totals(T), c1=cpS(T), d1=x0>0?index(t,S.target)/x0-1:0, o={k:s.k,i,c:c1-c,d:(1+d1)/(1+d)-1,cc:c1-c0,dd:d1,rows:s.rows||[],lad:[]}; c=c1; d=d1;
@@ -74,7 +76,7 @@ const AREA = { // was "am besten" für jeden Bereich heißt
   ti(S){ TITLES.forEach((t,i)=>{ if (titleFor(S,t)) S.ti[i]=1; }); }
 };
 // Überblick: je Bereich der Unterschied zwischen jetzt und dem Bestmöglichen
-function areas(S, goal) { const a=cpS(S), b=index(totals(S),S.target); return Object.keys(AREA).filter(k=>k!=='pan'||panKnown(S)).map(k=>{ const T=copyS(S); AREA[k](T,goal); const c=cpS(T)-a, d=b>0?index(totals(T),S.target)/b-1:0; return {k,T,cp:c,d}; }); }
+function areas(S, goal) { const a=cpS(S), b=index(totals(S),S.target); return Object.keys(AREA).filter(k=>known(S,k)).map(k=>{ const T=copyS(S); AREA[k](T,goal); const c=cpS(T)-a, d=b>0?index(totals(T),S.target)/b-1:0; return {k,T,cp:c,d}; }); }
 // what: {gear: höchstes Itemlevel oder 0, dazu die Bereiche aus AREA als Schalter}
 function optimize(S0, goal, what) {
   const S=copyS(S0);
@@ -107,10 +109,10 @@ function nextSteps(S, goal='dmg') {
     if (it.sock) { const m=bestStones(S,id,sk,goal); go(id,w,TR('Steine: ','Stones: ')+[...new Set(m.filter(Boolean).map(x=>nm(x[0])))].join(', '),X=>{X.gear[id].ms=m},TR('hochwertige Steine ab mittlerem Wert','superior stones from mid value')); } }
   { const arc=bestArcana(S,goal); go(null,TR('Arkana','Arcana'),TR('Beste Kombination auf +5: ','Best combination at +5: ')+Object.entries(arc.reduce((a,x)=>(a[x.set]=(a[x.set]||0)+1,a),{})).map(([k,n])=>n+'× '+TR(ARC_SETS[k][2],ARC_SETS[k][0])).join(', '),T=>{T.arc=arc});
     if (panKnown(S)) { const p=bestPan(S,goal); go(null,'Pantheon',TR('Beste Stücke einsetzen','Use the best pieces'),T=>{T.pan=p}); }
-    { const R=genusRank(S,goal); for (const f in GEN) { let w=null; R[f].forEach((l,i)=>{ const c=S.ge[f]&&S.ge[f][i], h=c?(l.find(x=>x[0]===c[0])||[0,1,0]):[0,1,0], now=c?h[2]*c[1]/h[1]:0, d=l[0][2]*.75-now; if (d>0&&(!w||d>w.d)) w={d,i,l}; }); if (w) go(null,'Genus Insight',TR(`${GEN[f][0]}, Platz ${w.i+1}: ${kn(w.l[0][0])}`,`${GEN[f][1]}, slot ${w.i+1}: ${kn(w.l[0][0])}`),T=>{ T.ge[f]??=Array(9).fill(null); T.ge[f][w.i]=[w.l[0][0],Math.round(w.l[0][1]*.75)]; },TR('auch gut: ','also good: ')+w.l.slice(1,4).map(x=>kn(x[0])).join(', ')+TR('; mittlerer Roll','; average roll')); } }
+    if (known(S,'gen')) { const R=genusRank(S,goal); for (const f in GEN) { let w=null; R[f].forEach((l,i)=>{ const c=S.ge[f]&&S.ge[f][i], h=c?(l.find(x=>x[0]===c[0])||[0,1,0]):[0,1,0], now=c?h[2]*c[1]/h[1]:0, d=l[0][2]*.75-now; if (d>0&&(!w||d>w.d)) w={d,i,l}; }); if (w) go(null,'Genus Insight',TR(`${GEN[f][0]}, Platz ${w.i+1}: ${kn(w.l[0][0])}`,`${GEN[f][1]}, slot ${w.i+1}: ${kn(w.l[0][0])}`),T=>{ T.ge[f]??=Array(9).fill(null); T.ge[f][w.i]=[w.l[0][0],Math.round(w.l[0][1]*.75)]; },TR('auch gut: ','also good: ')+w.l.slice(1,4).map(x=>kn(x[0])).join(', ')+TR('; mittlerer Roll','; average roll')); } }
     if (S.who?S.who.q:Object.keys(S.wi).length) { const b=bestWing({...S},goal), own=WINGS.map((w,i)=>i).filter(i=>i in S.wi); let best=S.we,bv=-1; const f=valOf(S,goal); for (const i of own) { const v=f(totals({...S,we:i})); if (v>bv) { bv=v; best=i; } } if (best!==S.we&&best>=0) go(null,TR('Flügel','Wings'),TR('Anlegen: ','Equip: ')+TR(WINGS[best].de,WINGS[best].en),T=>{T.we=best},TR('hast du schon','you already own them')); if (b!==S.we&&!(b in S.wi)) go(null,TR('Flügel','Wings'),TR('Besorgen und anlegen: ','Get and equip: ')+TR(WINGS[b].de,WINGS[b].en),T=>{T.we=b;T.wi[b]=0}); }
     for (const b of DAE_BOARDS) { const w=bestWay(S,b); if (w) go(null,'Daevanion',TR(`${b}, ${w.p.length} Punkte bis ${w.t}`,`${b}, ${w.p.length} points to ${w.t}`),T=>setBoard(T,b,[...(T.dn[b]||[]),...w.p].sort((x,y)=>x-y))); }
-    const P=petPlan(S)[0]; if (P) go(null,'Pets',TR(`${PETS[P.i].de} auf Stufe 3`,`${PETS[P.i].en} to level 3`),T=>{T.pets[P.i]=3},TR(`${P.souls} Seelen`,`${P.souls} souls`)); }
+    const P=known(S,'pets')&&petPlan(S)[0]; if (P) go(null,'Pets',TR(`${PETS[P.i].de} auf Stufe 3`,`${PETS[P.i].en} to level 3`),T=>{T.pets[P.i]=3},TR(`${P.souls} Seelen`,`${P.souls} souls`)); }
   return out.sort((a,b)=>b.d-a.d);
 }
 // Note je Teil: Roll-CP der Linien im Verhältnis zum besten möglichen Ergebnis auf genau diesem Teil
