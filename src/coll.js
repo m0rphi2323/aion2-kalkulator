@@ -9,7 +9,7 @@ const WINGS = `30202100,40202100|u|Abyssal Waves Wings|Abgrundwellenflügel|B_02
 30100300,40100300|u|Brawler Wings|Flügel des Streiters|A_003|AbnormalResistance:300,AbnormalAccuracy:300,HPMax:500,Defense:400|AbnormalAccuracy:250,PvPAmplifyDamage:100,PvPDamageDefense:100
 30201900,40201900|u|Dark Veil Wings|Dunkelschleierflügel|B_019|AmplifyAllDamage:250,FixingDamage:60,BossNpcDefense:500,BossNpcDecreaseDamage:350|AmplifyAllDamage:100,BossNpcDefense:300,PvEAddDamage:20
 30202000,40202000|u|Dead Ego Wings|Flügel des erloschenen Egos|B_020|DefensePierce:500,HardHit:300,Restoration:300,IronWall:300|Defense:100,Accuracy:20,PvEDecreaseDamage:100
-30200701,30200702,40200701,40200702|u|Dramata Nest Wings|Dramatha-Nest-Flügel|B_007a|PvEAddDamage:95,PvEDamageDefense:500,PvEAccuracy:45,PvEAmplifyDamage:350|FixingDamage:10,Block:20,PvEAmplifyDamage:100
+30200701,30200702,40200701,40200702|u|Dramata Nest Wings|Dramatha-Nest-Flügel|B_007A|PvEAddDamage:95,PvEDamageDefense:500,PvEAccuracy:45,PvEAmplifyDamage:350|FixingDamage:10,Block:20,PvEAmplifyDamage:100
 30101000,40101000|u|Forest Spirit Wings|Waldgeistflügel|A_010|DecreaseDamage:250,Defense:400,BossNpcAddDamage:95,BossNpcAmplifyDamage:350|DecreaseDamage:100,BossNpcAddDamage:30,Accuracy:20
 30201400,40201400|u|Kromede Wings|Kromedes Flügel|B_014|FixingDamage:60,Critical:35,HPMax:500,HPRegen:250|HPMax:50,HPRegen:50,FixingDamage:10
 30100500,40100500|u|Nightmare Wings|Albtraumflügel|A_005|BossNpcAmplifyDamage:350,FixingDamage:60,Critical:35,Accuracy:35|BossNpcAddDamage:20,BossNpcDefense:300,PvEAmplifyDamage:100
@@ -17,14 +17,14 @@ const WINGS = `30202100,40202100|u|Abyssal Waves Wings|Abgrundwellenflügel|B_02
 30400300,40400300|u|Radiant Love Wings|Strahlende Liebesflügel|D_003|Defense:400,Evasion:35,HpPotionRate:550,MPRegen:90|BackAttackDamage:10,Critical:25,Accuracy:20
 30400500,40400500|u|Springflower Butterfly Wings|Flügel des Frühlingsblumenfalters|D_005|DefensePierce:500,BlockPierce:60,FixingDamage:60,Accuracy:35|Evasion:20,Block:20,FrontAttackDamage:20
 30101100,40101100|u|Talisra Wings|Flügel der Talisra der Leere|A_011|FixingDamage:60,Accuracy:35,CoolTimeDecrease:400,Defense:400|Defense:100,FixingDamage:10,Accuracy:20
-30200100,30200101,40200100,40200101|u|Ultimate Daeva Wings|Meisterhafte Daeva-Flügel|B_001a|HPMax:500,MPMax:250,DefensePierce:500,Critical:35|DefensePierce:100,Accuracy:20,FixingDamage:10
+30200100,30200101,40200100,40200101|u|Ultimate Daeva Wings|Meisterhafte Daeva-Flügel|B_001A|HPMax:500,MPMax:250,DefensePierce:500,Critical:35|DefensePierce:100,Accuracy:20,FixingDamage:10
 30300300,40300300|l|Conqueror Wings|Flügel des Eroberers|C_003|Defense:300,BossNpcAddDamage:80,BossNpcDefense:400|BossNpcAddDamage:20,PvEDecreaseDamage:100,Evasion:100*
-30500101,40500101|l|Glorious Wings|Glorreiche Flügel|E_001a|MPUseDecrease:300,MPMax:200,MPRegen:80|Defense:100,Critical:25,AmplifyHpHealGet:300*
+30500101,40500101|l|Glorious Wings|Glorreiche Flügel|E_001A|MPUseDecrease:300,MPMax:200,MPRegen:80|Defense:100,Critical:25,AmplifyHpHealGet:300*
 30600200,40600200|l|Odyle Wings|Odflügel|F_002|HPMax:400,MPMax:200,MPRegen:80|FixingDamage:10,MPMax:50,Restoration:300*
 30500100,40500100|l|Sealing Wings|Siegelflügel|E_001|HPMax:400,HPRegen:200,AmplifyHpHealGet:500|FixingDamage:10,Accuracy:20,Block:100*
 30400200,40400200|l|Spirit Wings|Naturgeistflügel|D_002|HPMax:400,Defense:300,Block:50|Defense:100,MPMax:50,PvEDamageDefense:300*
-30200700,30200703,40200700,40200703|l|Superior Daeva Wings|Hochwertige Daeva-Flügel|B_007c|HPMax:400,MPMax:200,Accuracy:25|Defense:100,FrontAttackCriticalResist:40,CriticalResist:100*
-30100301,40100301|l|Warrior Wings|Flügel des Kriegers|A_003a|AbnormalAccuracy:300,Defense:300,MPMax:200|AbnormalResistance:250,PvPDecreaseDamage:100
+30200700,30200703,40200700,40200703|l|Superior Daeva Wings|Hochwertige Daeva-Flügel|B_007C|HPMax:400,MPMax:200,Accuracy:25|Defense:100,FrontAttackCriticalResist:40,CriticalResist:100*
+30100301,40100301|l|Warrior Wings|Flügel des Kriegers|A_003A|AbnormalAccuracy:300,Defense:300,MPMax:200|AbnormalResistance:250,PvPDecreaseDamage:100
 30200400,40200400|r|Aullaeu Wings|Flügel des Aulaus|B_004|MPMax:200,MPRegen:50|HPMax:50,HPRegen:50*
 30600100,40600100|r|Fairy's Dream Wings|Feentraumflügel|F_001|HpPotionRegen:300,HpPotionRate:500|HPMax:50
 30200500,30200503,40200500,40200503|r|Intermediate Daeva Wings|Fortgeschrittene Daeva-Flügel|B_005|HPMax:300,Defense:200|FixingDamage:10,HPMax:500*
