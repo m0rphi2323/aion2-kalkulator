@@ -192,10 +192,15 @@ function avgIL(S) { const on=SLOTS.filter(s=>'wgac'.includes(s.type)&&S.gear[s.i
 
 // ---- Was für die Klasse zählt ----
 const klBase = id => id.replace(/\d$/,''), klPvp = S => S.target.mode==='pvp'?1:0, skPas = x => /Passive|SO_SKILL_038/.test(x[2]);
-// Fertigkeitsstufen: Stufe aus dem Spiel, dazu alles, was sich seitdem an Ausrüstung und Daevanion geändert hat
-function skCount(S) { const m={}; for (const s of SLOTS) { const g=S.gear[s.id]; if (g&&g.on) g.lines.forEach(l=>{ if (l&&l[0]==='SKILL'&&l[2]>=0) m[l[2]]=(m[l[2]]||0)+1; }); }
-  for (const b of DAE_BOARDS) { const N=S.dn[b]&&nodesOf(S,b); for (const i of S.dn[b]||[]) if (N[i]&&N[i].sk>=0) m[N[i].sk]=(m[N[i].sk]||0)+1; } return m; }
-function skLevel(S, j, cnt) { const w=S.who, x=DB_SK[S.cls][j]; if (!w||!w.sk||!x) return null; const e=w.sk.find(y=>y[0]===x[0]); return e?Math.max(0,e[1]+((cnt||skCount(S))[j]||0)-((w.sb||{})[j]||0)):null; }
+// Fertigkeitsstufen: Skillpunkte (S.spk) + Ausrüstung + Daevanion + Arkana-Karten (S.ask: je Karte [[Nummer, Stufen], ...])
+function skCount(S, cards=true) { const m={}, add=(j,n)=>{ m[j]=(m[j]||0)+n; }; for (const s of SLOTS) { const g=S.gear[s.id]; if (g&&g.on) g.lines.forEach(l=>{ if (l&&l[0]==='SKILL'&&l[2]>=0) add(l[2],1); }); }
+  for (const b of DAE_BOARDS) { const N=S.dn[b]&&nodesOf(S,b); for (const i of S.dn[b]||[]) if (N[i]&&N[i].sk>=0) add(N[i].sk,1); } if (cards&&S.ask) for (const i in S.ask) if (S.arc[i]) for (const [j,n] of S.ask[i]) add(j,n); return m; }
+// Aus den geladenen Gesamtstufen ausrechnen, was davon Skillpunkte sind
+function skInit(S) { const w=S.who; if (!w||!w.sk||!w.sk.length) return S; const L=DB_SK[S.cls], no=n=>L.findIndex(x=>x[0]===n), c=w.sb||{}, card={}; S.ask={}; for (const i in w.ak||{}) { S.ask[i]=w.ak[i].map(([n,v])=>[no(n),v]).filter(x=>x[0]>=0&&x[1]>0); for (const [j,v] of S.ask[i]) card[j]=(card[j]||0)+v; }
+  S.spk={}; for (const [n,lv] of w.sk) { const j=no(n); if (j>=0) S.spk[j]=Math.max(0,lv-(c[j]||0)-(card[j]||0)); } return S; }
+function skLevel(S, j, cnt) { return S.spk&&S.spk[j]!=null?S.spk[j]+((cnt||skCount(S))[j]||0):null; }
+const arcTakes = (S,i,j) => { const x=DB_SK[S.cls][j], A=ARC_SK[S.cls], pas=skPas(x); return i===1||i===5||(pas?i===0?A[0].includes(x[0]):i===3&&!A[0].includes(x[0]):i===2?A[1].includes(x[0]):i===4&&A[2].includes(x[0])); };
+const arcUsed = (S,i) => ((S.ask||{})[i]||[]).reduce((a,x)=>a+x[1],0), arcMax = (S,i) => S.arc[i]?4+S.arc[i].enh:0; // vier Fertigkeiten, dazu eine Stufe je Verstärkung
 const skTarget = (S,j) => { const k=GUIDE[S.cls].sk[DB_SK[S.cls][j][0]]; return k?k[klPvp(S)]:0; };
 const skShare = (S,j) => { const k=KL_SK[S.cls][DB_SK[S.cls][j][0]]; return k?k[klPvp(S)]:0; };
 // Welche Spezialität kommt beim Erreichen von Stufe b dazu? Plätze gibt es ab 8, 12 und 20
@@ -290,8 +295,9 @@ function clean(o) {
   for (const f of ['rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);
   const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{}),...(w.t?{t:Math.round(num(w.t,0,1e14))}:{}),...(w.sig?{sig:String(w.sig).slice(0,600)}:{}),...(w.sb&&typeof w.sb==='object'?{sb:Object.fromEntries(Object.entries(w.sb).filter(([k])=>/^\d{1,2}$/.test(k)).map(([k,v])=>[k,Math.round(num(v,0,40))]))}:{}),...(Array.isArray(w.sk)?{sk:w.sk.slice(0,60).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,99)),Math.round(num(x[2],0,2))])}:{}),...(w.ak&&typeof w.ak==='object'?{ak:Object.fromEntries([0,1,2,3,4,5].filter(i=>Array.isArray(w.ak[i])).map(i=>[i,w.ak[i].slice(0,6).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,20))])]))}:{})};
+  const sj=j=>/^\d{1,2}$/.test(j)&&+j<DB_SK[S.cls].length; if (o.spk&&typeof o.spk==='object') { S.spk=Object.fromEntries(Object.entries(o.spk).filter(([j])=>sj(j)).map(([j,v])=>[j,Math.round(num(v,0,30))])); S.ask=Object.fromEntries([0,1,2,3,4,5].filter(i=>o.ask&&Array.isArray(o.ask[i])).map(i=>[i,o.ask[i].filter(x=>Array.isArray(x)&&sj(x[0])).slice(0,4).map(x=>[+x[0],Math.round(num(x[1],1,4))])])); } else if (S.who&&S.who.sk) skInit(S);
   if (S.who) { S.who.gs=Math.round(num(w.gs,0,1e5)); S.who.bv=2; S.who.b=Number.isFinite(w.b)&&w.bv===2?w.b:cpS(S); }
   return S;
 }
-function switchClass(S, cls) { if (S.cls!==cls) { delete S.who; for (const k in S.gear) for (const l of S.gear[k].lines) if (l&&l[0]==='SKILL') l.length=2; } S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
+function switchClass(S, cls) { if (S.cls!==cls) { delete S.who; delete S.spk; delete S.ask; for (const k in S.gear) for (const l of S.gear[k].lines) if (l&&l[0]==='SKILL') l.length=2; } S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
   for (const b in S.dn) setBoard(S,b,S.dn[b]); }

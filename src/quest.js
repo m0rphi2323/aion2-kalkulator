@@ -15,11 +15,14 @@ function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
     for (const x of arr(c.pantheon)) o.pan.push(num(x.deco));
     for (const x of arr(c.stats)) { const k=QS[x.stat]; if (!k) continue; if (k[0]==='-') o.st[k.slice(1)]=(o.st[k.slice(1)]||0)-num(x.value); else o.st[k]=(o.st[k]||0)+num(x.value)/(q100[k]?100:1); }
     for (const g of arr(c.gear)) { const soul=new Set(arr(g.soulStats).map(x=>x.stat)), ln=f=>arr(g.stats).filter(x=>soul.has(x.stat)===f&&QS[x.stat]&&STAT[QS[x.stat]]).map(x=>[QS[x.stat],num(x.value)]); o.it.push([String(g.item),num(g.enchant),ln(false),ln(true),arr(g.skills).map(x=>skillOf(o.cls,x.skill))]); }
+    const nk=x=>{ const j=skillOf(o.cls,x.skill); return j<0?null:DB_SK[o.cls][j][0]; }; o.sk=arr(c.skills).map(x=>[nk(x),num(x.level),0]).filter(x=>x[0]); o.ak={};
+    for (const g of arr(c.gear)) { const i={8101:1,8102:4,8103:2,8104:0,8105:3,8106:5}[String(g.item).slice(0,4)]; if (i===undefined) continue; const m={}; for (const x of arr(g.skills)) { const n=nk(x); if (n) m[n]=(m[n]||0)+num(x.level); } o.ak[i]=Object.entries(m); }
     return o; }).sort((a,b)=>b.at-a.at);
 }
 // Sammlung und echte Endwerte in einen Build übernehmen.
 // same: Questlog und Build zeigen denselben Stand. Sonst ist der Build (von NC) neuer: Questlog liefert nur Sammlung und genauere Nachkommastellen, Gear und Punkte bleiben.
 function applyQL(S, c, same=true, rest) {
+  if (same&&S.who&&!(S.who.sk&&S.who.sk.length)&&c.sk&&c.sk.length) { S.who.sk=c.sk; S.who.ak=c.ak; S.who.sb=skCount(S,false); skInit(S); }
   const pts=[...MAIN,...DEITY], t0=totals(S), has=Object.keys(c.st).length>0;
   if (!same&&!rest&&has) { const T=copyS(S); applyQL(T,c,true); rest=T.rest; } // Schrank, Monolith usw. aus dem alten Stand
   S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; if (same||S.we<0) S.we=c.we; S.ge=c.gv===2?copyS(c.ge):{}; S.rest={};
