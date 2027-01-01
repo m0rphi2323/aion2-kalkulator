@@ -6,19 +6,21 @@ const q100 = {FPMax:1,Stamina:1,RestSPRegen:1};
 function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
   const num=x=>Number.isFinite(+x)?+x:0, arr=x=>Array.isArray(x)?x:[];
   return Object.values(j&&j.characters||{}).filter(c=>c&&/^\d{5,25}$/.test(c.id)&&CLS.some(k=>k[0].toLowerCase()===String(c.class).toLowerCase())).map(c=>{
-    const o={img:String(c.id),n:String(c.name).slice(0,40),cls:CLS.find(k=>k[0].toLowerCase()===String(c.class).toLowerCase())[0],s:num(c.server),cp:num(c.combatPower),lv:num(c.level),at:num(c.updatedAt),pets:{},ti:[],wi:{},we:-1,ge:{},st:{},it:[]};
+    const o={img:String(c.id),n:String(c.name).slice(0,40),cls:CLS.find(k=>k[0].toLowerCase()===String(c.class).toLowerCase())[0],s:num(c.server),cp:num(c.combatPower),lv:num(c.level),at:num(c.updatedAt),gs:num(c.gearScore),pets:{},ti:[],wi:{},we:-1,ge:{},pan:[],st:{},it:[],gv:2};
     for (const x of arr(c.pets)) { const i=PET_ID.indexOf(String(x.pet)); if (i>=0&&x.level>0) o.pets[i]=Math.min(3,num(x.level)); }
     for (const x of arr(c.ownedTitles)) { const i=titleOf(x); if (i>=0) o.ti.push(i); }
     for (const x of arr(c.wings)) { const i=wingOf(x.wing); if (i>=0) o.wi[i]=Math.min(10,num(x.level)); }
     o.we=c.equippedWing?wingOf(c.equippedWing):-1;
-    for (const g of arr(c.genus)) for (const e of arr(g.effects)) { const k=QS[e.option]; if (k&&STAT[k]) o.ge[k]=(o.ge[k]||0)+num(e.value); }
+    for (const g of arr(c.genus)) { const f={intellect:'c',feral:'f',nature:'n',trans:'v',special:'s'}[g.genus]; if (!f) continue; o.ge[f]=Array(9).fill(null); for (const e of arr(g.effects)) { const k=QS[e.option]||(GEN_Q[e.option]&&'~'+GEN_Q[e.option]); if (k&&k[0]!=='-'&&e.slot>=0&&e.slot<9) o.ge[f][e.slot]=[k,num(e.value)]; } }
+    for (const x of arr(c.pantheon)) o.pan.push(num(x.deco));
     for (const x of arr(c.stats)) { const k=QS[x.stat]; if (!k) continue; if (k[0]==='-') o.st[k.slice(1)]=(o.st[k.slice(1)]||0)-num(x.value); else o.st[k]=(o.st[k]||0)+num(x.value)/(q100[k]?100:1); }
     for (const g of arr(c.gear)) { const soul=new Set(arr(g.soulStats).map(x=>x.stat)), ln=f=>arr(g.stats).filter(x=>soul.has(x.stat)===f&&QS[x.stat]&&STAT[QS[x.stat]]).map(x=>[QS[x.stat],num(x.value)]); o.it.push([String(g.item),num(g.enchant),ln(false),ln(true)]); }
     return o; }).sort((a,b)=>b.at-a.at);
 }
 // Sammlung und echte Endwerte in einen Build übernehmen. same: Gear im Build und im Spiel sind auf demselben Stand
 function applyQL(S, c, same=true, rest) {
-  S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; S.we=c.we; S.ge={...c.ge}; S.rest={};
+  S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; S.we=c.we; S.ge=c.gv===2?copyS(c.ge):{}; S.rest={};
+  if (c.pan&&c.pan.length) { S.pan.fill(null); S.pu={}; const R={L:[0],S:[1,2,3,4],F:[5,6,7,8,9,10,11,12,13,14,15,16]}, un=[]; for (const d of c.pan) { const n=DECO[d], p=n&&PAN.find(p=>p.t===n[0]&&p.n===n.slice(1)&&(p.r==='A'||p.r===S.race)), t=p?p.t:d>=5000?'L':d>=1000?'S':'F'; if (p&&R[t].length&&!S.pan.includes(p.id)) S.pan[R[t].shift()]=p.id; else un.push([t,d]); } for (const [t,d] of un) if (R[t].length) S.pu[R[t].shift()]=d; }
   const used=new Set();
   if (same) for (const id in S.gear) { const g=S.gear[id], x=g.nid&&c.it.find(x=>x[0]===g.nid&&!used.has(x)), it=x&&findItem(id,g.item,S.cls); if (x) used.add(x); if (!it||it.custom) continue; // dasselbe Teil: Verstärkung und Linien direkt aus dem Spiel
     g.enh=Math.min(x[1],it.enhMax); g.amp=Math.min(Math.max(0,x[1]-it.enhMax),it.ampMax);

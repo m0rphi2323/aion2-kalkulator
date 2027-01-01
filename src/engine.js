@@ -118,13 +118,18 @@ const petCP = (g,lv) => lv ? Object.entries(PET_FX[g][lv-1]).reduce((a,[k,v])=>a
 const wingOwn = (i,lv) => WINGS[i].ow.map(([k,v,g])=>[k,g?Math.round(v*lv/10):v]);
 const titleSum = S => { const o={}; for (const i in S.ti) for (const [k,v] of TITLES[i].fx) o[k]=(o[k]||0)+v; return Object.entries(o); };
 
-// ---- Kampfkraft: NC veröffentlicht keine Formel. Gewichte je Stat aus Community-Messungen, geprüft an zwei Charakteren mit vollständigen Spielwerten ----
-const CPW = {CombatSpeed:1,AmplifyAllDamage:.66,PvEAmplifyDamage:.61,BossNpcAmplifyDamage:.61,AmplifyWeaponDamage:.625,HardHit:1.02,AdditionalHitRate:.272,AmplifyCriticalDamage:.301,Perfect:.2,DecreaseDamage:.354,DecreaseWeaponDamage:.346,DecreaseCriticalDamage:.163}; // im Verhältnis zu 1 % Kampftempo, wächst mit dem Angriff
-const CPF = {CriticalAddDamage:5.4,PvEAddDamage:30,BossNpcAddDamage:25,MoveSpeed:2.98,CoolTimeDecrease:3,HardHitResist:.89,AmplifyHpHealGet:.314,HpHealRate:2,SKILL:45}; // feste Werte je Punkt, bei Prozent je 0,01 %
-function cpScore(t) { const g=k=>t[k]||0, r=(k,...a)=>a.reduce((s,x)=>s+g(x),0)*(1+g(k)/10000), A=(g('WeaponMin')+g('WeaponMax'))/2+g('WeaponFixingDamage')+g('FixingDamage'), F=45+.138*A;
-  let c=24.5*A*(1+g('DamageRatio')/10000)+5.7*r('AccuracyRatio','Accuracy','WeaponAccuracy')+6.9*r('CriticalRatio','Critical')+r('DefenseRatio','Defense','ArmorDefense')+.2*r('MaxHPRatio','HPMax');
-  for (const k in CPW) c+=F*CPW[k]*g(k)/100; for (const k in CPF) c+=CPF[k]*g(k); return c; }
-const cpS = S => { let n=0; for (const b in S.dn) { const N=nodesOf(S,b); for (const i of S.dn[b]) if (N[i].sk>=0) n++; } return cpScore(totals(S))+CPF.SKILL*n; };
+// ---- Kampfkraft: NC veröffentlicht keine Formel. Gewichte je Stat aus Community-Messungen (Soulbind Stat Scaling, Aida, atreia.app),
+// geprüft an zwei Charakteren mit vollständigen Spielwerten (Abweichung +0,3 % und -2 %) ----
+const CPW = {CombatSpeed:1,AmplifyAllDamage:.66,PvEAmplifyDamage:.61,BossNpcAmplifyDamage:.61,AmplifyWeaponDamage:.625,HardHit:1.02,AdditionalHitRate:.272,AmplifyCriticalDamage:.301,Perfect:.2,DecreaseDamage:.354,DecreaseWeaponDamage:.346,DecreaseCriticalDamage:.163}; // im Verhältnis zu 1 % Kampftempo
+const CPF = {CriticalAddDamage:5.4,PvEAddDamage:30,BossNpcAddDamage:30,PvEAccuracy:6,DefensePierce:1,BackAttackDamage:5,FrontAttackDamage:5,SealStoneAddDamage:6,BlockPierce:.5,IronWall:.51,MoveSpeed:2.98,CoolTimeDecrease:3,HardHitResist:.89,AmplifyHpHealGet:.314,HpHealRate:2,SKILL:40}; // feste Werte je Punkt, bei Prozent je 0,01 %
+const CPT = .00165; // 1 % Kampftempo bringt 0,165 % der Kampfkraft (330 bei 200.000)
+let cpRef = 0; // Kampfkraft, an der sich die Prozentwerte bemessen: die echte oder, ohne Charakter, die geschätzte
+function cpParts(t) { const g=k=>t[k]||0, r=(k,...a)=>a.reduce((s,x)=>s+g(x),0)*(1+g(k)/10000), A=(g('WeaponMin')+g('WeaponMax'))/2+g('WeaponFixingDamage')+g('FixingDamage');
+  let c=24.5*A*(1+g('DamageRatio')/10000)+5.7*r('AccuracyRatio','Accuracy','WeaponAccuracy')+6.9*r('CriticalRatio','Critical')+r('DefenseRatio','Defense','ArmorDefense')+.2*r('MaxHPRatio','HPMax'), x=0;
+  for (const k in CPF) c+=CPF[k]*g(k); for (const k in CPW) x+=CPW[k]*g(k)/100; return [c,x*CPT]; }
+const cpScore = t => { const [c,x]=cpParts(t); return c+x*cpRef; };
+function cpS(S) { const t=totals(S); let n=0; for (const b in S.dn) { const N=nodesOf(S,b); for (const i of S.dn[b]) if (N[i].sk>=0) n++; }
+  if (n) t.SKILL=(t.SKILL||0)+n; if (S.who&&S.who.cp) cpRef=S.who.cp; else { const [c,x]=cpParts(t); cpRef=c/(1-Math.min(.6,x)); } return cpScore(t); }
 const estCP = S => S.who&&S.who.cp ? Math.round(S.who.cp+cpS(S)-S.who.b) : 0; // geladener Wert plus alles, was sich seitdem geändert hat
 
 // ---- Summen ----
@@ -152,7 +157,7 @@ function totals(S, opt={}) {
   { const p=petSum(S.pets); for (const k in p) add(k,p[k],'Pets'); }
   for (const [k,v] of titleSum(S)) add(k,v,TR('Titelsammlung','Title collection'));
   { const w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) add(k,v,TR('Angelegte Flügel','Equipped wings')); for (const i in S.wi) for (const [k,v] of wingOwn(i,S.wi[i])) add(k,v,TR('Flügelsammlung','Wing collection')); }
-  for (const k in S.ge) add(k,S.ge[k],TR('Spezieskenntnis','Genus Insight'));
+  for (const f in S.ge) for (const x of S.ge[f]) if (x&&x[0][0]!=='~') add(x[0],x[1],'Genus Insight');
   for (const k in S.rest) add(k,S.rest[k],TR('Schrank, Monolith, Passive, Buffs (aus dem Spiel)','Closet, Monolith, passives, buffs (from the game)'));
   for (const k in S.attr) add(k,S.attr[k],TR('Zusatzpunkte','Extra points'));
   for (const e of S.extra) add(e[1],e[2],srcName(e[0]));
@@ -208,7 +213,7 @@ function randomLines(S, slotId) { // Chancen aus dem Sheet; nicht gelistete Stat
 const rollValue = ([lo,hi]) => { const s=pick(Array.from({length:20},(_,i)=>[i,Math.pow(.83,i)])); return Math.round(lo+(hi-lo)*s/19); };
 
 // ---- Zustand ----
-const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],ti:{},wi:{},we:-1,ge:{},rest:{},shard:0,target:{mode:'boss',pos:'side',crit:50}});
+const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],ti:{},wi:{},we:-1,ge:{},rest:{},pu:{},shard:0,target:{mode:'boss',pos:'side',crit:50}});
 const newGear = it => ({on:true,item:it.id,enh:it.enhMax,amp:0,lines:[],fuse:false,ms:[]});
 function swapItem(S, id, it) { // anderes Teil in denselben Slot: Steine, Fusion und Roll-Qualität mitnehmen
   const old=S.gear[id], n=newGear(it), P=pool(id,it), o=old&&findItem(id,old.item,S.cls); if (!old) return n;
@@ -247,10 +252,12 @@ function clean(o) {
   for (const i in o.pets||{}) if (PETS[i]&&[1,2,3].includes(+o.pets[i])) S.pets[i]=+o.pets[i];
   for (const i in o.ti||{}) if (own(TITLES,i)&&o.ti[i]) S.ti[i]=1;
   for (const i in o.wi||{}) if (own(WINGS,i)) S.wi[i]=Math.round(num(o.wi[i],0,10)); if (own(WINGS,o.we)) S.we=+o.we;
-  for (const f of ['ge','rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
+  for (const f in GEN) { const a=o.ge&&o.ge[f]; if (Array.isArray(a)&&a.some(Boolean)) S.ge[f]=Array.from({length:9},(_,i)=>Array.isArray(a[i])&&/^~?\w{2,40}$/.test(a[i][0])&&(a[i][0][0]==='~'||a[i][0]==='WeaponMax'||own(STAT,a[i][0]))?[String(a[i][0]),Math.round(num(a[i][1],0,1e5))]:null); }
+  for (const i in o.pu||{}) if (+i>=0&&+i<17&&!S.pan[i]) S.pu[i]=Math.round(num(o.pu[i],0,1e5));
+  for (const f of ['rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);
   const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{})};
-  if (S.who) S.who.b=Number.isFinite(w.b)?w.b:cpS(S);
+  if (S.who) { S.who.gs=Math.round(num(w.gs,0,1e5)); S.who.bv=2; S.who.b=Number.isFinite(w.b)&&w.bv===2?w.b:cpS(S); }
   return S;
 }
 function switchClass(S, cls) { if (S.cls!==cls) delete S.who; S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
