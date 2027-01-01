@@ -24,10 +24,10 @@ const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const icon = s => ico(s.type==='w' ? WI[clsOf(S.cls)[3]] : IC[s.id.replace(/\d$/,'')]);
 
 // ---- Bilder ----
-const pic = n => n?`<img src="${NC_IMG}${n}.png" alt="" loading="lazy" decoding="async">`:'';
+const pic = (n,now) => n?`<img src="${NC_IMG}${n}.png" alt=""${now?'':' loading="lazy" decoding="async"'}>`:'';
 const gearPic = (s,g,it) => { const n=g&&g.ic||it&&itemIcon(s.type,s.pool,clsOf(S.cls)[3],it); return n?pic('Icon_'+n):''; };
 const petPic = p => pic(p.ic[0]==='!'?p.ic.slice(1):'UT_Vehicle_Portrait_'+p.ic);
-const arcPic = (i,a) => a?pic(`Icon_Arcana_Card_${ARC_PIC[i]}_u_${ARC_IMG[a.set]}`):'';
+const arcPic = (i,a) => a?pic(`Icon_Arcana_Card_${ARC_PIC[i]}_u_${ARC_IMG[a.set]}`,1):'';
 document.addEventListener('error',e=>{ const t=e.target; if (t.tagName==='IMG') t.remove(); else if (t.tagName==='image') { const b=t.parentNode.querySelector('.pbg'); if (b) b.remove(); t.remove(); } },true); // fehlt ein Bild, bleibt das Symbol darunter stehen
 const figure = () => { const w=S.who; return archFigure(S.cls,w&&w.g,w&&w.img?PORTRAIT(w.s,w.img):'',w?esc(w.n):cname(S.cls),w?w.cp?`${TR('Kampfkraft','Combat Power')} ${nf(w.cp)}`:esc(w.sv):TR('Dein Build','Your build'),TR('Dein Charakter','Your character')); };
 
@@ -170,7 +170,7 @@ function vPets() {
 const petKey = () => S.who?S.who.r+S.who.s:'x'; // Pets gelten für alle Charaktere auf einem Server
 const savePets = () => { const o=store.get('a2kalk.pets')||{}; o[petKey()]=S.pets; store.set('a2kalk.pets',o); };
 const knownPets = (r,sv) => { const o=store.get('a2kalk.pets')||{}; return o[r+sv]||o.x||{}; };
-const panPic = p => { const n=PAN_IMG[p.t+p.n]||PAN_IMG[p.t+p.n.replace('Wrathful ','')]||(p.n==='Torn Forbidden Pages'?'statueS_L_c_SEQ_TornBook_01':''); return n?pic('icon_AD_'+n):''; };
+const panPic = p => { const n=PAN_IMG[p.t+p.n]||PAN_IMG[p.t+p.n.replace('Wrathful ','')]||(p.n==='Torn Forbidden Pages'?'statueS_L_c_SEQ_TornBook_01':''); return n?pic('icon_AD_'+n,1):''; };
 // ---- Ansicht: Genus Insight ----
 const sv = (k,v) => k[0]==='~'?(/damage$/.test(k)&&k!=='~damage'?nf(v/100,1)+ps():nf(v)):k==='WeaponMax'?nf(v):fv(k,v), LEG = () => `<p class="leg"><span><i class="sw-n"></i>${TR('Rot: hast du, geht besser','Red: you have it, could be better')}</span><span><i class="sw-m"></i>${TR('Gelb: richtig, aber noch nicht am Maximum','Yellow: right, but not maxed yet')}</span><span><i class="sw-b"></i>${TR('Grün: am besten','Green: best')}</span></p>`;
 const goalSel = () => `<select id="ogoal" data-c="goal" style="width:auto" aria-label="${TR('Ziel','Goal')}">${opt('dmg',TR('Ziel: mehr Schaden','Goal: more damage'),goal)}${opt('cp',TR('Ziel: mehr Kampfkraft','Goal: more Combat Power'),goal)}</select>`;
@@ -313,7 +313,7 @@ function paintStats() {
   $('stats').innerHTML=`<p class="s hint">${TR('Maus drauf oder antippen: was der Wert macht und wie er berechnet wird.','Hover or tap a stat to see what it does and how it is calculated.')}</p><div class="big">${S.who?`<div data-t="$cp" tabindex="0" class="bcp"><small>${TR('Kampfkraft','Combat Power')}</small><b>${ec?nf(ec)+(Math.abs(ec-S.who.cp)>=1?` <span class="${ec>S.who.cp?'up':'dn'}" style="font-size:17px">${ec>S.who.cp?'+':'−'}${nf(Math.abs(ec-S.who.cp))}</span>`:''):TR('von NC nicht geliefert','not provided by NC')}</b>${ec&&Math.abs(ec-S.who.cp)>=1?`<small>${TR('im Spiel','in game')} ${nf(S.who.cp)}</small>`:''}</div>`:il?`<div data-t="$cpe" tabindex="0" class="bcp"><small>${TR('Kampfkraft, grob geschätzt','Combat Power, rough estimate')}</small><b>${TR('ca.','approx.')} ${nf(Math.round(cpS(S)/500)*500)}</b></div>`:''}<div data-t="$index" tabindex="0" class="bcp"><small>${TR('Schadensindex','Damage index')}</small><b>${nf(Math.round(ix))}${pct}</b></div><div data-t="$rollcp" tabindex="0"><small>${TR('Roll-CP (Bindung)','Roll CP (binding)')}</small><b>${nf(cp)}</b></div>${S.who&&S.who.gs?`<div data-t="$gs" tabindex="0"><small>${TR('Gear Score im Spiel','Gear score in game')}</small><b>${nf(S.who.gs)}</b></div>`:''}<div data-t="$il" tabindex="0"><small>${TR('Ø Gegenst.-Stufe','Avg. item level')}</small><b>${nf(il,1)}</b></div></div>
   <div class="two" style="margin:0 0 10px"><select id="g-mode" data-t="$target" data-c="mode" aria-label="${TR('Ziel','Target')}">${opt('boss',TR('Ziel: Boss','Target: boss'),g.mode)}${opt('mob',TR('Ziel: Monster','Target: mobs'),g.mode)}${opt('pvp',TR('Ziel: Spieler','Target: players'),g.mode)}</select><select id="g-pos" data-t="$pos" data-c="pos" aria-label="Position">${opt('side',TR('seitlich','from the side'),g.pos)}${opt('back',TR('von hinten','from behind'),g.pos)}${opt('front',TR('frontal','from the front'),g.pos)}</select></div>
   <label class="c s" data-t="$crit" for="g-crit" style="margin-bottom:8px"><span style="flex:1">${TR('Krit-Chance in % (Global-Cap 50)','Crit chance in % (Global cap 50)')}</span><input type="number" id="g-crit" data-n="crit" min="0" max="50" value="${g.crit}" style="width:80px"></label>
-  <div class="fin">${FIN.map(([k,d,e,p])=>`<div data-t="${FTIP[k]}" tabindex="0"><span>${TR(d,e)}</span><b>${p?p1(f[k]):nf(f[k])}${R?diff(f[k],rf[k],p?p1:nf):''}</b></div>`).join('')}</div>${groups}`;
+  <div class="fin${R?' one':''}">${FIN.map(([k,d,e,p])=>`<div data-t="${FTIP[k]}" tabindex="0"><span>${TR(d,e)}</span><b>${p?p1(f[k]):nf(f[k])}${R?diff(f[k],rf[k],p?p1:nf):''}</b></div>`).join('')}</div>${groups}`;
 }
 const FTIP = {atk:'$atk',def:'$def',acc:'$acc',crit:'$fcrit',hp:'$hp',mp:'$mp',cs:'CombatSpeed',ms:'MoveSpeed',eva:'$eva',cres:'$cres',block:'$block'};
 // ---- Erklärungen beim Drüberfahren: Text aus tips.js, dazu die Rechnung mit den eigenen Zahlen ----
