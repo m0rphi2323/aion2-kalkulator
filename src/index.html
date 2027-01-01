@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aion 2 Charakter-Kalkulator</title>
+<meta name="claude:search" content="Interaktiver Gear- und Charakter-Kalkulator für Aion 2 Global, komplett auf Deutsch und Englisch. Interactive Aion 2 build planner and stat calculator in German and English. Alle 9 Klassen, 20 Slots zum An- und Ausziehen, Seelenbindungs-Rolls, Pantheon, Arkana, Daevanion, Schadensindex, Roll-CP, Vergleich, Build-Code und fertige Discord-Nachricht. Dunkle violette Oberfläche mit geflügelter Figur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--h:302;--k:1;color-scheme:dark;--bg:oklch(.175 calc(.032*var(--k)) var(--h));--pan:oklch(.225 calc(.042*var(--k)) var(--h));--pan2:oklch(.275 calc(.052*var(--k)) var(--h));--line:oklch(.37 calc(.07*var(--k)) var(--h));--ink:oklch(.96 calc(.012*var(--k)) var(--h));--mut:oklch(.76 calc(.045*var(--k)) var(--h));--lil:oklch(.79 calc(.13*var(--k)) var(--h));--act:oklch(.52 calc(.2*var(--k)) var(--h));
+--up:#63dcc0;--dn:#ff8aa6;--uni:#ecc877;--her:#ff9a52;--gold:#ecc877;--gold2:#fff2cf;--gem:#63dcc0;--gem2:#d4fff4;--hit:#fff;
+--w0:oklch(.28 calc(.07*var(--k)) var(--h));--w1:oklch(.31 calc(.08*var(--k)) var(--h));--w2:oklch(.345 calc(.09*var(--k)) var(--h));--w3:oklch(.38 calc(.1*var(--k)) var(--h));--w4:oklch(.42 calc(.1*var(--k)) var(--h));--w5:oklch(.46 calc(.1*var(--k)) var(--h));
+--p1:oklch(.37 calc(.14*var(--k)) var(--h));--p2:oklch(.47 calc(.14*var(--k)) var(--h));--p3:oklch(.56 calc(.16*var(--k)) var(--h));--p4:oklch(.62 calc(.16*var(--k)) var(--h));--p5:oklch(.72 calc(.14*var(--k)) var(--h));--p6:oklch(.43 calc(.17*var(--k)) var(--h));--ps:oklch(.87 calc(.08*var(--k)) var(--h));--skin:oklch(.86 calc(.05*var(--k)) var(--h));--wpn:oklch(.94 calc(.03*var(--k)) var(--h));--off:oklch(.5 calc(.08*var(--k)) var(--h))}
+html[data-m=light]{color-scheme:light;--bg:oklch(.965 calc(.012*var(--k)) var(--h));--pan:oklch(.995 calc(.004*var(--k)) var(--h));--pan2:oklch(.93 calc(.025*var(--k)) var(--h));--line:oklch(.82 calc(.045*var(--k)) var(--h));--ink:oklch(.22 calc(.04*var(--k)) var(--h));--mut:oklch(.45 calc(.05*var(--k)) var(--h));--lil:oklch(.47 calc(.18*var(--k)) var(--h));
+--up:#00705a;--dn:#b3123f;--uni:#8a5a00;--her:#b04400;--hit:oklch(.22 calc(.04*var(--k)) var(--h));--ps:oklch(.4 calc(.14*var(--k)) var(--h));--wpn:oklch(.38 calc(.06*var(--k)) var(--h));--gold2:#8a5a00;--gem2:#00705a;--skin:oklch(.74 calc(.06*var(--k)) var(--h));--off:oklch(.62 calc(.08*var(--k)) var(--h));
+--w0:oklch(.9 calc(.03*var(--k)) var(--h));--w1:oklch(.88 calc(.035*var(--k)) var(--h));--w2:oklch(.86 calc(.04*var(--k)) var(--h));--w3:oklch(.84 calc(.045*var(--k)) var(--h));--w4:oklch(.82 calc(.05*var(--k)) var(--h));--w5:oklch(.79 calc(.055*var(--k)) var(--h))}
+html{--t:32px;--fi:13.5px}@media(pointer:coarse){html{--t:42px;--fi:16px}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Mulish,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}
+p{margin:0}small,.s{font-size:12.5px;color:var(--mut)}a{color:var(--lil)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--pan2);border:1px solid var(--line);border-radius:7px;min-height:var(--t);padding:3px 11px;font-weight:700;font-size:13.5px}
+button:hover{border-color:var(--lil)}button.p,[aria-pressed=true]{background:var(--act)!important;border-color:var(--act)!important;color:#fff}button:disabled{opacity:.45;cursor:default}
+select,input[type=number],input[type=text],textarea{width:100%;min-height:var(--t);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:var(--fi)}
+input[type=range]{width:100%;height:calc(var(--t) - 4px);accent-color:var(--lil);margin:0}input[type=checkbox]{width:18px;height:18px;accent-color:var(--act);flex:none;margin:0}
+:focus-visible{outline:3px solid var(--lil);outline-offset:2px}label.c{display:flex;gap:8px;align-items:center;min-height:var(--t)}
+.w{max-width:1600px;margin:auto;padding-inline:max(16px,2.4vw)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}html[lang=en] .de,html[lang=de] .en{display:none}.lg{display:flex}.lg button:first-child{border-radius:8px 0 0 8px;border-right:0}.lg button:last-child{border-radius:0 8px 8px 0}.up{color:var(--up)}.dn{color:var(--dn)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-block:10px 4px}.hd,.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.bar{margin-top:8px;background:var(--pan);border-radius:10px;padding:8px 10px;justify-content:flex-start}.bar form{display:flex;flex:1 1 330px;gap:6px}.bar form select{width:auto;flex:none}.bar form button{flex:none}
+#who:empty,#hits:empty{display:none}#who{flex-basis:100%;order:9}#hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;flex-basis:100%;order:8}#hits button{text-align:left;font-weight:400;padding-block:5px}#hits b,#hits small{display:block}
+.pop{position:relative}.pop>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;background:var(--pan2);border:1px solid var(--line);border-radius:7px;min-height:var(--t);padding:3px 11px;font-weight:700;font-size:13.5px}.pop>summary::-webkit-details-marker{display:none}.pop>summary:hover{border-color:var(--lil)}
+.pop>div{position:absolute;z-index:8;top:calc(100% + 5px);right:0;width:min(330px,calc(100vw - 32px));background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 12px 34px #0007}
+.dot{width:15px;height:15px;border-radius:50%;background:var(--act);flex:none}.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-block:10px}.sw button{padding:0;min-height:36px;border:2px solid transparent;color:transparent;font-size:0}.sw [aria-pressed=true]{background:var(--c)!important;border-color:var(--ink)!important}.sw button{background:var(--c)}.sw input{width:100%;height:36px;min-height:36px;padding:2px;border-radius:7px;border:1px solid var(--line);background:none;cursor:pointer}
+.sv{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-block:5px}.sv>span{flex:1;overflow-wrap:anywhere}.sv button{min-height:28px}@media(pointer:coarse){.sv button{min-height:40px}}#svlist{max-height:46vh;overflow-y:auto;margin-top:8px}
+@media(max-width:560px){.pop{position:static}.pop>div{left:16px;right:16px;top:auto;width:auto}header{position:relative}}
+.cls{display:flex;gap:4px;overflow-x:auto;padding-block:8px 4px;scrollbar-width:thin}
+.cls button{display:flex;flex:1 0 auto;align-items:center;gap:6px;padding:2px 9px 2px 6px;justify-content:center}.cls svg{width:20px;height:20px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}nav .tabs button{flex:none;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--mut);padding:4px 11px}
+nav [aria-selected=true]{color:var(--ink)!important;border-color:var(--lil)!important}
+.sum{display:flex;gap:14px;padding-block:5px;font-size:12.5px;color:var(--mut);overflow-x:auto;scrollbar-width:none;white-space:nowrap}.sum span{flex:none}.sum b{color:var(--ink);font-size:14px}
+main{display:grid;gap:14px;padding-block:12px 24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 300px}.sum{display:none}#stats{position:sticky;top:48px;align-self:start;max-height:calc(100vh - 58px);overflow-y:auto}}
+</style>
+<header class="w">
+  <div class="hd"><h1><span class="de">Aion 2 Charakter-Kalkulator</span><span class="en">Aion 2 Character Calculator</span></h1>
+  <div class="row"><button data-a="undo" id="undo"><span class="de">Rückgängig</span><span class="en">Undo</span></button><button data-a="empty" id="empty"><span class="de">Leer anfangen</span><span class="en">Start empty</span></button>
+  <details class="pop" id="colors"><summary><i class="dot"></i><span class="de">Farben</span><span class="en">Colors</span></summary><div id="colbox"></div></details>
+  <div class="lg" role="group" aria-label="Sprache / Language"><button data-a="lang" data-k="de" id="lang-de">Deutsch</button><button data-a="lang" data-k="en" id="lang-en">English</button></div></div></div>
+  <div class="bar"><div id="find" style="display:contents"></div><details class="pop" id="saves"><summary id="savesum"></summary><div id="savebox"></div></details><button data-a="link" id="link"><span class="de">Link kopieren</span><span class="en">Copy link</span></button><div id="hits" role="status"></div><p class="s" id="who"></p></div>
+  <div class="cls" id="cls" role="group" aria-label="Klasse / Class"></div>
+</header>
+<nav><div class="w"><div class="sum" id="sum"></div><div class="tabs" role="tablist" id="tabs"></div></div></nav>
+<main class="w"><div id="view"></div><aside id="stats" aria-label="Werte / Stats"></aside></main>
+
+<style>
+.gear{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tools select{width:auto;flex:1 1 210px}
+.doll{align-self:start;background:radial-gradient(ellipse 34% 46% at 50% 46%,color-mix(in oklab,var(--act) 38%,transparent),transparent);display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,200px) minmax(0,1fr);gap:4px 8px}.doll .fig{grid-column:2;grid-row:1/11;align-self:stretch;display:flex;align-items:center}.fig svg{width:100%;height:auto;overflow:visible}
+.slot{display:flex;border-radius:4px;background:var(--pan);border:1px solid transparent}.ic{display:grid;place-items:center;width:30px;height:30px;border-radius:3px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.on .q5{background:color-mix(in oklab,var(--her) 24%,var(--bg));box-shadow:inset 0 0 0 1px var(--her)}.on .q4{background:color-mix(in oklab,var(--uni) 20%,var(--bg));box-shadow:inset 0 0 0 1px var(--uni)}.on .q3{box-shadow:inset 0 0 0 1px #4aa3ff}.on .q2{box-shadow:inset 0 0 0 1px var(--up)}
+.slot.r .pick{grid-template-columns:30px minmax(0,1fr)}.slot.l{grid-column:1}.slot.r{grid-column:3}
+.slot .pick{flex:1;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px;align-items:center;text-align:left;background:none;border:0;padding:3px 0 3px 7px;min-height:42px;font-weight:400}
+.slot .pick svg{width:20px;height:20px;color:var(--mut)}.slot b,.slot small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot b{font-size:13px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.slot small{font-size:12px;line-height:1.25}
+.slot .tog{width:38px;flex:none;background:none;border:0;padding:0;display:grid;place-items:center}.tog i{width:26px;height:16px;border-radius:9px;background:var(--line);position:relative;transition:background .15s}.tog i::after{content:"";position:absolute;inset:2px auto 2px 2px;width:12px;border-radius:50%;background:#fff;transition:translate .15s}
+.on .tog i{background:var(--act)}.on .tog i::after{translate:10px 0}.slot.on .pick svg{color:var(--ink)}.slot:not(.on){background:var(--bg);border:1px dashed var(--line)}.slot.sel{border:1px solid var(--lil);background:var(--pan2)}.g4{color:var(--uni)}.g5{color:var(--her)}
+@media(max-width:560px){.ln{grid-template-columns:minmax(0,1fr) 84px}.ln>select{grid-column:1/-1}.doll{grid-template-columns:repeat(2,minmax(0,1fr))}.doll .fig{grid-column:1/-1;grid-row:auto;justify-content:center;height:150px}.fig svg{height:100%;width:auto}.slot.r{grid-column:2}.slot .pick,.slot.r .pick{grid-template-columns:minmax(0,1fr)}.slot .ic{display:none}}
+@media(min-width:1240px){.gear{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)}}
+.ed{background:var(--pan);border-radius:10px;padding:12px;align-self:start;scroll-margin-top:110px}.ed h3 span{display:block;font:700 12.5px Mulish,sans-serif;color:var(--mut);margin-bottom:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 14px;margin-top:6px}.f>span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.f b{color:var(--ink)}
+.ln{border-top:1px solid var(--line);padding-block:6px 4px;display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,1fr) 78px;gap:1px 8px;align-items:center}.ln .rd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 14px;font-size:12.5px;color:var(--mut)}.ln .rd b{color:var(--ink)}.ln.sk{grid-template-columns:minmax(0,1fr)}
+.ms{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:5px;margin-top:4px}.sec{margin-top:11px}.sec>.row{justify-content:space-between}.sec .row button{min-height:28px;padding:2px 8px;font-size:12.5px}.sec .row .row{gap:5px}@media(pointer:coarse){.sec .row button{min-height:40px}}
+.box{background:var(--pan);border-radius:10px;padding:12px;margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px 14px;margin-top:9px}.q label{display:block;font-weight:700;font-size:13.5px}.q small{display:block;margin-top:2px}
+.brd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.brd .box{margin:0}.dn2{display:grid;grid-template-columns:minmax(0,1fr) 74px 54px;gap:3px 6px;align-items:center;font-size:13px;margin-top:6px}.dn2 input{min-height:calc(var(--t) - 4px)}.dn2 i{font-style:normal;color:var(--mut);font-size:12.5px}
+.ex{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,2fr) 38px;gap:5px;margin-top:5px}@media(max-width:560px){.ex{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ex select:nth-child(2){grid-column:1/-1;grid-row:2}.ex button{padding:0}}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:6px}.num{font-weight:700;white-space:nowrap}.res{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.res p{font-size:18px;margin-right:auto}.chg td{text-align:left;vertical-align:top}.chg td:first-child{white-space:nowrap;font-weight:700}
+.top{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.top li{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--pan2);border-radius:8px;padding:10px 12px}.top .num{font:400 24px/1.1 Marcellus,serif}.top button{margin-top:auto}.top li:first-child{box-shadow:inset 0 0 0 1px var(--up)}
+.part{border-top:1px solid var(--line)}.part>summary{display:grid;grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:center;padding-block:5px;cursor:pointer;list-style:none}.part>summary::-webkit-details-marker{display:none}.part>summary:hover b{color:var(--lil)}.nx small{display:inline}.part ul{list-style:none;margin:0 0 8px;padding:0 0 0 44px}.part li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:3px}.part li button{min-height:28px}div.part ul{padding:0;margin-top:6px}
+.gr{display:grid;place-items:center;width:34px;height:26px;border-radius:4px;font-weight:800;font-size:13px;background:var(--pan2)}.gr.grS{background:var(--up);color:var(--bg)}.grS{color:var(--up)}.grA{color:var(--lil)}.grB{color:var(--uni)}.grC{color:var(--her)}.grD{color:var(--dn)}.slot small b{display:inline;font-size:12px}
+@media(max-width:560px){.part>summary{grid-template-columns:34px minmax(0,1fr)}.nx{grid-column:2}.part ul{padding-left:0}.part li{grid-template-columns:56px minmax(0,1fr)}.part li button{grid-column:2;justify-self:start}}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 7px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mut);font-size:12.5px}
+#stats .two{grid-template-columns:1fr 1fr;gap:8px}#stats{background:var(--pan);border-radius:10px;padding:11px 12px}.big{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-bottom:8px}.big div:first-child{grid-column:1/-1}.big b{display:block;font:400 19px/1.1 Marcellus,serif}.big div:first-child b{font-size:29px}
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;border-block:1px solid var(--line);padding-block:5px;margin-bottom:4px}.fin div{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding-block:1.5px}.fin span{color:var(--mut)}
+#stats b{white-space:nowrap}#stats details{border-bottom:1px solid var(--line)}#stats summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;padding-block:2.5px;font-size:13px;list-style:none}#stats summary::-webkit-details-marker{display:none}#stats summary:hover{color:var(--lil)}
+#stats details p{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);padding-left:10px}#stats details p:last-child{padding-bottom:6px}#stats h3{font-size:14.5px;margin:9px 0 2px;color:var(--lil)}
+footer{border-top:1px solid var(--line);padding-block:12px 24px}footer p{max-width:85ch;font-size:13px;color:var(--mut);margin-top:8px}footer summary{cursor:pointer;font-weight:700}
+#msg{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-weight:700;z-index:9}#msg:empty{display:none}
+</style>
+<footer><div class="w"><details><summary><span class="de">Was ist exakt, was geschätzt? Quellen</span><span class="en">What is exact, what is estimated? Sources</span></summary><div class="de">
+<p><b>Was ist exakt?</b> Basiswerte, Verstärkung, Zenit-Verstärkung, Roll-Spannen, Steine, Pantheon und Daevanion stammen aus dem Global-Client 2.0.16 (Stand 16.12.2026), ebenso die deutschen Namen. Die Anzeigewerte rechnen wie das Spiel: Punkte mal (1 + Prozent).</p>
+<p><b>Was ist eine Schätzung?</b> Roll-CP kommt aus dem Google Sheet „Soulbind Stat Scaling“ (Gegenstandsstufe 86, 98, 110, 126) und ist dazwischen und darunter hochgerechnet. Es zählt nur die Seelenbindungs-Linien, nicht die ganze Kampfkraft, denn deren Formel ist nicht öffentlich. Der Schadensindex folgt der Community-Formel und lässt Skills, Abklingzeiten und Gegner-Verteidigung weg: zum Vergleichen gut, kein DPS-Wert. Der MP-Grundwert ist geschätzt. Bei den Arkana-Set-Effekten widersprechen sich die Datenbanken, verwendet sind die Werte von MetaBot.</p></div><div class="en">
+<p><b>What is exact?</b> Base stats, enhancement, Amplified Enhancement, roll ranges, stones, Pantheon and Daevanion come from the Global client 2.0.16 (as of Dec 16, 2026), and so do the item names. Displayed stats use the in-game formula: points times (1 + percent).</p>
+<p><b>What is an estimate?</b> Roll CP comes from the Google Sheet “Soulbind Stat Scaling” (item levels 86, 98, 110, 126) and is extrapolated in between and below. It only counts Soul Binding lines, not full Combat Power, because that formula is not public. The damage index follows the community formula and leaves out skills, cooldowns and enemy defense: good for comparing, not a DPS value. Base MP is estimated. Databases disagree on Arcana set effects; the values used here are MetaBot’s.</p></div>
+<p><span class="de">Quellen</span><span class="en">Sources</span>: <a href="https://docs.google.com/spreadsheets/d/1IdRSs9i2LlLL1GkeZQOOIoxdfokJmIVItAwrCbUZ5ec/htmlview">Soulbind Stat Scaling</a>, <a href="https://aion2hub.com/database">AION2 Hub</a>, <a href="https://metabot.gg/de_DE/aion-2/stats">MetaBot</a>, <a href="https://zazenss.github.io/aion2bible/">Kanon's Aion 2 Bible</a>, <a href="https://gamewith.ai/aion2/en/items/110630036">GameWith</a>. <span class="de">Inoffizielles Fan-Projekt, nicht mit NC verbunden.</span><span class="en">Unofficial fan project, not affiliated with NC.</span></p></details>
+</div></footer>
+<div id="msg" role="status"></div>
+<script src="data.js"></script>
+<script src="names.js"></script>
+<script src="engine.js"></script>
+<script src="optimizer.js"></script>
+<script src="grab.js"></script>
+<script src="import.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

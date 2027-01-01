@@ -1,0 +1,17 @@
+// Holt einen Charakter aus den öffentlichen NC-Daten und kürzt ihn auf das Nötige.
+// J(pfad) liefert JSON. Läuft unverändert im Relay (api/nc.js) und im Lesezeichen auf aion2.plaync.com.
+async function grab(J, region, server, id) {
+  const c=encodeURIComponent(decodeURIComponent(id)), q=l=>`region=${region}&lang=${l}&serverId=${server}&characterId=${c}`, A='/api/character/';
+  const [i,e,de]=await Promise.all([J(A+'info?'+q('en-US')),J(A+'equipment?'+q('en-US')),J(A+'equipment?'+q('de-DE')).catch(()=>null)]);
+  const list=e.equipment.equipmentList||[], names={}; for (const x of de&&de.equipment&&de.equipment.equipmentList||[]) names[x.slotPos]=x.name;
+  const boards=(i.daevanion&&i.daevanion.boardList||[]).filter(b=>b.openNodeCount), it=[], dae={}, jobs=[];
+  for (const x of list) { const row={p:x.slotPosName,n:x.name,d:names[x.slotPos]||x.name,g:x.grade,e:x.enchantLevel||0,a:x.exceedLevel||0}; it.push(row);
+    if (!/^(Arcana|Rune|Belt|Amulet)/.test(x.slotPosName)) jobs.push(async()=>{ const d=await J(A+`equipment/item?${q('en-US')}&id=${x.id}&slotPos=${x.slotPos}&enchantLevel=${row.e}&exceedLevel=${row.a}`);
+      row.l=d.level; row.m=(d.mainStats||[]).map(m=>[m.id,m.minValue||'',m.value,m.extra||'0']); row.s=(d.subStats||[]).map(s=>[s.id,s.value,s.added?1:0]); row.k=(d.subSkills||[]).map(s=>s.added?1:0); row.t=(d.magicStoneStat||[]).map(s=>[s.id,s.value]); }); }
+  for (const b of boards) jobs.push(async()=>{ const d=await J(A+`daevanion/detail?${q('en-US')}&boardId=${b.id}`); dae[b.name]=(d.openStatEffectList||[]).map(x=>x.desc); });
+  await Promise.all([0,1,2,3].map(async()=>{ while (jobs.length) await jobs.shift()(); }));
+  const p=i.profile;
+  return {v:1,n:p.characterName,cls:p.className,race:p.raceId,lv:p.characterLevel,cp:p.combatPower,sv:p.serverName,r:region,s:server,id:c,
+    st:Object.fromEntries((i.stat&&i.stat.statList||[]).map(s=>[s.type,s.value])), ti:(i.title&&i.title.titleList||[]).flatMap(t=>[...(t.equipStatList||[]),...(t.statList||[])].map(x=>x.desc)), it, dae};
+}
+if (typeof module!=='undefined') module.exports=grab;
