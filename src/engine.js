@@ -255,7 +255,7 @@ function clean(o) {
   for (const b of DAE_BOARDS) { const N=nodesOf(S,b), a=o.dn&&o.dn[b]; if (Array.isArray(a)) setBoard(S,b,[...new Set(a)].filter(i=>N[i]&&!N[i].start).sort((x,y)=>x-y)); else if (S.dae[b]&&Object.keys(B[b]).every(k=>S.dae[b][k]===B[b][k])) S.dn[b]=allNodes(S,b); }
   for (const i in o.pets||{}) if (PETS[i]&&[1,2,3].includes(+o.pets[i])) S.pets[i]=+o.pets[i];
   for (const i in o.ti||{}) if (own(TITLES,i)&&o.ti[i]) S.ti[i]=1;
-  for (const i in o.wi||{}) if (own(WINGS,i)) S.wi[i]=Math.round(num(o.wi[i],0,10)); if (own(WINGS,o.we)) S.we=+o.we;
+  for (const i in o.wi||{}) if (own(WINGS,i)) S.wi[i]=0; if (own(WINGS,o.we)) S.we=+o.we;
   for (const f in GEN) { const a=o.ge&&o.ge[f]; if (Array.isArray(a)&&a.some(Boolean)) S.ge[f]=Array.from({length:9},(_,i)=>Array.isArray(a[i])&&/^~?\w{2,40}$/.test(a[i][0])&&(a[i][0][0]==='~'||a[i][0]==='WeaponMax'||own(STAT,a[i][0]))?[String(a[i][0]),Math.round(num(a[i][1],0,1e5))]:null); }
   for (const i in o.pu||{}) if (+i>=0&&+i<17&&!S.pan[i]) S.pu[i]=Math.round(num(o.pu[i],0,1e5));
   for (const f of ['rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }

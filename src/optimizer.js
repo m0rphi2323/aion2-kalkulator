@@ -45,9 +45,9 @@ function rateOf(id, it, kind, l) { // -> {p: Chance, n: Versuche im Schnitt} ode
   if (isRune(id)) return {p:RUNE_P[l-1],n:runeTries(l)}; if (/^(belt|amulet)$/.test(SLOT[id].type)) return null;
   if (kind==='amp') return it.grade>=5?{p:AMP_P[l-1]/2,n:2/AMP_P[l-1]}:{p:AMP_P[l-1],n:tries(AMP_P[l-1],AMP_PITY[l-1])};
   return l<=10?{p:1,n:1}:{p:ENH_P[(l-11)%5],n:tries(ENH_P[(l-11)%5],.05)}; }
-// Alle noch offenen Stufen eines Teils: [{kind, l, p, n, c: CP, d: Schaden}], jede gegenüber der Stufe davor
-function ladder(S, id, kind, from, to) { const g=S.gear[id], it=findItem(id,g.item,S.cls), T=copyS(S), out=[]; cpS(S); let t=totals(T), c=cpScore(t), x=index(t,S.target);
-  for (let l=from+1;l<=to;l++) { if (kind==='amp') T.gear[id].enh=Math.max(T.gear[id].enh,it.enhMax); T.gear[id][kind]=l; t=totals(T); const c1=cpScore(t), x1=index(t,S.target); out.push({kind,l,...(rateOf(id,it,kind,l)||{}),c:c1-c,d:x>0?x1/x-1:0}); c=c1; x=x1; } return out; }
+// Einzelne Stufen eines Teils: [{kind, l, p, n, c: CP, d: Schaden}], jede gegenüber dem Stand in S
+function rungs(S, id, kind, from, to) { const it=findItem(id,S.gear[id].item,S.cls), T=copyS(S), out=[]; cpS(S); const t0=totals(S), c0=cpScore(t0), x0=index(t0,S.target);
+  for (let l=from+1;l<=to;l++) { T.gear[id]={...S.gear[id],on:true}; if (kind==='amp') T.gear[id].enh=Math.max(T.gear[id].enh,it.enhMax); T.gear[id][kind]=l; const t=totals(T); out.push({kind,l,...(rateOf(id,it,kind,l)||{}),c:cpScore(t)-c0,d:x0>0?index(t,S.target)/x0-1:0}); } return out; }
 const ownWing = (S,goal) => { const t={...totals(S)}, f=valOf(S,goal), w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) t[k]-=v; let b=S.we,bv=-1; for (const i in S.wi) { const x={...t}; for (const [k,v] of WINGS[i].eq) x[k]=(x[k]||0)+v; const v=f(x); if (v>bv) { bv=v; b=+i; } } return b; };
 // Der Upgrade-Weg: von sicher nach schwer, Runen zuletzt. f wendet die Stufe an, rows sind Bereiche, lad die Teile mit einzelnen Stufen
 const STAGES = [
@@ -58,11 +58,23 @@ const STAGES = [
   {k:'amp',f(S){ AREA.enh(S); },lad:['amp',0,99]},
   {k:'coll',f(S,goal){ for (const k of ['dae','pets','ti','wing']) if (known(S,k)) AREA[k](S,goal); },rows:['dae','pets','ti','wing']},
   {k:'rune',f(S){ AREA.rune(S); },lad:['enh',0,99,1]}];
-function roadmap(S, goal) { const T=copyS(S), x0=index(totals(S),S.target); let c=cpS(S), d=0; const c0=c;
-  return STAGES.map((s,i)=>{ s.f(T,goal); const t=totals(T), c1=cpS(T), d1=x0>0?index(t,S.target)/x0-1:0, o={k:s.k,i,c:c1-c,d:(1+d1)/(1+d)-1,cc:c1-c0,dd:d1,rows:s.rows||[],lad:[]}; c=c1; d=d1;
-    cpS(S); if (s.lad) { const [kind,lo,hi,rn]=s.lad; for (const [id,g,it] of gearOn(S)) { if (it.custom||isRune(id)!==!!rn) continue; const from=Math.max(lo,g[kind]), to=Math.min(hi,kind==='amp'?it.ampMax:it.enhMax); if (from<to) o.lad.push({id,g,it,from,steps:ladder(S,id,kind,from,to)}); }
-      const w=x=>{ const s=x.steps[0]; return (goal==='cp'?s.c:s.d+s.c*1e-9)/(s.n||1); }; o.lad.sort((a,b)=>w(b)-w(a)); }
-    return o; }); }
+// Felder eines Bereichs von X nach T übernehmen
+const putArea = { ms(T,X){ for (const id in X.gear) if (T.gear[id]) T.gear[id].ms=copyS(X.gear[id].ms); }, lines(T,X){ for (const id in X.gear) if (T.gear[id]) { T.gear[id].lines=copyS(X.gear[id].lines); T.gear[id].fuse=X.gear[id].fuse; } },
+  enh(T,X){ for (const id in X.gear) if (T.gear[id]&&!isRune(id)) { T.gear[id].enh=X.gear[id].enh; T.gear[id].amp=X.gear[id].amp; } }, rune(T,X){ for (const id in X.gear) if (T.gear[id]&&isRune(id)) T.gear[id].enh=X.gear[id].enh; },
+  arc(T,X){ T.arc=copyS(X.arc); }, pan(T,X){ T.pan=[...X.pan]; T.pu={...X.pu}; }, dae(T,X){ T.dae=copyS(X.dae); T.dn=copyS(X.dn); }, gen(T,X){ T.ge=copyS(X.ge); }, pets(T,X){ T.pets={...X.pets}; }, wing(T,X){ T.wi={...X.wi}; T.we=X.we; }, ti(T,X){ T.ti={...X.ti}; } };
+const areaSame = (A,B,k) => { const a=copyS(A), b=copyS(A); putArea[k](b,B); return JSON.stringify(a)===JSON.stringify(b); };
+// Der ganze Weg. B: dein echter Stand (bestimmt Liste und Reihenfolge, damit beim Ausprobieren nichts springt), S: der angezeigte Stand, von dem aus alle Gewinne zählen, A: Bereiche aus areas(S)
+function roadmap(B, S, goal, A) {
+  const x0=index(totals(S),S.target), all=copyS(S), res=T=>{ const c=cpS(T), x=index(totals(T),S.target); return [c,x0>0?x/x0-1:0]; }, c0=cpS(S), L=gearOn(B).filter(([id])=>S.gear[id]&&S.gear[id].item===B.gear[id].item&&S.gear[id].on);
+  const out=STAGES.map((s,i)=>{ const T=copyS(S), lad=[];
+    for (const k of s.rows||[]) { const a=A.find(x=>x.k===k); if (a) { putArea[k](T,a.T); putArea[k](all,a.T); } }
+    if (s.k==='safe') { const w=ownWing(S,goal); T.we=w; if (!A.some(x=>x.k==='wing')) all.we=w; }
+    if (s.lad) { const [kind,lo,hi,rn]=s.lad; for (const [id,,it] of L) { if (it.custom||isRune(id)!==!!rn) continue; const max=Math.min(hi,kind==='amp'?it.ampMax:it.enhMax), goalL=rn?Math.min(max,RUNE_GOAL):max, from=Math.max(lo,B.gear[id][kind]);
+      for (const X of [T,all]) { const g=X.gear[id]; if (kind==='amp'&&g.amp<goalL) g.enh=it.enhMax; g[kind]=Math.max(g[kind],goalL); } if (from<max) lad.push({id,it,from,to:max}); } }
+    const [c,d]=res(T); cpS(S); return {k:s.k,i,T,c:c-c0,d,rows:s.rows||[],lad}; });
+  for (const o of out) for (const x of o.lad) { const kind=STAGES[o.i].lad[0]; x.kind=kind; x.steps=rungs(S,x.id,kind,x.from,x.to); const w=rungs(B,x.id,kind,x.from,x.from+1)[0]; x.w=(goal==='cp'?w.c:w.d+w.c*1e-9)/(w.n||1); }
+  for (const o of out) o.lad.sort((a,b)=>b.w-a.w);
+  const [c,d]=res(all); cpS(S); return {stages:out,c:c-c0,d,all}; }
 const AREA = { // was "am besten" für jeden Bereich heißt
   lines(S,goal){ for (const [id,g,it] of gearOn(S)) if (it.lines&&!it.custom) { g.fuse=!!it.fuse; const P=pool(id,it), L=lineStates(S,id,goal); g.lines=L.map((q,i)=>q.to?P[q.to[0]]?[q.to[0],Math.round((P[q.to[0]][0]+P[q.to[0]][1])/2)]:q.to:g.lines[i]); } },
   ms(S,goal){ const k=stoneKeys(S,goal); for (const [id,g,it] of gearOn(S)) if (it.sock) g.ms=bestStones(S,id,k,goal); },
