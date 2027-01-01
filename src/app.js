@@ -195,7 +195,7 @@ function boardSvg(b) {
     s+=n.start?`<g>${q}</g>`:`<g class="nd${o?' o':way.has(i)?' w':''}" id="dn-${i}" data-a="node" data-i="${i}" role="button" tabindex="0" aria-pressed="${o}" aria-label="${t}"><title>${t}</title>${q}</g>`; });
   return `<svg class="board" viewBox="0 0 ${V} ${V}"><defs>${d}</defs>${s}</svg>`;
 }
-const skillRow = (i,n) => `<div title="${skNm(i)}"><i class="ap">${pic('ICON_'+DB_SK[S.cls][i][2])}</i><span>${skNm(i)}</span><b>+${n}</b></div>`;
+const skillRow = (i,n) => `<div title="${skNm(i)}"><i class="ap">${pic('ICON_'+DB_SK[S.cls][i][2])}</i><span>${skNm(i).replace(/(\p{Ll}{3})(vorbereit|vereinig|umwandl|verteidig|schuss|analyse|fokus|bruch|pfeil|schild|formation|absorption|harpune|schutz|heit|schmetter|verst|blockade|aufhebung|lichkeit|beherrsch|schwör|explosion|strahl|angriff|kontroll|wider|geschoss|schritt|schlag|stoß|stärk|kraft|haltung)/gu,'$1&shy;$2')}</span><b>+${n}</b></div>`;
 const skillRows = E => [[0,TR('Aktiv','Active')],[1,TR('Passiv','Passive')]].map(([p,t])=>{ const R=E.filter(([i])=>(skPas(DB_SK[S.cls][i])?1:0)===p); return R.length?`<div class="dskg"><small>${t}</small><div class="dsk">${R.map(([i,n])=>skillRow(i,n)).join('')}</div></div>`:''; }).join('');
 function vDae() {
   const b=dbSel, N=nodesOf(S,b), have=S.dae[b]||{}, max={}, pts=x=>(S.dn[x]||[]).length, tot=x=>nodesOf(S,x).length-1, sk={}, all={}, mAll={}, skA={}, w=bestWay(S,b);
