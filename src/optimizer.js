@@ -159,20 +159,47 @@ function bestWay(S, b) { const N=nodesOf(S,b), open=new Set(S.dn[b]||[]), base=s
 // Pets nach Kampfkraft je Seele; nur was man in der eigenen Fraktion oder im Abgrund findet
 const petHere = (S,p) => p.r!=='-'&&(p.r.includes('X')||p.r.includes('B')||p.r.includes(S.race==='L'?'V':'A'));
 function petPlan(S) { return PETS.flatMap((p,i)=>{ const lv=S.pets[i]||0; if (lv===3||p.g==='s'||!petHere(S,p)) return []; const cp=petCP(p.g,3)-petCP(p.g,lv), souls=105-PET_SOULS[lv]; return [{i,cp,souls}]; }).sort((a,b)=>b.cp/b.souls-a.cp/a.souls); }
-// Roll-Reihenfolge: je Teil alle Linien, die sich neu zu rollen lohnen, mit mittlerem Roll gerechnet.
-// B: echter Stand (bestimmt Auswahl und Reihenfolge), S: angezeigter Stand, von dem aus die Gewinne zählen
-function rollPlan(B, S, goal) {
-  const meas=X=>{ const c=cpS(X), t=totals(X); return [c,index(t,X.target)]; }, diff=(b,a)=>[b[0]-a[0],a[1]>0?b[1]/a[1]-1:0], rank=([c,d])=>goal==='cp'?c:d*1e6+c*1e-3;
-  const put=(X,id,it,i,l,fuse)=>{ const g=X.gear[id]; if (fuse) g.fuse=true; while (g.lines.length<i) g.lines.push(null); g.lines[i]=l?[...l]:null; return X; };
+// Roll-Anleitung je Klasse. Stand Dezember 2026, abgeglichen aus: cfnboost.com (Linien der besten 1 % je Klasse und Teil), metabot.gg (54.435 Teile),
+// invenglobal.com (Kleriker nach dem Patch vom 2. Dezember), aoeah.com und aion2vault.com.
+// p: passive Fertigkeiten für Rüstung, Halskette, Ohrringe; a: aktive für Ringe, wichtigste zuerst
+const ROLL_SK = {
+  Gladiator:{p:['Attack Preparation','Experienced Counterstrike','Impact Hit'],a:['Rending Blow','Ruinous Blow','Overhead Slam']},
+  Templar:{p:['Fury','Impact Hit','Insulting Roar'],a:['Judgment','Punishment','Vicious Strike']},
+  Assassin:{p:['Rear Smite','Assault Stance','Exploit Weakness'],a:['Insignia Explosion','Heart Gore','Quick Slice']},
+  Ranger:{p:['Focused Eye',"Hunter's Resolve","Hunter's Soul"],a:['Drill Dart','Deadshot','Gale Arrow','Burst Arrow']},
+  Sorcerer:{p:['Robe of Flame','Fire Mark'],a:['Wish of Concentration','Hellfire','Blaze','Bittercold Wind']},
+  Elementalist:{p:['Spirit Strike','Mental Focus','Element Unification',"Spirit's Descent"],a:['Combustion','Elemental Fusion','Summon: Fire Spirit']},
+  Cleric:{p:['Radiant Benediction',"Earth's Grace","Empyrean Lord's Grace"],a:['Bolt','Condemnation','Divine Aura','Radiant Recovery']},
+  Chanter:{p:["Wind's Promise",'Attack Preparation','Impact Hit'],a:['Onslaught','Dark Crush','Spinning Strike','Incandescent Blow']},
+  Fighter:{p:['Dominance','Rampage Boost','Impact Hit'],a:['Exploding Fist','Flurry','Roundhouse','Rampage']}};
+// m: Spezialwerte, die es nur auf diesem Teil (oder wenigen) gibt; x: gut, wenn noch Platz ist. Zusätze je Klasse, wenn über 60 % der Besten sie tragen
+const WPN=['CombatSpeed','AmplifyWeaponDamage','AmplifyAllDamage','STR','AdditionalHitRate'];
+const ROLL_ST = {weapon:{m:WPN},guard:{m:WPN},helm:{m:['DamageRatio','HardHit']},shoulder:{m:['AmplifyCriticalDamage','HardHit']},chest:{m:['AmplifyAllDamage'],x:['Perfect']},pants:{m:['DamageRatio'],x:['DecreaseDamage','Perfect']},gloves:{m:['CombatSpeed'],x:['Perfect']},boots:{m:['MoveSpeed'],x:['Perfect']},cape:{m:['DamageRatio','HardHit']},neck:{m:['CombatSpeed','STR']},ear:{m:['MoveSpeed','STR']},ring:{m:['STR']}};
+const ROLL_CL = {Templar:{helm:{x:['AmplifyHpHealGet']},pants:{m:['DecreaseDamage']}},Cleric:{helm:{x:['AmplifyHpHealGet']},pants:{m:['DecreaseDamage']}},Chanter:{helm:{x:['AmplifyHpHealGet']},pants:{m:['DecreaseDamage']},chest:{x:['DecreaseWeaponDamage']},cape:{x:['DecreaseCriticalDamage']}},Gladiator:{pants:{m:['DecreaseDamage']}},
+  Sorcerer:{helm:{x:['AmplifyHpHealGet']},chest:{x:['DecreaseWeaponDamage']}},Ranger:{helm:{x:['DecreaseWeaponDamage']},chest:{x:['DecreaseWeaponDamage']},cape:{x:['DecreaseWeaponDamage']}},Elementalist:{helm:{x:['DecreaseWeaponDamage']},chest:{x:['DecreaseWeaponDamage']}}};
+const isPas = x => /Passive|SO_SKILL_038/.test(x[2]);
+const rollSkills = cls => { const f=L=>L.map(n=>DB_SK[cls].findIndex(x=>x[0]===n)).filter(i=>i>=0), D=ROLL_SK[cls]||{p:[],a:[]}; return {p:f(D.p),a:f(D.a)}; };
+// Ein Teil gegen die Vorgabe halten. want: {p,a} mit Nummern aus DB_SK
+function rollTarget(S, id, want) { const g=S.gear[id], it=findItem(id,g.item,S.cls), P=pool(id,it), base=id.replace(/\d$/,''), n=it.lines+(it.fuse?1:0), L=Array.from({length:n},(_,i)=>g.lines[i]||null);
+  const A=ROLL_ST[base]||{m:[]}, B=(ROLL_CL[S.cls]||{})[base]||{}, W=rollWeights(id,it,[]), sum=W.reduce((a,x)=>a+x[1],0)||1, ch=k=>((W.find(x=>x[0]===k)||[0,0])[1])/sum;
+  let must=it.deity?[...new Set(bestLines(S,id,'dmg').map(l=>l[0]))].slice(0,n):[...new Set([...A.m,...(B.m||[])])].filter(k=>P[k]).sort((a,b)=>ch(b)-ch(a)); const extra=it.deity?[]:[...new Set([...(A.x||[]),...(B.x||[])])].filter(k=>P[k]&&!must.includes(k));
+  const skOk=!it.deity&&!/^(weapon|guard)$/.test(base)&&W.some(x=>x[0]==='SKILL'), sk=skOk?(base==='ring'?want.a:want.p):[], at=k=>L.findIndex(l=>l&&l[0]===k), skAt=j=>L.findIndex(l=>l&&l[0]==='SKILL'&&l[2]===j);
+  const mk=(type,k,j)=>{ const i=type==='sk'?skAt(j):at(k); return {type,k,j,i,has:i>=0,ch:ch(type==='sk'?'SKILL':k),r:P[k]}; };
+  const M=must.map(k=>mk('spec',k)), O=[...(it.deity||!P.WeaponFixingDamage?[]:[mk('atk','WeaponFixingDamage')]),...sk.slice(0,2).map(j=>mk('sk','SKILL',j)),...extra.map(k=>mk('extra',k)),...sk.slice(2).map(j=>mk('sk','SKILL',j))];
+  const T=M.length>n?[...M.filter(x=>x.has),...M.filter(x=>!x.has)].slice(0,n):[...M,...[...O.filter(x=>x.has),...O.filter(x=>!x.has)].slice(0,n-M.length)], ord={spec:0,atk:1,sk:2,extra:3}; T.sort((a,b)=>ord[a.type]-ord[b.type]);
+  for (const x of T) { if (!x.has) { x.st='miss'; continue; } const v=L[x.i][1]; x.v=v; x.st=x.type==='sk'||!x.r||v>=x.r[1]-(x.r[1]-x.r[0])*.3?'ok':'up'; x.full=x.r&&v>=x.r[1]; }
+  const used=new Set(T.filter(x=>x.has).map(x=>x.i)); return {it,n,T,P,L,spare:L.map((l,i)=>i).filter(i=>!used.has(i))}; }
+// B: echter Stand (bestimmt Liste und Reihenfolge), S: angezeigter Stand, von dem aus die Gewinne zählen
+function rollPlan(B, S, want) {
+  const meas=X=>{ const c=cpS(X), t=totals(X); return [c,index(t,X.target)]; }, diff=(b,a)=>[b[0]-a[0],a[1]>0?b[1]/a[1]-1:0];
+  const put=(X,id,it,i,l,fuse)=>{ const g=X.gear[id]; if (fuse) g.fuse=true; while (g.lines.length<i) g.lines.push(null); g.lines[i]=l?[...l]:null; return X; }, mid=r=>Math.round((r[0]+r[1])/2);
   const b0=meas(B), s0=meas(S), out=[], rest=[];
   for (const [id,g,it] of gearOn(B)) { if (!it.lines||!S.gear[id]||S.gear[id].item!==g.item) continue; if (it.custom) { rest.push({id,it,why:'custom'}); continue; }
-    const P=pool(id,it), F=copyS(B), mid=k=>[k,Math.round((P[k][0]+P[k][1])/2)]; if (it.fuse) F.gear[id].fuse=true; const st=lineStates(F,id,goal)||[], lines=[];
-    st.forEach((q,i)=>{ const own=g.lines[i]||null, k=q.to?q.to[0]:own&&own[0], fuse=it.fuse&&!g.fuse&&i>=it.lines; if (!k||!P[k]) return; const to=mid(k); if (own&&own[0]===k&&own[1]>=to[1]) return;
-      const gb=diff(meas(put(copyS(B),id,it,i,to,fuse)),b0); if (goal==='cp'?gb[0]<1:gb[1]<5e-5) return;
-      const keep=g.lines.filter((l,j)=>l&&j!==i&&l[0]!=='SKILL').map(l=>l[0]).concat(st.filter((x,j)=>j!==i&&x.to).map(x=>x.to[0])), good=Object.keys(P).filter(x=>x!==k&&!keep.includes(x)).map(x=>[x,rank(diff(meas(put(copyS(B),id,it,i,mid(x),fuse)),b0))]).filter(x=>x[1]>=rank(gb)*.75).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-      let ch=0; if (!it.deity&&!fuse) { const W=rollWeights(id,it,g.lines.filter((l,j)=>l&&j!==i&&l[0]!=='SKILL').map(l=>l[0])), sum=W.reduce((a,x)=>a+x[1],0); ch=sum?W.filter(x=>x[0]===k||good.includes(x[0])).reduce((a,x)=>a+x[1],0)/sum:0; }
-      const cur=S.gear[id].lines[i]||null, tried=JSON.stringify(cur)!==JSON.stringify(own); lines.push({i,own,to,fuse,good:good.slice(0,3),ch,tried,gb,g:tried?[0,0]:diff(meas(put(copyS(S),id,it,i,to,fuse)),s0)}); });
-    if (!lines.length) { rest.push({id,it,why:'best'}); continue; }
-    lines.sort((a,b)=>rank(b.gb)-rank(a.gb)); const all=(X,L)=>L.reduce((T,l)=>put(T,id,it,l.i,l.to,l.fuse),copyS(X)), open=lines.filter(l=>!l.tried);
-    out.push({id,it,lines,T:all(S,open),gb:diff(meas(all(B,lines)),b0),g:open.length?diff(meas(all(S,open)),s0):[0,0],tried:lines.some(l=>l.tried)}); }
-  out.sort((a,b)=>rank(b.gb)-rank(a.gb)); let A=copyS(S); for (const x of out) A.gear[x.id]=copyS(x.T.gear[x.id]); const total=diff(meas(A),s0); cpS(S); return {out,rest,total,T:A}; }
+    const R=rollTarget(B,id,want), drop=i=>{ const l=R.L[i]; return !l?-1:meas(B)[0]-meas(put(copyS(B),id,it,i,null))[0]; };
+    const room=R.spare.map(i=>[i,it.fuse&&!g.fuse&&i>=it.lines?-2:drop(i)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]), skx=new Set(R.L.filter(l=>l&&l[0]==='SKILL').map(l=>l[2]));
+    const rows=R.T.map(x=>{ const y={...x}; if (x.st==='miss') { y.i=room.shift(); y.to=x.type==='sk'?['SKILL',1,x.j]:[x.k,mid(x.r)]; } else if (x.st==='up') y.to=[x.k,x.r[1]]; if (y.to==null||y.i==null) return {...y,to:null};
+      y.own=g.lines[y.i]||null; y.fuse=it.fuse&&!g.fuse&&y.i>=it.lines; y.tried=JSON.stringify(S.gear[id].lines[y.i]||null)!==JSON.stringify(y.own); y.g=y.tried?[0,0]:diff(meas(put(copyS(S),id,it,y.i,y.to,y.fuse)),s0); return y; });
+    const todo=rows.filter(x=>x.to), all=(X,L)=>L.reduce((T,l)=>put(T,id,it,l.i,l.to,l.fuse),copyS(X)), open=todo.filter(x=>!x.tried), c=(t,s)=>rows.filter(x=>x.type===t&&x.st===s).length;
+    const o={id,it,rows,T:all(S,open),gb:todo.length?diff(meas(all(B,todo)),b0):[0,0],g:open.length?diff(meas(all(S,open)),s0):[0,0],tried:todo.some(x=>x.tried),spec:[c('spec','ok'),rows.filter(x=>x.type==='spec').length],unk:R.L.some(l=>l&&l[0]==='SKILL'&&l[2]==null)};
+    o.w=c('spec','miss')*100+c('spec','up')*40+c('atk','miss')*12+c('sk','miss')*10+c('atk','up')*5+c('extra','miss'); if (todo.length) out.push(o); else rest.push({...o,why:'best'}); }
+  out.sort((a,b)=>b.w-a.w||b.gb[0]-a.gb[0]); cpS(S); return {out,rest}; }
