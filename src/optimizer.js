@@ -18,7 +18,7 @@ function bestArcana(S, goal='dmg') {
     if (v>wv) { wv=v; win=T.arc; } }
   return win;
 }
-const panKnown = S => !S.who||S.pan.some(Boolean)||Object.keys(S.pu).length>0; // NC zeigt das Pantheon nicht, erst die Daten aus dem Spiel
+const panKnown = S => !S.who||(S.who.q?S.pan.some(Boolean)||Object.keys(S.pu).length>0:S.pan.every(Boolean)); // NC zeigt das Pantheon nicht, erst die Daten aus dem Spiel
 function bestPan(S, goal='dmg') { // Plätze mit unbekannten Stücken bleiben, wie sie sind
   const T={...S,pan:S.pan.map(()=>null)}, A=PAN.filter(p=>p.r==='A'||p.r===S.race), sum=p=>Object.values(p.v).reduce((a,b)=>a+b,0), f=valOf(S,goal);
   T.pan.forEach((_,i)=>{ if (S.pu[i]) return; const t=i?i<5?'S':'F':'L'; let b=null,bv=-1; for (const p of A) { if (p.t!==t||T.pan.includes(p.id)) continue; T.pan[i]=p.id; const v=f(totals(T))*(1+sum(p)*1e-9); T.pan[i]=null; if (v>bv) { bv=v; b=p.id; } } T.pan[i]=b; });
