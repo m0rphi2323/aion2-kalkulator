@@ -5,12 +5,14 @@ const score = (S,goal) => goal==='cp' ? cpS(S) : index(totals(S),S.target);
 const gearOn = S => SLOTS.filter(s=>S.gear[s.id]&&S.gear[s.id].on).map(s=>[s.id,S.gear[s.id],findItem(s.id,S.gear[s.id].item,S.cls)]).filter(x=>x[2]);
 const daeOf = S => S.cls==='Fighter' ? DAE.Fighter : DAE.std;
 const valOf = (S,goal) => { cpS(S); return goal==='cp' ? t=>cpScore(t) : t=>index(t,S.target)+cpScore(t)*1e-6; }; // bei gleichem Schaden entscheidet die Kampfkraft
-const stoneKeys = (S,goal='dmg') => { const f=valOf(S,goal), b=f(totals(S)); return Object.keys(MS).filter(k=>MS[k][2]&&f(totals(S,{add:[[k,MS[k][2][2]]]}))>b); };
-function bestStones(S0, id, keys=stoneKeys(S0), goal='dmg') { // je Fassung der Stein mit dem größten Plus, höchste Stufe
-  const g=S0.gear[id], it=findItem(id,g.item,S0.cls), out=[], T={...S0,gear:{...S0.gear,[id]:{...g,on:true,ms:[]}}}, f=valOf(S0,goal);
-  for (let n=0;n<it.sock;n++) { let b=null, bv=f(totals(T,{add:out.filter(Boolean).map(m=>[m[0],MS[m[0]][2][2]])})); for (const k of keys) { const v=f(totals(T,{add:[...out.filter(Boolean).map(m=>[m[0],MS[m[0]][2][2]]),[k,MS[k][2][2]]]})); if (v>bv+1e-9) { bv=v; b=[k,2,2]; } } out.push(b); }
-  return out;
-}
+// Steine: Chancen laut NC-Tabelle (hochwertige Steine). Jede der fünf Schadenszeilen 0,5 %, die übrigen teilen sich den Rest; Wertstufe 50 / 35 / 15 %
+const STONE_RARE = new Set(['AmplifyAllDamage','AmplifyWeaponDamage','AmplifyCriticalDamage','AmplifyBackAttack','AmplifyFrontAttack']), STONE_Q = [.5,.35,.15];
+const stoneP = k => STONE_RARE.has(k)?.005:/^PvP/.test(k)?.045:.975/9, stoneRoll = (k,q) => stoneP(k)*STONE_Q[q], stoneMin = (k,q) => stoneP(k)*STONE_Q.slice(q).reduce((a,b)=>a+b,0);
+const stoneKeys = (S,goal='dmg') => { const f=valOf(S,goal), b=f(totals(S)); return Object.keys(MS).filter(k=>MS[k][2]&&!STONE_RARE.has(k)&&(S.target.mode==='pvp'||!/^PvP/.test(k))&&f(totals(S,{add:[[k,MS[k][2][1]]]}))>b); };
+function bestStones(S0, id, keys=stoneKeys(S0), goal='dmg') { // erreichbares Ziel: normale Werte ab mittlerem Wert. Was schon besser sitzt, bleibt
+  const S=copyS(S0), g=S.gear[id], it=findItem(id,g.item,S.cls), out=[], f=valOf(S,goal), val=m=>{ const t=totals(S,{add:m?[[m[0],MS[m[0]][m[1]][m[2]]]]:[]}); return f(t); }; g.ms=[];
+  const b=val(null), T=keys.map(k=>[k,2,1]).map(m=>[m,val(m)]).filter(x=>x[1]>b).sort((a,b)=>b[1]-a[1])[0];
+  for (let i=0;i<it.sock;i++) { const m=S0.gear[id].ms[i]||null; out.push(T&&(!m||val(m)<T[1]*(1-1e-9))?[...T[0]]:m); } return out; }
 function bestArcana(S, goal='dmg') {
   const f=valOf(S,goal), sc=T=>f(totals(T)); let win=null, wv=-1;
   for (const k in ARC_SETS) { const T={...S,arc:[...S.arc]}, one=(i,s)=>ARC_DEITY[i][s]?{set:+s,grade:4,enh:5}:null; T.arc=T.arc.map((_,i)=>one(i,k)||one(i,5)); let v=sc(T);
@@ -32,15 +34,43 @@ function genusRank(S, goal='dmg') {
 const bestGenus = (S,goal) => Object.fromEntries(Object.entries(genusRank(S,goal)).map(([g,L])=>[g,L.map(l=>[l[0][0],l[0][1]])]));
 function bestWing(S, goal='dmg') { const t={...totals(S)}, f=valOf(S,goal), w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) t[k]-=v; let b=-1,bv=-1; WINGS.forEach((w,i)=>{ const x={...t}; for (const [k,v] of w.eq) x[k]=(x[k]||0)+v; const v=f(x); if (v>bv) { bv=v; b=i; } }); return b; }
 const titleFor = (S,t) => t.f.includes(S.race==='L'?'1':'2')||t.f.includes('3');
+// ---- Chancen beim Verstärken (Global, Stand Dezember 2026: wikily.gg, metabot.gg, aion2timers.com) ----
+const isRune = id => SLOT[id].type==='rune', RUNE_GOAL = 7; // weiter kommen laut Kanon's Bible auch die Besten selten
+const RUNE_P = [1,.8,.66,.5,.33,.25,.2,.15,.12,.1], ENH_P = [.65,.5,.35,.25,.2], AMP_P = [.66,.5,.33,.25,.2], AMP_PITY = [.05,.04,.03,.02,.01];
+const tries = (p,pity) => { let left=1, n=0; for (let i=0;i<400&&left>1e-6;i++) { n+=left; left*=1-Math.min(1,p+i*pity); } return n; };
+const runeTries = l => { let e=0; for (let i=1;i<=l;i++) e=(1+(1-RUNE_P[i-1])*e)/RUNE_P[i-1]; return e; }; // Fehlschlag kostet eine Stufe, die man erst wieder holen muss
+function rateOf(id, it, kind, l) { // -> {p: Chance, n: Versuche im Schnitt} oder null, wenn unbekannt
+  if (isRune(id)) return {p:RUNE_P[l-1],n:runeTries(l)}; if (/^(belt|amulet)$/.test(SLOT[id].type)) return null;
+  if (kind==='amp') return it.grade>=5?{p:AMP_P[l-1]/2,n:2/AMP_P[l-1]}:{p:AMP_P[l-1],n:tries(AMP_P[l-1],AMP_PITY[l-1])};
+  return l<=10?{p:1,n:1}:{p:ENH_P[(l-11)%5],n:tries(ENH_P[(l-11)%5],.05)}; }
+// Alle noch offenen Stufen eines Teils: [{kind, l, p, n, c: CP, d: Schaden}], jede gegenüber der Stufe davor
+function ladder(S, id, kind, from, to) { const g=S.gear[id], it=findItem(id,g.item,S.cls), T=copyS(S), out=[]; cpS(S); let t=totals(T), c=cpScore(t), x=index(t,S.target);
+  for (let l=from+1;l<=to;l++) { if (kind==='amp') T.gear[id].enh=Math.max(T.gear[id].enh,it.enhMax); T.gear[id][kind]=l; t=totals(T); const c1=cpScore(t), x1=index(t,S.target); out.push({kind,l,...(rateOf(id,it,kind,l)||{}),c:c1-c,d:x>0?x1/x-1:0}); c=c1; x=x1; } return out; }
+const ownWing = (S,goal) => { const t={...totals(S)}, f=valOf(S,goal), w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) t[k]-=v; let b=S.we,bv=-1; for (const i in S.wi) { const x={...t}; for (const [k,v] of WINGS[i].eq) x[k]=(x[k]||0)+v; const v=f(x); if (v>bv) { bv=v; b=+i; } } return b; };
+// Der Upgrade-Weg: von sicher nach schwer, Runen zuletzt. f wendet die Stufe an, rows sind Bereiche, lad die Teile mit einzelnen Stufen
+const STAGES = [
+  {k:'safe',f(S,goal){ S.we=ownWing(S,goal); for (const [id,g,it] of gearOn(S)) if (!it.custom&&!isRune(id)) g.enh=Math.max(g.enh,Math.min(it.enhMax,10)); },lad:['enh',0,10]},
+  {k:'farm',f(S,goal){ for (const k of ['ms','arc','pan','gen']) AREA[k](S,goal); },rows:['ms','arc','pan','gen']},
+  {k:'enh',f(S){ for (const [id,g,it] of gearOn(S)) if (!it.custom&&!isRune(id)) g.enh=it.enhMax; },lad:['enh',10,99]},
+  {k:'lines',f(S,goal){ AREA.lines(S,goal); },rows:['lines']},
+  {k:'amp',f(S){ AREA.enh(S); },lad:['amp',0,99]},
+  {k:'coll',f(S,goal){ for (const k of ['dae','pets','ti','wing']) AREA[k](S,goal); },rows:['dae','pets','ti','wing']},
+  {k:'rune',f(S){ AREA.rune(S); },lad:['enh',0,99,1]}];
+function roadmap(S, goal) { const T=copyS(S), x0=index(totals(S),S.target); let c=cpS(S), d=0; const c0=c;
+  return STAGES.map((s,i)=>{ s.f(T,goal); const t=totals(T), c1=cpS(T), d1=x0>0?index(t,S.target)/x0-1:0, o={k:s.k,i,c:c1-c,d:(1+d1)/(1+d)-1,cc:c1-c0,dd:d1,rows:s.rows||[],lad:[]}; c=c1; d=d1;
+    cpS(S); if (s.lad) { const [kind,lo,hi,rn]=s.lad; for (const [id,g,it] of gearOn(S)) { if (it.custom||isRune(id)!==!!rn) continue; const from=Math.max(lo,g[kind]), to=Math.min(hi,kind==='amp'?it.ampMax:it.enhMax); if (from<to) o.lad.push({id,g,it,from,steps:ladder(S,id,kind,from,to)}); }
+      const w=x=>{ const s=x.steps[0]; return (goal==='cp'?s.c:s.d+s.c*1e-9)/(s.n||1); }; o.lad.sort((a,b)=>w(b)-w(a)); }
+    return o; }); }
 const AREA = { // was "am besten" für jeden Bereich heißt
-  lines(S,goal){ for (const [id,g,it] of gearOn(S)) if (it.lines&&!it.custom) { g.fuse=!!it.fuse; g.lines=bestLines(S,id,goal); } },
+  lines(S,goal){ for (const [id,g,it] of gearOn(S)) if (it.lines&&!it.custom) { g.fuse=!!it.fuse; const P=pool(id,it), L=lineStates(S,id,goal); g.lines=L.map((q,i)=>q.to?P[q.to[0]]?[q.to[0],Math.round((P[q.to[0]][0]+P[q.to[0]][1])/2)]:q.to:g.lines[i]); } },
   ms(S,goal){ const k=stoneKeys(S,goal); for (const [id,g,it] of gearOn(S)) if (it.sock) g.ms=bestStones(S,id,k,goal); },
-  enh(S){ for (const [,g,it] of gearOn(S)) if (!it.custom) { g.enh=it.enhMax; g.amp=it.ampMax; } },
+  enh(S){ for (const [id,g,it] of gearOn(S)) if (!it.custom&&!isRune(id)) { g.enh=it.enhMax; g.amp=it.ampMax; } },
+  rune(S){ for (const [id,g,it] of gearOn(S)) if (!it.custom&&isRune(id)) g.enh=Math.max(g.enh,Math.min(it.enhMax,RUNE_GOAL)); },
   arc(S,goal){ S.arc=bestArcana(S,goal); }, pan(S,goal){ if (panKnown(S)) S.pan=bestPan(S,goal); },
   dae(S){ for (const b of DAE_BOARDS) setBoard(S,b,allNodes(S,b)); },
-  gen(S,goal){ S.ge=bestGenus(S,goal); },
+  gen(S,goal){ const B=bestGenus(S,goal), RK=genusRank(S,goal); for (const f in B) { const a=S.ge[f]||[], R=RK[f]; S.ge[f]=B[f].map((b,i)=>{ const c=a[i], top=R[i][0][2], w=b&&[b[0],Math.round(b[1]*.75)], rk=c&&R[i].find(x=>x[0]===c[0]), now=rk?rk[2]*c[1]/rk[1]:0; return !w||c&&now>=top*.75?c||null:w; }); } },
   pets(S){ PETS.forEach((p,i)=>{ if (p.g!=='s'&&(petHere(S,p)||S.pets[i])) S.pets[i]=3; }); },
-  wing(S,goal){ S.we=bestWing(S,goal); WINGS.forEach((w,i)=>{ S.wi[i]=10; }); },
+  wing(S,goal){ S.we=bestWing(S,goal); WINGS.forEach((w,i)=>{ S.wi[i]??=0; }); },
   ti(S){ TITLES.forEach((t,i)=>{ if (titleFor(S,t)) S.ti[i]=1; }); }
 };
 // Überblick: je Bereich der Unterschied zwischen jetzt und dem Bestmöglichen
@@ -54,6 +84,7 @@ function optimize(S0, goal, what) {
   for (let pass=0;pass<2;pass++) for (const k of ['lines','ms','arc']) if (what[k]) AREA[k](S,goal);
   return S;
 }
+const nf1 = (v,d=0) => v.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:d}), nfT = n => nf1(n,n<10?1:0), pcT = p => nf1(p*100,p<.001?3:p<.1?2:1)+(LANG==='en'?'%':' %'), rateTx = r => !r?'':r.p>=1?TR('klappt immer','always succeeds'):`${TR('Chance','chance')} ${pcT(r.p)}, ${TR('im Schnitt','on average')} ${nfT(r.n)} ${TR('Versuche','tries')}`;
 // Einzelne nächste Schritte je Teil, nach Plus sortiert: {id|null, where, text, hint, d, S}
 function nextSteps(S, goal='dmg') {
   const sk=stoneKeys(S,goal), base=score(S,goal)||1, c0=cpS(S), x0=index(totals(S),S.target), out=[], nm=k=>TR(STAT[k][0],STAT[k][1]), pct=x=>x.toLocaleString(LANG==='en'?'en-US':'de-DE',{maximumFractionDigits:0})+(LANG==='en'?'%':' %'), mid=r=>Math.round((r[0]+r[1])/2);
@@ -62,8 +93,8 @@ function nextSteps(S, goal='dmg') {
     const next=f=>[...L].reverse().find(i=>i.il>it.il&&f(i)), up=next(i=>!/Dragon Lord/.test(i.name))||next(()=>1);
     if (it.custom) { const n=up||L[0]; go(id,w,TR('Ersetzen durch ','Replace with ')+iname(n),T=>{ const P=pool(id,n); T.gear[id]={...newGear(n),enh:Math.min(g.enh,n.enhMax),ms:g.ms.slice(0,n.sock)}; if (n.lines) T.gear[id].lines=bestLines(T,id,goal).map(l=>P[l[0]]?[l[0],mid(P[l[0]])]:l); },n.lines?TR('mit guten Linien, mittlere Rolls','with good lines, average rolls'):''); continue; }
     if (up&&it.lines) go(id,w,TR('Nächste Stufe: ','Next tier: ')+iname(up),T=>{ T.gear[id]=swapItem(S,id,up); },TR('gleiche Roll-Qualität, gleiche Verstärkung','same roll quality, same enhancement'));
-    if (g.enh<it.enhMax) go(id,w,TR('Verstärkung','Enhance')+` +${g.enh} → +${it.enhMax}`,T=>{T.gear[id].enh=it.enhMax});
-    if (g.amp<it.ampMax) go(id,w,TR('Zenit-Verstärkung','Amplify')+` +${g.amp} → +${g.amp+1}`,T=>{T.gear[id].amp++});
+    if (g.enh<it.enhMax) go(id,w,TR('Verstärkung','Enhance')+` +${g.enh} → +${g.enh+1}`,T=>{T.gear[id].enh++},rateTx(rateOf(id,it,'enh',g.enh+1)));
+    if (g.amp<it.ampMax) go(id,w,TR('Zenit-Verstärkung','Amplify')+` +${g.amp} → +${g.amp+1}`,T=>{T.gear[id].amp++},rateTx(rateOf(id,it,'amp',g.amp+1)));
     if (it.lines) { const P=pool(id,it), n=it.lines+(g.fuse&&it.fuse?1:0), free=Object.keys(P).filter(k=>!g.lines.some(l=>l&&l[0]===k));
       const val=(i,l,T=copyS(S))=>{ for (let j=0;j<i;j++) T.gear[id].lines[j]??=null; T.gear[id].lines[i]=l; return score(T,goal); };
       let worst=0, wv=-1; for (let i=0;i<n;i++) { const v=val(i,null)-(g.lines[i]&&g.lines[i][0]==='SKILL'&&skillSlot(id)?base*.004:0); if (v>wv) { wv=v; worst=i; } } // die Linie, deren Verlust am wenigsten kostet
@@ -73,7 +104,7 @@ function nextSteps(S, goal='dmg') {
           (good.length>1?TR('auch gut: ','also good: ')+good.slice(1,4).map(x=>nm(x[0])).join(', ')+'; ':'')+(it.deity?TR('mittlerer Roll','average roll'):TR(`Treffer bei etwa ${pct(ch*100)} der Versuche, mittlerer Roll`,`hits on about ${pct(ch*100)} of tries, average roll`))); }
       if (it.fuse&&!g.fuse) { const T=copyS(S); T.gear[id].fuse=true; while (T.gear[id].lines.length<it.lines) T.gear[id].lines.push(null); const k=free.map(k=>{ T.gear[id].lines[it.lines]=[k,mid(P[k])]; return [k,score(T,goal)]; }).sort((a,b)=>b[1]-a[1])[0]; if (k) { T.gear[id].lines[it.lines]=[k[0],mid(P[k[0]])]; go(id,w,TR('Seelenfusion, Zusatzlinie ','Soul Fuse, extra line ')+nm(k[0]),X=>{X.gear[id]=T.gear[id]},TR('mittlerer Roll','average roll')); } }
     }
-    if (it.sock) { const m=bestStones(S,id,sk,goal); go(id,w,TR('Steine: ','Stones: ')+[...new Set(m.filter(Boolean).map(x=>nm(x[0])))].join(', '),X=>{X.gear[id].ms=m},TR('alle Fassungen mit Höchstwert','all sockets at top value')); } }
+    if (it.sock) { const m=bestStones(S,id,sk,goal); go(id,w,TR('Steine: ','Stones: ')+[...new Set(m.filter(Boolean).map(x=>nm(x[0])))].join(', '),X=>{X.gear[id].ms=m},TR('hochwertige Steine ab mittlerem Wert','superior stones from mid value')); } }
   { const arc=bestArcana(S,goal); go(null,TR('Arkana','Arcana'),TR('Beste Kombination auf +5: ','Best combination at +5: ')+Object.entries(arc.reduce((a,x)=>(a[x.set]=(a[x.set]||0)+1,a),{})).map(([k,n])=>n+'× '+TR(ARC_SETS[k][2],ARC_SETS[k][0])).join(', '),T=>{T.arc=arc});
     if (panKnown(S)) { const p=bestPan(S,goal); go(null,'Pantheon',TR('Beste Stücke einsetzen','Use the best pieces'),T=>{T.pan=p}); }
     { const R=genusRank(S,goal); for (const f in GEN) { let w=null; R[f].forEach((l,i)=>{ const c=S.ge[f]&&S.ge[f][i], h=c?(l.find(x=>x[0]===c[0])||[0,1,0]):[0,1,0], now=c?h[2]*c[1]/h[1]:0, d=l[0][2]*.75-now; if (d>0&&(!w||d>w.d)) w={d,i,l}; }); if (w) go(null,'Genus Insight',TR(`${GEN[f][0]}, Platz ${w.i+1}: ${kn(w.l[0][0])}`,`${GEN[f][1]}, slot ${w.i+1}: ${kn(w.l[0][0])}`),T=>{ T.ge[f]??=Array(9).fill(null); T.ge[f][w.i]=[w.l[0][0],Math.round(w.l[0][1]*.75)]; },TR('auch gut: ','also good: ')+w.l.slice(1,4).map(x=>kn(x[0])).join(', ')+TR('; mittlerer Roll','; average roll')); } }
