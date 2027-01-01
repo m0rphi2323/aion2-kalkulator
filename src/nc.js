@@ -1,4 +1,5 @@
 // Relay für die Charakter-Suche (Vercel-Funktion). Reicht nur diese zwei Abfragen an die öffentlichen NC-Daten weiter:
+//   /api/nc?op=sig&... nur Kampfkraft und Fingerabdruck
 //   /api/nc?op=search&region=eu&name=...      /api/nc?op=char&region=eu&server=2319&id=...
 const grab = require('./_grab.js');
 const NC='https://aion2.plaync.com', FIND='https://api-search.plaync.com/aion2global/search/v2/character', REGIONS=['eu','nae','naw','la','as'];
@@ -20,10 +21,10 @@ module.exports = async (req,res) => {
       res.setHeader('Cache-Control','public, s-maxage=120');
       return res.status(200).json((d.list||[]).map(x=>({n:String(x.name).replace(/<[^>]*>/g,''),lv:x.level,race:x.race,sv:x.serverName,s:x.serverId,id:x.characterId,r:region,pc:x.pcId,img:(String(x.profileImageUrl||'').match(/charKey=(\d+)/)||[])[1]||''})));
     }
-    if (q.op==='char') {
+    if (q.op==='char'||q.op==='sig') { // t im Aufruf umgeht den Zwischenspeicher („Neu holen“)
       const server=String(q.server||''), id=String(q.id||''); if (!/^\d{1,6}$/.test(server)||!/^[\w\-%=.~]{10,120}$/.test(id)) return fail(400,'id');
-      const d=await grab(p=>json(NC+p),region,server,id);
-      res.setHeader('Cache-Control',d.cp?'public, s-maxage=600':'no-store');
+      const d=await grab(p=>json(NC+p),region,server,id,q.op==='sig');
+      res.setHeader('Cache-Control',d.cp?'public, max-age=0, s-maxage='+(q.op==='sig'?40:120):'no-store');
       return res.status(200).json(d);
     }
     return fail(400,'op');

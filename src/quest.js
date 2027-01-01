@@ -17,20 +17,27 @@ function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
     for (const g of arr(c.gear)) { const soul=new Set(arr(g.soulStats).map(x=>x.stat)), ln=f=>arr(g.stats).filter(x=>soul.has(x.stat)===f&&QS[x.stat]&&STAT[QS[x.stat]]).map(x=>[QS[x.stat],num(x.value)]); o.it.push([String(g.item),num(g.enchant),ln(false),ln(true),arr(g.skills).map(x=>skillOf(o.cls,x.skill))]); }
     return o; }).sort((a,b)=>b.at-a.at);
 }
-// Sammlung und echte Endwerte in einen Build übernehmen. same: Gear im Build und im Spiel sind auf demselben Stand
+// Sammlung und echte Endwerte in einen Build übernehmen.
+// same: Questlog und Build zeigen denselben Stand. Sonst ist der Build (von NC) neuer: Questlog liefert nur Sammlung und genauere Nachkommastellen, Gear und Punkte bleiben.
 function applyQL(S, c, same=true, rest) {
-  S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; S.we=c.we; S.ge=c.gv===2?copyS(c.ge):{}; S.rest={};
+  const pts=[...MAIN,...DEITY], t0=totals(S), has=Object.keys(c.st).length>0;
+  if (!same&&!rest&&has) { const T=copyS(S); applyQL(T,c,true); rest=T.rest; } // Schrank, Monolith usw. aus dem alten Stand
+  S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; if (same||S.we<0) S.we=c.we; S.ge=c.gv===2?copyS(c.ge):{}; S.rest={};
   if (c.pan&&c.pan.length) { S.pan.fill(null); S.pu={}; const R={L:[0],S:[1,2,3,4],F:[5,6,7,8,9,10,11,12,13,14,15,16]}, un=[]; for (const d of c.pan) { const n=DECO[d], p=n&&PAN.find(p=>p.t===n[0]&&p.n===n.slice(1)&&(p.r==='A'||p.r===S.race)), t=p?p.t:d>=5000?'L':d>=1000?'S':'F'; if (p&&R[t].length&&!S.pan.includes(p.id)) S.pan[R[t].shift()]=p.id; else un.push([t,d]); } for (const [t,d] of un) if (R[t].length) S.pu[R[t].shift()]=d; }
   const used=new Set();
-  if (same) for (const id in S.gear) { const g=S.gear[id], x=g.nid&&c.it.find(x=>x[0]===g.nid&&!used.has(x)), it=x&&findItem(id,g.item,S.cls); if (x) used.add(x); if (!it||it.custom) continue; // dasselbe Teil: Verstärkung und Linien direkt aus dem Spiel
-    g.enh=Math.min(x[1],it.enhMax); g.amp=Math.min(Math.max(0,x[1]-it.enhMax),it.ampMax);
+  for (const id in S.gear) { const g=S.gear[id], x=g.nid&&c.it.find(x=>x[0]===g.nid&&!used.has(x)), it=x&&findItem(id,g.item,S.cls); if (x) used.add(x); if (!it||it.custom) continue; // dasselbe Teil
     const P=pool(id,it), ok=l=>P[l[0]]&&l[1]>=P[l[0]][0]&&l[1]<=P[l[0]][1], sk=g.lines.filter(l=>l&&l[0]==='SKILL').length, own=x[2], f=x[3];
+    if (!same) { for (const l of g.lines) { const e=l&&l[0]!=='SKILL'&&[...own,...f].find(e=>e[0]===l[0]&&Math.abs(e[1]-l[1])<=10); if (e&&STAT[l[0]][2]==='p'&&ok(e)) l[1]=e[1]; } continue; }
+    g.enh=Math.min(x[1],it.enhMax); g.amp=Math.min(Math.max(0,x[1]-it.enhMax),it.ampMax);
     if (it.lines&&own.length+sk<=it.lines&&[...own,...f].every(ok)&&own.length) { g.lines=[...own,...Array.from({length:sk},()=>['SKILL',1])]; if (it.fuse&&f.length) { while (g.lines.length<it.lines) g.lines.push(null); g.lines.push(f[0]); g.fuse=true; } }
     const no=x[4]||[], sl=g.lines.filter(l=>l&&l[0]==='SKILL'); if (no.length===sl.length) sl.forEach((l,i)=>{ if (no[i]>=0) l[2]=no[i]; }); }
-  if (!Object.keys(c.st).length) return S;
-  if (!same) { S.rest={...rest}; if (rest) return S; }
-  const src=totals(S,{src:1}).src; for (const k of [...MAIN,...DEITY]) { const v=(c.st[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0)+(S.attr[k]||0); if (v) S.attr[k]=v; else delete S.attr[k]; }
+  if (!same&&rest) S.rest={...rest};
+  if (!has) return S;
+  const src=totals(S,{src:1}).src; for (const k of pts) { const v=((same?c.st:t0)[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0)+(S.attr[k]||0); if (v) S.attr[k]=v; else delete S.attr[k]; }
+  if (!same) return S;
   const t=totals(S), conv=new Set(Object.values(CONV).flat());
-  for (const k in c.st) { if (MAIN.includes(k)||DEITY.includes(k)) continue; const d=Math.round(c.st[k]-(t[k]||0)); if (Math.abs(d)>(conv.has(k)?10:0)) S.rest[k]=d; }
+  for (const k in c.st) { if (pts.includes(k)) continue; const d=Math.round(c.st[k]-(t[k]||0)); if (Math.abs(d)>(conv.has(k)?10:0)) S.rest[k]=d; }
   return S;
 }
+// Zeigt Questlog denselben Stand wie NC? Gleiche Kampfkraft, oder Questlog hat gerade eben erst geschrieben
+const qlSame = (c, cp) => !cp||Math.abs((c.cp||0)/cp-1)<4e-4||Date.now()-c.at<12e5;

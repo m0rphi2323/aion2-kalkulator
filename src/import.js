@@ -28,6 +28,6 @@ function fromNC(d, target, pets) { // -> {S, miss:[Texte, die nicht zugeordnet w
   const ti={}; for (const t of d.ti||[]) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; else miss.push(t); } for (const [id,l] of d.to||[]) { const i=titleOf(id); if (i>=0) S.ti[i]=1; else for (const t of l) { const e=ncDesc(t); if (e) ti[e[0]]=(ti[e[0]]||0)+e[1]; } } for (const k in ti) S.extra.push(['Titel',k,ti[k]]);
   const src=totals(S,{src:1}).src; // Rest zu den angezeigten Punkten: Pantheon, Spezieskenntnis usw.
   if (Object.values(d.st||{}).some(v=>+v)) for (const k of [...MAIN,...DEITY]) { const r=(+(d.st||{})[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0); if (r) S.attr[k]=r; }
-  S.who={n:d.n,sv:d.sv,gs:+(d.st||{}).ItemLevel||0,cp:d.cp,r:d.r,s:d.s,id:d.id,g:d.g,img:d.img};
+  S.who={n:d.n,sv:d.sv,gs:+(d.st||{}).ItemLevel||0,cp:d.cp,r:d.r,s:d.s,id:d.id,g:d.g,img:d.img,t:Date.now(),sig:d.sig||''};
   return {S:clean(S),miss:[...new Set(miss)]};
 }
