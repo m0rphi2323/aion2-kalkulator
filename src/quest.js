@@ -14,7 +14,7 @@ function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
     for (const g of arr(c.genus)) { const f={intellect:'c',feral:'f',nature:'n',trans:'v',special:'s'}[g.genus]; if (!f) continue; o.ge[f]=Array(9).fill(null); for (const e of arr(g.effects)) { const k=QS[e.option]||(GEN_Q[e.option]&&'~'+GEN_Q[e.option]); if (k&&k[0]!=='-'&&e.slot>=0&&e.slot<9) o.ge[f][e.slot]=[k,num(e.value)]; } }
     for (const x of arr(c.pantheon)) o.pan.push(num(x.deco));
     for (const x of arr(c.stats)) { const k=QS[x.stat]; if (!k) continue; if (k[0]==='-') o.st[k.slice(1)]=(o.st[k.slice(1)]||0)-num(x.value); else o.st[k]=(o.st[k]||0)+num(x.value)/(q100[k]?100:1); }
-    for (const g of arr(c.gear)) { const soul=new Set(arr(g.soulStats).map(x=>x.stat)), ln=f=>arr(g.stats).filter(x=>soul.has(x.stat)===f&&QS[x.stat]&&STAT[QS[x.stat]]).map(x=>[QS[x.stat],num(x.value)]); o.it.push([String(g.item),num(g.enchant),ln(false),ln(true)]); }
+    for (const g of arr(c.gear)) { const soul=new Set(arr(g.soulStats).map(x=>x.stat)), ln=f=>arr(g.stats).filter(x=>soul.has(x.stat)===f&&QS[x.stat]&&STAT[QS[x.stat]]).map(x=>[QS[x.stat],num(x.value)]); o.it.push([String(g.item),num(g.enchant),ln(false),ln(true),arr(g.skills).map(x=>skillOf(o.cls,x.skill))]); }
     return o; }).sort((a,b)=>b.at-a.at);
 }
 // Sammlung und echte Endwerte in einen Build übernehmen. same: Gear im Build und im Spiel sind auf demselben Stand
@@ -25,7 +25,8 @@ function applyQL(S, c, same=true, rest) {
   if (same) for (const id in S.gear) { const g=S.gear[id], x=g.nid&&c.it.find(x=>x[0]===g.nid&&!used.has(x)), it=x&&findItem(id,g.item,S.cls); if (x) used.add(x); if (!it||it.custom) continue; // dasselbe Teil: Verstärkung und Linien direkt aus dem Spiel
     g.enh=Math.min(x[1],it.enhMax); g.amp=Math.min(Math.max(0,x[1]-it.enhMax),it.ampMax);
     const P=pool(id,it), ok=l=>P[l[0]]&&l[1]>=P[l[0]][0]&&l[1]<=P[l[0]][1], sk=g.lines.filter(l=>l&&l[0]==='SKILL').length, own=x[2], f=x[3];
-    if (it.lines&&own.length+sk<=it.lines&&[...own,...f].every(ok)&&own.length) { g.lines=[...own,...Array.from({length:sk},()=>['SKILL',1])]; if (it.fuse&&f.length) { while (g.lines.length<it.lines) g.lines.push(null); g.lines.push(f[0]); g.fuse=true; } } }
+    if (it.lines&&own.length+sk<=it.lines&&[...own,...f].every(ok)&&own.length) { g.lines=[...own,...Array.from({length:sk},()=>['SKILL',1])]; if (it.fuse&&f.length) { while (g.lines.length<it.lines) g.lines.push(null); g.lines.push(f[0]); g.fuse=true; } }
+    const no=x[4]||[], sl=g.lines.filter(l=>l&&l[0]==='SKILL'); if (no.length===sl.length) sl.forEach((l,i)=>{ if (no[i]>=0) l[2]=no[i]; }); }
   if (!Object.keys(c.st).length) return S;
   if (!same) { S.rest={...rest}; if (rest) return S; }
   const src=totals(S,{src:1}).src; for (const k of [...MAIN,...DEITY]) { const v=(c.st[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0)+(S.attr[k]||0); if (v) S.attr[k]=v; else delete S.attr[k]; }

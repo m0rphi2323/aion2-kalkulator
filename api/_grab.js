@@ -8,7 +8,7 @@ async function grab(J, region, server, id) {
   const boards=(i.daevanion&&i.daevanion.boardList||[]).filter(b=>b.openNodeCount), it=[], dae={}, dn={}, jobs=[];
   for (const x of list) { const row={p:x.slotPosName,n:x.name,d:names[x.slotPos]||x.name,g:x.grade,e:x.enchantLevel||0,a:x.exceedLevel||0,u:x.id,i:String(x.icon||'').split('/').pop().replace(/^Icon_|\.png.*$/g,'')}; it.push(row);
     if (!/^(Arcana|Rune|Belt|Amulet)/.test(x.slotPosName)) jobs.push(async()=>{ const d=await J(A+`equipment/item?${q('en-US')}&id=${x.id}&slotPos=${x.slotPos}&enchantLevel=${row.e}&exceedLevel=${row.a}`);
-      row.l=d.level; row.m=(d.mainStats||[]).map(m=>[m.id,m.minValue||'',m.value,m.extra||'0']); row.s=(d.subStats||[]).map(s=>[s.id,s.value,s.added?1:0]); row.k=(d.subSkills||[]).map(s=>s.added?1:0); row.t=(d.magicStoneStat||[]).map(s=>[s.id,s.value]); }); }
+      row.l=d.level; row.m=(d.mainStats||[]).map(m=>[m.id,m.minValue||'',m.value,m.extra||'0']); row.s=(d.subStats||[]).map(s=>[s.id,s.value,s.added?1:0]); row.k=(d.subSkills||[]).map(s=>[s.added?1:0,s.id]); row.t=(d.magicStoneStat||[]).map(s=>[s.id,s.value]); }); }
   for (const b of boards) jobs.push(async()=>{ const d=await J(A+`daevanion/detail?${q('en-US')}&boardId=${b.id}`); dae[b.name]=(d.openStatEffectList||[]).map(x=>x.desc); dn[b.name]=(d.nodeList||[]).filter(n=>n.open&&/^(Stat|SkillLevel)$/.test(n.type)).map(n=>n.row.toString(36)+n.col.toString(36)).join(''); });
   await Promise.all([0,1,2,3].map(async()=>{ while (jobs.length) await jobs.shift()(); }));
   const p=i.profile;

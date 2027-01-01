@@ -12,13 +12,13 @@ function fromNC(d, target, pets) { // -> {S, miss:[Texte, die nicht zugeordnet w
     if (/^Arcana/.test(x.p)) { const i=ARC_TYPES.findIndex(t=>x.n.startsWith(t[0]+' ')), set=Object.keys(ARC_SETS).find(k=>x.n.endsWith(' '+ARC_SETS[k][0])), g=NC_GRADE[x.g];
       if (i>=0&&set&&ARC_DEITY[i][set]&&ARC_GRADE[g]) S.arc[i]={set:+set,grade:g,enh:Math.min(x.e,ARC_GRADE[g][2])}; else miss.push(x.n); continue; }
     const id=NC_SLOT[x.p]; if (!id) continue;
-    const subs=(x.s||[]).filter(s=>STAT[s[0]]||void miss.push(s[0])), sk=x.k||[];
+    const subs=(x.s||[]).filter(s=>STAT[s[0]]||void miss.push(s[0])), sk=(x.k||[]).map(z=>Array.isArray(z)?z:[z]);
     let it=items(id,c[0]).find(i=>bare(i.name)===bare(x.n)&&(!x.l||i.il===x.l));
     if (!it) { const main={}; for (const [k,lo,hi,ex] of x.m||[]) { const add=(k,v)=>{ if (STAT[k]&&v) main[k]=(main[k]||0)+v; }, e=parseFloat(ex)||0;
         if (k==='WeaponFixingDamage'&&lo&&id==='weapon') { main.WeaponMin=+lo+e; main.WeaponMax=+hi+e; } else if (STAT[k]) add(k,ncVal(k,hi)+ncVal(k,ex)); }
       it=customItem('~'+JSON.stringify([x.n,x.d||x.n,x.l||0,NC_GRADE[x.g]||4,(x.s||[]).length+sk.length,(x.t||[]).length,main])); }
     const P=pool(id,it), top=(k,v)=>!it.custom&&P[k]&&STAT[k][2]==='p'&&P[k][1]>v&&P[k][1]-v<10?P[k][1]:v; // NC rundet auf eine Nachkommastelle
-    const ln=a=>[...subs.filter(s=>s[2]===a).map(s=>[s[0],top(s[0],ncVal(s[0],s[1]))]),...sk.filter(z=>z===a).map(()=>['SKILL',1])], own=ln(0).slice(0,it.lines);
+    const ln=a=>[...subs.filter(s=>s[2]===a).map(s=>[s[0],top(s[0],ncVal(s[0],s[1]))]),...sk.filter(z=>z[0]===a).map(z=>{ const i=z[1]?skillOf(c[0],z[1]):-1; return i<0?['SKILL',1]:['SKILL',1,i]; })], own=ln(0).slice(0,it.lines);
     while (ln(1).length&&own.length<it.lines) own.push(null);
     const own0=itemIcon(SLOT[id].type,SLOT[id].pool,c[3],it);
     S.gear[id]={...(x.i&&x.i!==own0?{ic:x.i}:{}),...(x.u?{nid:String(x.u)}:{}),on:true,item:it.id,enh:x.e,amp:x.a,fuse:it.fuse&&ln(1).length>0,lines:[...own,...(it.fuse?ln(1).slice(0,1):[])],ms:(x.t||[]).slice(0,it.sock).map(([k,v])=>nearStone(k,ncVal(k,v)))};

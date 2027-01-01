@@ -191,6 +191,8 @@ const gearCP = S => Math.round(cpScore(totals(S))-cpScore(totals({...S,gear:Obje
 function avgIL(S) { const on=SLOTS.filter(s=>'wgac'.includes(s.type)&&S.gear[s.id]&&S.gear[s.id].on); return on.length?on.reduce((a,s)=>a+findItem(s.id,S.gear[s.id].item,S.cls).il,0)/on.length:0; }
 
 // ---- Automatische Linien ----
+// Wo eine Fertigkeits-Linie hingehört (Kanon's Aion 2 Bible): Waffe und Schützer leben von Schadenswerten, bei Rüstung und Schmuck füllen Fertigkeiten die Plätze, auf denen kein Schadenswert mehr möglich ist
+const skillSlot = id => { const p=SLOT[id].pool; return !!(SHEET[p]&&SHEET[p].SKILL)&&p!=='MainHand'&&p!=='SubHand'; };
 function bestLines(S, slotId, by) { // by: 'dmg' | 'cp'
   const g=S.gear[slotId], it=findItem(slotId,g.item,S.cls), P=pool(slotId,it), n=it.lines+(g.fuse&&it.fuse?1:0);
   const tmp={...S,gear:{...S.gear,[slotId]:{...g,on:true,lines:[]}}}, t0=totals(tmp), c0=cpScore(t0), C={};
@@ -198,7 +200,9 @@ function bestLines(S, slotId, by) { // by: 'dmg' | 'cp'
   const keys = Object.keys(P).sort((a,b)=>C[b]-C[a]), out=[], val = by==='dmg' ? t=>index(t,S.target) : cpScore;
   while (out.length<n) { let best=null,bv=val(totals(tmp,{add:out}))*1.00001;
     for (const k of keys) if (!out.some(l=>l[0]===k)) { const v=val(totals(tmp,{add:[...out,[k,P[k][1]]]})); if (v>bv) { bv=v; best=k; } }
-    if (!best) break; out.push([best,P[best][1]]); }
+    if (!best) break; if (by==='dmg'&&best!=='AdditionalHitRate'&&P.AdditionalHitRate&&!out.some(l=>l[0]==='AdditionalHitRate')) { const v0=val(totals(tmp,{add:out})), vm=val(totals(tmp,{add:[...out,['AdditionalHitRate',P.AdditionalHitRate[1]]]})); if ((vm/v0-1)>=.85*(bv/v0-1)) best='AdditionalHitRate'; } // fast gleichauf: Mehrfachtreffer zuerst, bei Fertigkeiten mit eigenem Mehrfachtreffer-Bonus zählt er mehr
+    out.push([best,P[best][1]]); }
+  if (by==='dmg'&&skillSlot(slotId)) { const own=g.lines.filter(l=>l&&l[0]==='SKILL'); while (out.length<n) out.push(own.shift()||['SKILL',1]); }
   for (const k of keys) { if (out.length>=n) break; if (!out.some(l=>l[0]===k)) out.push([k,P[k][1]]); }
   return out;
 }
@@ -240,7 +244,7 @@ function clean(o) {
   const T=o.target||{}; S.target={mode:['boss','mob','pvp'].includes(T.mode)?T.mode:'boss',pos:['side','back','front'].includes(T.pos)?T.pos:'side',crit:num(T.crit??50,0,50)};
   for (const s of SLOTS) { const g=o.gear&&o.gear[s.id]; if (!g) continue; const it=findItem(s.id,String(g.item).slice(0,900),S.cls); if (!it) continue; const P=pool(s.id,it);
     S.gear[s.id]={on:!!g.on,item:it.id,enh:Math.round(num(g.enh,0,it.enhMax)),amp:Math.round(num(g.amp,0,it.ampMax)),fuse:!!g.fuse&&it.fuse,
-      lines:(Array.isArray(g.lines)?g.lines:[]).slice(0,7).map(l=>!Array.isArray(l)?null:l[0]==='SKILL'?['SKILL',1]:own(P,l[0])?[l[0],Math.round(num(l[1],P[l[0]][0],P[l[0]][1]))]:null),
+      lines:(Array.isArray(g.lines)?g.lines:[]).slice(0,7).map(l=>!Array.isArray(l)?null:l[0]==='SKILL'?(Number.isInteger(l[2])&&l[2]>=0&&l[2]<DB_SK[S.cls].length?['SKILL',1,l[2]]:['SKILL',1]):own(P,l[0])?[l[0],Math.round(num(l[1],P[l[0]][0],P[l[0]][1]))]:null),
       ...(/^\w{3,80}$/.test(g.ic)?{ic:g.ic}:{}),...(/^\d{5,12}$/.test(g.nid)?{nid:String(g.nid)}:{}),
       ms:(Array.isArray(g.ms)?g.ms:[]).slice(0,it.sock).map(m=>Array.isArray(m)&&own(MS,m[0])&&MS[m[0]][m[1]]&&MS[m[0]][m[1]][m[2]]?[m[0],+m[1],+m[2]]:null)}; }
   for (const k of [...MAIN,...DEITY]) { const v=num(o.attr&&o.attr[k],-2000,2000); if (v) S.attr[k]=v; }
@@ -260,5 +264,5 @@ function clean(o) {
   if (S.who) { S.who.gs=Math.round(num(w.gs,0,1e5)); S.who.bv=2; S.who.b=Number.isFinite(w.b)&&w.bv===2?w.b:cpS(S); }
   return S;
 }
-function switchClass(S, cls) { if (S.cls!==cls) delete S.who; S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
+function switchClass(S, cls) { if (S.cls!==cls) { delete S.who; for (const k in S.gear) for (const l of S.gear[k].lines) if (l&&l[0]==='SKILL') l.length=2; } S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
   for (const b in S.dn) setBoard(S,b,S.dn[b]); }

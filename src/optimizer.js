@@ -60,13 +60,13 @@ function nextSteps(S, goal='dmg') {
   const go=(id,where,text,f,hint='')=>{ const T=copyS(S); f(T); const d=score(T,goal)/base-1; if (d>5e-5) out.push({id,where,text,hint,d,c:cpS(T)-c0,dm:x0>0?index(totals(T),S.target)/x0-1:0,S:T,ms:/^(Steine|Stones): /.test(text)}); };
   for (const [id,g,it] of gearOn(S)) { const w=TR(SLOT[id].de,SLOT[id].en), L=items(id,S.cls), iname=i=>`${TR(i.de,i.name)} (${i.il})`;
     const next=f=>[...L].reverse().find(i=>i.il>it.il&&f(i)), up=next(i=>!/Dragon Lord/.test(i.name))||next(()=>1);
-    if (it.custom) { const n=up||L[0]; go(id,w,TR('Ersetzen durch ','Replace with ')+iname(n),T=>{ const P=pool(id,n); T.gear[id]={...newGear(n),enh:Math.min(g.enh,n.enhMax),ms:g.ms.slice(0,n.sock)}; if (n.lines) T.gear[id].lines=bestLines(T,id,goal).map(l=>[l[0],mid(P[l[0]])]); },n.lines?TR('mit guten Linien, mittlere Rolls','with good lines, average rolls'):''); continue; }
+    if (it.custom) { const n=up||L[0]; go(id,w,TR('Ersetzen durch ','Replace with ')+iname(n),T=>{ const P=pool(id,n); T.gear[id]={...newGear(n),enh:Math.min(g.enh,n.enhMax),ms:g.ms.slice(0,n.sock)}; if (n.lines) T.gear[id].lines=bestLines(T,id,goal).map(l=>P[l[0]]?[l[0],mid(P[l[0]])]:l); },n.lines?TR('mit guten Linien, mittlere Rolls','with good lines, average rolls'):''); continue; }
     if (up&&it.lines) go(id,w,TR('Nächste Stufe: ','Next tier: ')+iname(up),T=>{ T.gear[id]=swapItem(S,id,up); },TR('gleiche Roll-Qualität, gleiche Verstärkung','same roll quality, same enhancement'));
     if (g.enh<it.enhMax) go(id,w,TR('Verstärkung','Enhance')+` +${g.enh} → +${it.enhMax}`,T=>{T.gear[id].enh=it.enhMax});
     if (g.amp<it.ampMax) go(id,w,TR('Zenit-Verstärkung','Amplify')+` +${g.amp} → +${g.amp+1}`,T=>{T.gear[id].amp++});
     if (it.lines) { const P=pool(id,it), n=it.lines+(g.fuse&&it.fuse?1:0), free=Object.keys(P).filter(k=>!g.lines.some(l=>l&&l[0]===k));
       const val=(i,l,T=copyS(S))=>{ for (let j=0;j<i;j++) T.gear[id].lines[j]??=null; T.gear[id].lines[i]=l; return score(T,goal); };
-      let worst=0, wv=-1; for (let i=0;i<n;i++) { const v=val(i,null)-(g.lines[i]&&g.lines[i][0]==='SKILL'?base*.004:0); if (v>wv) { wv=v; worst=i; } } // die Linie, deren Verlust am wenigsten kostet
+      let worst=0, wv=-1; for (let i=0;i<n;i++) { const v=val(i,null)-(g.lines[i]&&g.lines[i][0]==='SKILL'&&skillSlot(id)?base*.004:0); if (v>wv) { wv=v; worst=i; } } // die Linie, deren Verlust am wenigsten kostet
       const good=free.map(k=>[k,val(worst,[k,mid(P[k])])/base-1]).filter(x=>x[1]>.002).sort((a,b)=>b[1]-a[1]);
       if (good.length) { const W=rollWeights(id,it,g.lines.filter((l,j)=>l&&j!==worst&&l[0]!=='SKILL').map(l=>l[0])), sum=W.reduce((a,x)=>a+x[1],0), ch=W.filter(x=>good.some(y=>y[0]===x[0])).reduce((a,x)=>a+x[1],0)/sum, o=g.lines[worst];
         go(id,w,(o?TR(`„${nm(o[0])}“ neu rollen auf `,`Reroll “${nm(o[0])}” to `):TR('Leere Linie rollen auf ','Roll empty line to '))+nm(good[0][0]),T=>{ for (let j=0;j<worst;j++) T.gear[id].lines[j]??=null; T.gear[id].lines[worst]=[good[0][0],mid(P[good[0][0]])]; },
@@ -90,6 +90,16 @@ function gradeOf(S, id, g=S.gear[id]) {
   const best=it.deity?n*it.deity[1]:Object.keys(P).map(k=>v([k,P[k][1]])).sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0);
   const p=best?g.lines.map(v).sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0)/best:0; return {p,g:GRADES.find(x=>p>=x[0])[1]};
 }
+// Jede Linie einordnen: ok = gehört hierher (und ist am Maximum), mid = gehört hierher, bad = [Ersatz]. Die schwächste Linie weicht zuerst.
+function lineStates(S, id, goal) {
+  const g=S.gear[id], it=g&&findItem(id,g.item,S.cls); if (!it||!it.lines||it.custom) return null;
+  const P=pool(id,it), n=it.lines+(g.fuse&&it.fuse?1:0), B=bestLines(S,id,goal), L=Array.from({length:n},(_,i)=>g.lines[i]||null), rest=[...B], out=Array(n).fill(null), full=l=>!P[l[0]]||l[1]>=P[l[0]][1]*.95, loose=[];
+  const T={...S,gear:{...S.gear,[id]:{...g,on:true,lines:[]}}}, t0=totals(T), x0=goal==='cp'?cpScore(t0):index(t0,S.target), val=k=>k==='SKILL'?0:P[k]?(goal==='cp'?cpScore(totals(T,{add:[[k,P[k][1]]]}))-x0:x0>0?index(totals(T,{add:[[k,P[k][1]]]}),S.target)/x0-1:0):0;
+  L.forEach((l,i)=>{ if (!l) return loose.push(i); const j=rest.findIndex(b=>b[0]===l[0]); if (j>=0) { rest.splice(j,1); out[i]={st:l[0]==='SKILL'||full(l)?'ok':'mid'}; } else loose.push(i); });
+  loose.sort((a,b)=>(L[a]?val(L[a][0]):-1)-(L[b]?val(L[b][0]):-1)); rest.sort((a,b)=>val(b[0])-val(a[0]));
+  for (const i of loose) { const b=rest.shift(), v=L[i]?val(L[i][0]):-1; if (!b) { out[i]={st:L[i]?'mid':''}; continue; } const w=val(b[0]);
+    out[i]=L[i]&&v>0&&v>=.85*w?{st:full(L[i])?'ok':'mid',near:b}:{st:L[i]?L[i][0]==='AGI'&&goal==='dmg'?'mid':'bad':'',to:b}; }
+  return out; }
 // Chance je Versuch, dass eine neu gerollte Linie einer der guten Stats wird (Chancen aus dem Sheet)
 function rollWeights(id, it, used) {
   const P=pool(id,it), sh=SHEET[SLOT[id].pool]||{}, w=Object.keys(P).map(k=>[k,sh[k]?sh[k][5]:sh.WeaponAccuracy?sh.WeaponAccuracy[5]:1]);
