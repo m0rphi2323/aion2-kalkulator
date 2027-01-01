@@ -159,3 +159,20 @@ function bestWay(S, b) { const N=nodesOf(S,b), open=new Set(S.dn[b]||[]), base=s
 // Pets nach Kampfkraft je Seele; nur was man in der eigenen Fraktion oder im Abgrund findet
 const petHere = (S,p) => p.r!=='-'&&(p.r.includes('X')||p.r.includes('B')||p.r.includes(S.race==='L'?'V':'A'));
 function petPlan(S) { return PETS.flatMap((p,i)=>{ const lv=S.pets[i]||0; if (lv===3||p.g==='s'||!petHere(S,p)) return []; const cp=petCP(p.g,3)-petCP(p.g,lv), souls=105-PET_SOULS[lv]; return [{i,cp,souls}]; }).sort((a,b)=>b.cp/b.souls-a.cp/a.souls); }
+// Roll-Reihenfolge: je Teil alle Linien, die sich neu zu rollen lohnen, mit mittlerem Roll gerechnet.
+// B: echter Stand (bestimmt Auswahl und Reihenfolge), S: angezeigter Stand, von dem aus die Gewinne zählen
+function rollPlan(B, S, goal) {
+  const meas=X=>{ const c=cpS(X), t=totals(X); return [c,index(t,X.target)]; }, diff=(b,a)=>[b[0]-a[0],a[1]>0?b[1]/a[1]-1:0], rank=([c,d])=>goal==='cp'?c:d*1e6+c*1e-3;
+  const put=(X,id,it,i,l,fuse)=>{ const g=X.gear[id]; if (fuse) g.fuse=true; while (g.lines.length<i) g.lines.push(null); g.lines[i]=l?[...l]:null; return X; };
+  const b0=meas(B), s0=meas(S), out=[], rest=[];
+  for (const [id,g,it] of gearOn(B)) { if (!it.lines||!S.gear[id]||S.gear[id].item!==g.item) continue; if (it.custom) { rest.push({id,it,why:'custom'}); continue; }
+    const P=pool(id,it), F=copyS(B), mid=k=>[k,Math.round((P[k][0]+P[k][1])/2)]; if (it.fuse) F.gear[id].fuse=true; const st=lineStates(F,id,goal)||[], lines=[];
+    st.forEach((q,i)=>{ const own=g.lines[i]||null, k=q.to?q.to[0]:own&&own[0], fuse=it.fuse&&!g.fuse&&i>=it.lines; if (!k||!P[k]) return; const to=mid(k); if (own&&own[0]===k&&own[1]>=to[1]) return;
+      const gb=diff(meas(put(copyS(B),id,it,i,to,fuse)),b0); if (goal==='cp'?gb[0]<1:gb[1]<5e-5) return;
+      const keep=g.lines.filter((l,j)=>l&&j!==i&&l[0]!=='SKILL').map(l=>l[0]).concat(st.filter((x,j)=>j!==i&&x.to).map(x=>x.to[0])), good=Object.keys(P).filter(x=>x!==k&&!keep.includes(x)).map(x=>[x,rank(diff(meas(put(copyS(B),id,it,i,mid(x),fuse)),b0))]).filter(x=>x[1]>=rank(gb)*.75).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+      let ch=0; if (!it.deity&&!fuse) { const W=rollWeights(id,it,g.lines.filter((l,j)=>l&&j!==i&&l[0]!=='SKILL').map(l=>l[0])), sum=W.reduce((a,x)=>a+x[1],0); ch=sum?W.filter(x=>x[0]===k||good.includes(x[0])).reduce((a,x)=>a+x[1],0)/sum:0; }
+      const cur=S.gear[id].lines[i]||null, tried=JSON.stringify(cur)!==JSON.stringify(own); lines.push({i,own,to,fuse,good:good.slice(0,3),ch,tried,gb,g:tried?[0,0]:diff(meas(put(copyS(S),id,it,i,to,fuse)),s0)}); });
+    if (!lines.length) { rest.push({id,it,why:'best'}); continue; }
+    lines.sort((a,b)=>rank(b.gb)-rank(a.gb)); const all=(X,L)=>L.reduce((T,l)=>put(T,id,it,l.i,l.to,l.fuse),copyS(X)), open=lines.filter(l=>!l.tried);
+    out.push({id,it,lines,T:all(S,open),gb:diff(meas(all(B,lines)),b0),g:open.length?diff(meas(all(S,open)),s0):[0,0],tried:lines.some(l=>l.tried)}); }
+  out.sort((a,b)=>rank(b.gb)-rank(a.gb)); let A=copyS(S); for (const x of out) A.gear[x.id]=copyS(x.T.gear[x.id]); const total=diff(meas(A),s0); cpS(S); return {out,rest,total,T:A}; }
