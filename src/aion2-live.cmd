@@ -16,9 +16,9 @@ echo.
 echo   Jetzt auf der Seite "Ordner waehlen" klicken und diesen Ordner nehmen:
 echo   Now click "Choose folder" on the page and pick this folder:
 echo   "%ZIEL%"
-if not exist "%VON%" echo.
-if not exist "%VON%" echo   Noch keine Questlog-Daten da. Starte Questlog und geh ins Spiel.
-if not exist "%VON%" echo   No Questlog data yet. Start Questlog and enter the game.
+if not exist "%VON%" if not exist "%PETS%" echo.
+if not exist "%VON%" if not exist "%PETS%" echo   Noch keine Daten da. Starte Questlog oder Shugo.GG und geh ins Spiel.
+if not exist "%VON%" if not exist "%PETS%" echo   No data yet. Start Questlog or Shugo.GG and enter the game.
 :weiter
 if exist "%VON%" xcopy "%VON%" "%ZIEL%\" /d /y /q >nul 2>nul
 if exist "%SHUGO%" xcopy "%SHUGO%" "%ZIEL%\" /d /y /q >nul 2>nul
