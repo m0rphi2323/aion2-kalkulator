@@ -408,6 +408,13 @@ h2{letter-spacing:.01em}.phn{letter-spacing:.01em}
 .t30{font-style:normal;color:#ffd65c;margin-left:5px;font-size:.9em;text-shadow:0 0 6px #ffb80088}.t30n{color:#ffd65c!important;font-weight:700}
 .skt.t3p .ski::after{box-shadow:inset 0 0 0 2.5px #ffd65c}.skt.t3p .ski{box-shadow:0 0 11px #ffc63a73}.skt.t3p[aria-pressed=true] .ski{box-shadow:0 0 0 2px var(--pan),0 0 0 4px var(--a),0 0 13px #ffc63a8c}.ski .t30{position:absolute;z-index:2;right:5px;top:3px;margin:0;font-size:15px;line-height:1;text-shadow:0 0 4px #000,0 0 2px #000}.ski b small{font-size:.68em;font-weight:700;color:#ffe7a3}
 .skd.t3p .skdh .ap{box-shadow:0 0 0 2px #ffd65c,0 0 11px #ffc63a73}.skdh .t30n{display:block}.skq option.t3p .ap{box-shadow:0 0 0 2px #ffd65c;overflow:visible}.skq option.t3p .ap img{border-radius:7px}.skq option.t3p small{color:#ffd65c}.dpk tr.t3p .ap{border:2px solid #ffd65c;box-sizing:border-box}.kg-gk.t3p{border-color:#ffd65c;box-shadow:0 0 9px #ffc63a4d}.kg-gk.t3p small{color:#ffd65c}.skdh small{display:block}.skd.t3p .skbar>span.z{color:#ffd65c}.skd.t3p .skbar>span.z.on{color:var(--up)}.skq option.t3p.x .ap{filter:none;opacity:1}.sksrc.tg:has(>b){flex-basis:142px;white-space:nowrap}
+
+/* Karte zu einer Fertigkeit */
+#tip.sk{width:330px;padding:0;border-color:color-mix(in oklab,var(--lil) 55%,var(--line));border-radius:12px;overflow:hidden;font-size:14px}
+.sth{display:flex;align-items:center;gap:11px;padding:11px 13px;background:linear-gradient(120deg,color-mix(in oklab,var(--a2) 42%,var(--pan2)),var(--pan2) 78%)}.sth .ap{width:46px;height:46px;flex:none;border-radius:9px;overflow:hidden;border:2px solid var(--up);background:var(--bg)}.sth .ap img{width:100%;height:100%;display:block}.sth.t3p .ap{border-color:var(--uni)}.sth div{flex:1;min-width:0}.sth b{display:block;font:400 19px/1.15 Marcellus,Georgia,serif}.sth small{color:var(--mut);font-size:12.5px}.sth em{font-style:normal;font-weight:800;font-size:23px;line-height:1;color:var(--up);text-align:right}.sth.t3p em{color:var(--uni)}.sth em small{display:block;font-weight:500;font-size:11.5px;margin-bottom:3px}
+.stc>p,.stc>h4,.stc>ul{margin-inline:13px}.stc>p:not(.rr){margin-block:11px 9px;line-height:1.42}.stc .rr{display:flex;justify-content:space-between;gap:12px;padding-block:5px;border-top:1px solid var(--line)}.stc .rr span{color:var(--mut)}.stc .rr b{text-align:right}.stc .rr b small{font-weight:400;color:var(--mut)}
+.stc h4{margin-block:11px 0;font-size:13.5px;color:var(--a)}.stc ul{list-style:none;padding:0;margin-block:5px 0}.stc li{display:flex;gap:9px;align-items:flex-start;padding:4px 0;color:var(--mut)}.stc li.on{color:var(--ink)}.stc li u{flex:none;display:grid;place-items:center;width:21px;height:21px;border-radius:6px;text-decoration:none;font:800 12px Archivo,sans-serif;border:1px solid var(--line)}.stc li.on u{background:color-mix(in oklab,var(--up) 34%,var(--pan2));border-color:var(--up)}.stc li small{white-space:nowrap}.stc>:last-child{margin-bottom:12px}
+#tip[popover]{inset:auto;margin:0;color:var(--ink)}
 </style>
 <div id="cmp" role="region" aria-label="Vergleich / Compare"></div>
 <div id="tip" role="tooltip" hidden></div>
@@ -424,6 +431,7 @@ h2{letter-spacing:.01em}.phn{letter-spacing:.01em}
 <script src="tips.js"></script>
 <script src="boards.js"></script>
 <script src="skills.js"></script>
+<script src="sktip.js"></script>
 <script src="pets.js"></script>
 <script src="coll.js"></script>
 <script src="genus.js"></script>
