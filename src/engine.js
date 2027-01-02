@@ -92,7 +92,7 @@ function lineCP(slotId, it, stat, val, enh) {
 
 const arcStep = set => ARC_SETS[set][4];
 // Quellen für freie Zusatzwerte: gespeichert wird der deutsche Name, angezeigt die gewählte Sprache
-const SRC = {Titel:'Titles','Flügel':'Wings',Begleiter:'Pets',Spezieskenntnis:'Genus Insight',Monolith:'Monolith',Schrank:'Closet','Essen und Schriftrollen':'Food and scrolls','Passive und Stigma':'Passives and stigmas','Gruppen-Buff':'Group buff',Sonstiges:'Other'};
+const SRC = {'Ausprobiert':'Tried out',Titel:'Titles','Flügel':'Wings',Begleiter:'Pets',Spezieskenntnis:'Genus Insight',Monolith:'Monolith',Schrank:'Closet','Essen und Schriftrollen':'Food and scrolls','Passive und Stigma':'Passives and stigmas','Gruppen-Buff':'Group buff',Sonstiges:'Other'};
 const srcName = s => TR(s,SRC[s]||s);
 
 // ---- Daevanion-Brett: S.dn[Brett] = Nummern der gesetzten Knoten, S.dae[Brett] = daraus berechnete Werte ----
@@ -132,7 +132,7 @@ function cpParts(t) { const g=k=>t[k]||0, r=(k,...a)=>a.reduce((s,x)=>s+g(x),0)*
   let c=24.5*A*(1+g('DamageRatio')/10000)+5.7*r('AccuracyRatio','Accuracy','WeaponAccuracy')+6.9*r('CriticalRatio','Critical')+r('DefenseRatio','Defense','ArmorDefense')+.2*r('MaxHPRatio','HPMax'), x=0;
   for (const k in CPF) c+=CPF[k]*g(k); for (const k in CPW) x+=CPW[k]*g(k)/100; return [c,x*CPT]; }
 const cpScore = t => { const [c,x]=cpParts(t); return c+x*cpRef; };
-function cpS(S) { const t=totals(S); let n=0; for (const b in S.dn) { const N=nodesOf(S,b); for (const i of S.dn[b]) if (N[i].sk>=0) n++; }
+function cpS(S) { const t=totals(S); let n=0; for (const b in S.dn) { const N=nodesOf(S,b); for (const i of S.dn[b]) if (N[i].sk>=0) n++; } for (const j in S.up||{}) if (+j>=0) n+=S.up[j];
   if (n) t.SKILL=(t.SKILL||0)+n; if (S.who&&S.who.cp) cpRef=S.who.cp; else { const [c,x]=cpParts(t); cpRef=c/(1-Math.min(.6,x)); } return cpScore(t); }
 const estCP = S => S.who&&S.who.cp ? Math.round(S.who.cp+cpS(S)-S.who.b) : 0; // geladener Wert plus alles, was sich seitdem geändert hat
 
@@ -170,6 +170,7 @@ function totals(S, opt={}) {
   for (const d of DEITY) if (t[d]>DEITY_CAP) t[d]=DEITY_CAP;
   for (const k in CONV) if (t[k]) for (const to of CONV[k]) add(to,t[k]*10,STAT[k][LANG==='en'?1:0]);
   for (const k in CAPS) if (t[k]>CAPS[k]) t[k]=CAPS[k];
+  ctxTo(t,dpsCtx(S)); // was die Fertigkeiten zum Schaden beitragen, für index(). Die Kampfkraft rechnet damit nicht
   return src ? {t,src} : t;
 }
 // Anzeigewerte wie im Fenster "Werte": (Punkte + Mittel der Waffe) x (1 + Prozent)
@@ -185,20 +186,28 @@ const BOSSES = {nn:['Saison 2','Season 2',.74,.05,.05,1460,16700],nh:['Saison 2,
 const critSide = (t,T) => T.pos==='back'?t.BackAttackCritical||0:T.pos==='front'?t.FrontAttackCritical||0:0; // zählt nur bei Treffern von dieser Seite
 const critAt = (crit,T) => { const n=T.mode==='boss'&&foeOf(T)[5]; return n?Math.round(Math.max(0,Math.min(50,50-(n-crit)/10))):null; }; // 100 Punkte sind 10 %
 const foeOf = T => T.mode==='boss'?BOSSES[T.b]||BOSSES.nn:T.mode==='mob'?['','',.1,0,0,0,1800]:['','',0,0,0,0,0];
-// Übliche Fertigkeit auf Stufe 18 bis 20: dreifacher Anteil am Angriff, dazu ein fester Teil (umgerechnet 1.200 Angriff). Bedingte Werte und Verteidigung kommen erst nach dem Anteil dazu
-const SKILL_X = 3, SKILL_FLAT = 1200;
+const SKILL_X = 3, SKILL_FLAT = 1300; // Ohne Klassendaten: dreifacher Anteil am Angriff, dazu ein fester Teil (umgerechnet 1.300 Angriff). Bedingte Werte und Verteidigung kommen erst nach dem Anteil dazu
 const extraHits = m => { const a=Math.min(1,.2+m), b=Math.min(1,.5+m); return a*(1+b*(1+b*(1+b))); }; // erster Zusatztreffer 20 % + Wert, jeder weitere 50 % + Wert, höchstens vier
-function index(t, tgt, parts) { // parts: Liste, in die die einzelnen Faktoren für die Erklärung kommen
-  const g=k=>t[k]||0, p=k=>g(k)/10000, pvp=tgt.mode==='pvp', boss=tgt.mode==='boss', cc=Math.min(.5,Math.max(0,tgt.crit/100));
-  const lo=g('WeaponMin'), hi=g('WeaponMax'), avg=(lo+hi)/2, wf=g('WeaponFixingDamage'), W=1+p('AmplifyWeaponDamage'), R=1+p('DamageRatio'), pf=Math.min(1,p('Perfect')), F=foeOf(tgt);
+const cdrOf = t => Math.min(.6,((t.CoolTimeDecrease||0)+(t.$q&&t.$q.CoolTimeDecrease||0))/10000);
+const withP = (t,k) => (t[k]||0)+(t.$p?(t.$p[k]||0)+(t.$q[k]?t.$q[k]/(1-cdrOf(t)):0):0); // Wert samt Passiven und eigenen Buffs im Schnitt. Weniger Abklingzeit heißt, die Buffs laufen öfter
+const critOf = t => Math.floor(2*withP(t,'Critical')*(10000+withP(t,'CriticalRatio'))/20000), accOf = t => Math.floor((2*withP(t,'Accuracy')+(t.WeaponAccuracy||0)*2)*(10000+withP(t,'AccuracyRatio'))/20000)+(t.PvEAccuracy||0)+(t.BlockPierce||0);
+// Schadensindex: eine Rechnung für alles. Anteile von vorne und hinten wie bei der Klasse üblich, Krit-Chance und Paraden aus den echten Werten, Tempo und Abklingzeit, Buffs der Gruppe
+// tgt.need: eigene Grenzen [Krit, Präzision] (Genus plant für schwere Bosse). parts: Liste für die Erklärung [Grundschaden, Schadensverstärkung, Krit, Wucht, Lage und Paraden, Tempo]
+function index(t, tgt, parts) {
+  const g=k=>withP(t,k), p=k=>g(k)/10000, pvp=tgt.mode==='pvp', boss=tgt.mode==='boss', cls=tgt.cls||t.$c, G=GEN_PROF[cls]||[0,0,0,0,1], F=foeOf(tgt), [nC,nA]=tgt.need||[F[5],boss?GEN_ACC[tgt.b]||1100:0];
+  const lo=g('WeaponMin'), hi=g('WeaponMax'), avg=(lo+hi)/2, wf=g('WeaponFixingDamage'), W=1+p('AmplifyWeaponDamage'), R=1+p('DamageRatio'), pf=Math.min(1,p('Perfect'));
   let A = ((avg+(hi-avg)*pf+wf)*W+g('FixingDamage'))*R + .1*pf*(hi+wf)*W + .1*extraHits(p('AdditionalHitRate'))*(avg+wf)*R; // Perfektion: Höchstwert der Waffe und 10 % obendrauf. Mehrfachtreffer: je Zusatztreffer 10 %
-  A += pvp ? g('PvPAddDamage') : g('PvEAddDamage')+(boss?g('BossNpcAddDamage'):0);
-  const D = Math.max(.2,1+p('AmplifyAllDamage')+(pvp?p('PvPAmplifyDamage'):p('PvEAmplifyDamage')+(boss?p('BossNpcAmplifyDamage'):0))-F[2]); // ein Topf, der Boss zieht seine Resistenz davon ab
-  const cd=Math.max(0,(pvp?.25:.5)+p('AmplifyCriticalDamage')-F[3]), C=1+cc*cd, H=1+Math.max(0,p('HardHit')-F[4])*(pvp?.5:1), // gegen Spieler zählt Krit ab 1,25×, Wucht 1,5×
-    P=1+(tgt.pos==='back'?p('AmplifyBackAttack'):tgt.pos==='front'?p('AmplifyFrontAttack'):0), V=1+p('CombatSpeed');
-  A += SKILL_FLAT+(cc*g('CriticalAddDamage')*(1+cd)/C+(tgt.pos==='back'?g('BackAttackDamage'):tgt.pos==='front'?g('FrontAttackDamage'):0)-.1*Math.max(0,F[6]-g('DefensePierce')))/SKILL_X;
-  if (parts) parts.push(A,D,C,H,P,V);
-  return A*D*C*H*P*V;
+  A += (pvp ? g('PvPAddDamage') : g('PvEAddDamage')+(boss?g('BossNpcAddDamage')+g('SealStoneAddDamage'):0)) - .1*Math.max(0,F[6]-g('DefensePierce'))/SKILL_X;
+  const D = Math.max(.2,1+p('AmplifyAllDamage')+(pvp?p('PvPAmplifyDamage'):p('PvEAmplifyDamage')+(boss?p('BossNpcAmplifyDamage')+p('AmplifySealStone')+(tgt.grp===0?0:DPS_GRP):0))-F[2]); // ein Topf, der Boss zieht seine Resistenz davon ab
+  const cd=Math.max(0,(pvp?.25:.5)+p('AmplifyCriticalDamage')-F[3]), H=1+Math.max(0,p('HardHit')-F[4])*(pvp?.5:1); // gegen Spieler zählt Krit ab 1,25×, Wucht 1,5×
+  const cs=p('CombatSpeed'), sh=t.$cd||0, V=(1-sh)*(1+cs)+sh*(1+cs/2)/(1-.7*cdrOf(t)); // Füller folgen dem Tempo, Fertigkeiten mit Abklingzeit zur Hälfte dem Tempo und zu 70 % der Abklingzeit, weil man sie nie genau auf die Sekunde drückt
+  const crit=boss?critOf(t):0, miss=boss?Math.min(.8,Math.max(0,nA-accOf(t))*.000667)*.5:0, mix=tgt.pos==='back'?[0,1]:tgt.pos==='front'?[1,0]:[G[0],G[1]];
+  const sm=t.$m||1, sf=t.$f||SKILL_FLAT; // Anteil am Angriff und fester Schaden aus Stufen und Spezialitäten
+  let s=0, a=0, c=0;
+  for (let i=0;i<3;i++) { const w=i<2?mix[i]:1-mix[0]-mix[1]; if (w<=1e-9) continue; const fr=i===0, bk=i===1, ch=boss?Math.max(0,Math.min(50,50-(nC-crit-(fr?g('FrontAttackCritical'):bk?g('BackAttackCritical'):0))/10)):tgt.crit, cc=(G[4]*ch+(1-G[4])*50)/100;
+    const C=1+cc*cd, X=sf+sm*(A+(cc*g('CriticalAddDamage')*(1+cd)/C+(fr?g('FrontAttackDamage'):bk?g('BackAttackDamage'):0))/SKILL_X); s+=w*X*C*(1+(fr?p('AmplifyFrontAttack'):bk?p('AmplifyBackAttack'):0))*(bk?1:1-miss); a+=w*X; c+=w*C; }
+  if (parts) parts.push(a,D,c,H,s/(a*c),V);
+  return s*D*H*V;
 }
 const gearCP = S => Math.round(cpScore(totals(S))-cpScore(totals({...S,gear:Object.fromEntries(Object.entries(S.gear).map(([k,g])=>[k,{...g,lines:[]}]))}))); // Anteil der Seelenbindung
 function avgIL(S) { const on=SLOTS.filter(s=>'wgac'.includes(s.type)&&S.gear[s.id]&&S.gear[s.id].on); return on.length?on.reduce((a,s)=>a+findItem(s.id,S.gear[s.id].item,S.cls).il,0)/on.length:0; }
@@ -211,7 +220,7 @@ function skCount(S, cards=true) { const m={}, add=(j,n)=>{ m[j]=(m[j]||0)+n; }; 
 // Aus den geladenen Gesamtstufen ausrechnen, was davon Skillpunkte sind
 function skInit(S) { const w=S.who; if (!w||!w.sk||!w.sk.length) return S; const L=DB_SK[S.cls], no=n=>L.findIndex(x=>x[0]===n), c=w.sb||{}, card={}; S.ask={}; for (const i in w.ak||{}) { S.ask[i]=w.ak[i].map(([n,v])=>[no(n),v]).filter(x=>x[0]>=0&&x[1]>0); for (const [j,v] of S.ask[i]) card[j]=(card[j]||0)+v; }
   S.spk={}; for (const [n,lv] of w.sk) { const j=no(n); if (j>=0) S.spk[j]=Math.max(0,lv-(c[j]||0)-(card[j]||0)); } return S; }
-function skLevel(S, j, cnt) { return S.spk&&S.spk[j]!=null?S.spk[j]+((cnt||skCount(S))[j]||0):null; }
+function skLevel(S, j, cnt) { return S.spk&&S.spk[j]!=null?Math.max(0,S.spk[j]+((cnt||skCount(S))[j]||0)+(S.up&&S.up[j]||0)):null; }
 const arcTakes = (S,i,j) => { const x=DB_SK[S.cls][j], A=ARC_SK[S.cls], pas=skPas(x); return i===1||i===5||(pas?i===0?A[0].includes(x[0]):i===3&&!A[0].includes(x[0]):i===2?A[1].includes(x[0]):i===4&&A[2].includes(x[0])); };
 const arcUsed = (S,i) => ((S.ask||{})[i]||[]).reduce((a,x)=>a+x[1],0), arcMax = (S,i) => S.arc[i]?+S.arc[i].grade+S.arc[i].enh:0; // gewöhnlich eine, selten zwei, episch drei, einzigartig vier Fertigkeiten, dazu eine Stufe je Verstärkung
 const skTarget = (S,j) => { const k=GUIDE[S.cls].sk[DB_SK[S.cls][j][0]]; return k?k[klPvp(S)]:0; };
@@ -265,7 +274,7 @@ function randomLines(S, slotId) { // Chancen aus dem Sheet; nicht gelistete Stat
 const rollValue = ([lo,hi]) => { const s=pick(Array.from({length:20},(_,i)=>[i,Math.pow(.83,i)])); return Math.round(lo+(hi-lo)*s/19); };
 
 // ---- Zustand ----
-const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],ti:{},wi:{},we:-1,ge:{},rest:{},pu:{},shard:0,target:{mode:'boss',pos:'side',crit:50}});
+const emptyState = cls => ({v:1,cls:cls||'Elementalist',race:'D',gear:{},attr:{},pan:Array(17).fill(null),arc:Array(6).fill(null),arcCond:true,dae:{},dn:{},pets:{},extra:[],ti:{},wi:{},we:-1,ge:{},rest:{},pu:{},shard:0,target:{mode:'boss',pos:'side',crit:50,grp:1}});
 const newGear = it => ({on:true,item:it.id,enh:it.enhMax,amp:0,lines:[],fuse:false,ms:[]});
 function swapItem(S, id, it) { // anderes Teil in denselben Slot: Steine, Fusion und Roll-Qualität mitnehmen
   const old=S.gear[id], n=newGear(it), P=pool(id,it), o=old&&findItem(id,old.item,S.cls); if (!old) return n;
@@ -292,7 +301,7 @@ function clean(o) {
   if (!o || typeof o!=='object') return null;
   const S=emptyState(CLS.some(c=>c[0]===o.cls)?o.cls:'Elementalist'), num=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(+v)?+v:0)), own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
   S.race = o.race==='L'?'L':'D'; S.arcCond=!!o.arcCond; S.shard=Math.round(num(o.shard,0,2));
-  const T=o.target||{}; S.target={mode:['boss','mob','pvp'].includes(T.mode)?T.mode:'boss',pos:['side','back','front'].includes(T.pos)?T.pos:'side',crit:num(T.crit??50,0,50),b:BOSSES[T.b]?T.b:'nn'};
+  const T=o.target||{}; S.target={mode:['boss','mob','pvp'].includes(T.mode)?T.mode:'boss',pos:['side','back','front'].includes(T.pos)?T.pos:'side',crit:num(T.crit??50,0,50),b:BOSSES[T.b]?T.b:'nn',grp:T.grp===0?0:1};
   for (const s of SLOTS) { const g=o.gear&&o.gear[s.id]; if (!g) continue; const it=findItem(s.id,String(g.item).slice(0,900),S.cls); if (!it) continue; const P=pool(s.id,it);
     S.gear[s.id]={on:!!g.on,item:it.id,enh:Math.round(num(g.enh,0,it.enhMax)),amp:Math.round(num(g.amp,0,it.ampMax)),fuse:!!g.fuse&&it.fuse,
       lines:(Array.isArray(g.lines)?g.lines:[]).slice(0,7).map(l=>!Array.isArray(l)?null:l[0]==='SKILL'?(Number.isInteger(l[2])&&l[2]>=0&&l[2]<DB_SK[S.cls].length?['SKILL',1,l[2]]:['SKILL',1]):own(P,l[0])?[l[0],Math.round(num(l[1],P[l[0]][0],P[l[0]][1]))]:null),
@@ -311,10 +320,13 @@ function clean(o) {
   for (const i in o.pu||{}) if (+i>=0&&+i<17&&!S.pan[i]) S.pu[i]=Math.round(num(o.pu[i],0,1e5));
   for (const f of ['rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);
-  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{}),...(w.t?{t:Math.round(num(w.t,0,1e14))}:{}),...(w.sig?{sig:String(w.sig).slice(0,600)}:{}),...(w.sb&&typeof w.sb==='object'?{sb:Object.fromEntries(Object.entries(w.sb).filter(([k])=>/^\d{1,2}$/.test(k)).map(([k,v])=>[k,Math.round(num(v,0,40))]))}:{}),...(Array.isArray(w.sk)?{sk:w.sk.slice(0,60).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,99)),Math.round(num(x[2],0,2))])}:{}),...(w.ak&&typeof w.ak==='object'?{ak:Object.fromEntries([0,1,2,3,4,5].filter(i=>Array.isArray(w.ak[i])).map(i=>[i,w.ak[i].slice(0,6).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,20))])]))}:{})};
+  const w=o.who; if (w&&typeof w==='object') S.who={n:String(w.n).slice(0,40),sv:String(w.sv).slice(0,40),cp:Math.round(num(w.cp,0,1e9)),r:String(w.r).slice(0,5),s:Math.round(num(w.s,0,1e6)),id:String(w.id).slice(0,120),g:w.g==='m'?'m':'f',img:/^\d{1,25}$/.test(w.img)?String(w.img):'',...(w.q?{q:Math.round(num(w.q,0,1e14))}:{}),...(w.t?{t:Math.round(num(w.t,0,1e14))}:{}),...(w.sig?{sig:String(w.sig).slice(0,600)}:{}),...(w.sb&&typeof w.sb==='object'?{sb:Object.fromEntries(Object.entries(w.sb).filter(([k])=>/^\d{1,2}$/.test(k)).map(([k,v])=>[k,Math.round(num(v,0,40))]))}:{}),...(w.sg&&typeof w.sg==='object'?{sg:Object.fromEntries(Object.entries(w.sg).filter(([k])=>/^\d{1,2}$/.test(k)).map(([k,v])=>[k,Math.round(num(v,0,40))]))}:{}),...(Array.isArray(w.sk)?{sk:w.sk.slice(0,60).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,99)),Math.round(num(x[2],0,2))])}:{}),...(w.ak&&typeof w.ak==='object'?{ak:Object.fromEntries([0,1,2,3,4,5].filter(i=>Array.isArray(w.ak[i])).map(i=>[i,w.ak[i].slice(0,6).filter(skOk).map(x=>[x[0],Math.round(num(x[1],0,20))])]))}:{})};
   const sj=j=>/^\d{1,2}$/.test(j)&&+j<DB_SK[S.cls].length; if (o.spk&&typeof o.spk==='object') { S.spk=Object.fromEntries(Object.entries(o.spk).filter(([j])=>sj(j)).map(([j,v])=>[j,Math.round(num(v,0,30))])); S.ask=Object.fromEntries([0,1,2,3,4,5].filter(i=>o.ask&&Array.isArray(o.ask[i])).map(i=>[i,o.ask[i].filter(x=>Array.isArray(x)&&sj(x[0])).slice(0,4).map(x=>[+x[0],Math.round(num(x[1],1,4))])])); } else if (S.who&&S.who.sk) skInit(S);
+  { const g=o.stg&&typeof o.stg==='object'&&!Array.isArray(o.stg)?Object.entries(o.stg):S.who&&S.who.sk?S.who.sk.filter(x=>x[2]===2).map(x=>[x[0],x[1]]):[]; if (g.length) S.stg=Object.fromEntries(g.slice(0,8).filter(skOk).map(([n,l])=>[n,Math.round(num(l,0,40))||1])); } // ausgerüstete Stigmas
+  if (o.up&&typeof o.up==='object') { const u=Object.entries(o.up).filter(([j])=>sj(j)||own(GUIDE[S.cls].sg,j)).map(([j,v])=>[j,Math.round(num(v,-40,40))]).filter(x=>x[1]); if (u.length) S.up=Object.fromEntries(u); }
+  if (Object.keys(S.rest).length) S.slb=o.slb&&typeof o.slb==='object'?Object.fromEntries(Object.entries(o.slb).filter(([j])=>sj(j)).map(([j,v])=>[j,Math.round(num(v,0,60))])):S.who&&S.who.sk&&S.who.sk.length?skBase(S.cls,S.who.sk):skBaseNow(S);
   if (S.who) { S.who.gs=Math.round(num(w.gs,0,1e5)); S.who.bv=2; S.who.b=Number.isFinite(w.b)&&w.bv===2?w.b:cpS(S); }
   return S;
 }
-function switchClass(S, cls) { if (S.cls!==cls) { delete S.who; delete S.spk; delete S.ask; for (const k in S.gear) for (const l of S.gear[k].lines) if (l&&l[0]==='SKILL') l.length=2; } S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
-  for (const b in S.dn) setBoard(S,b,S.dn[b]); }
+function switchClass(S, cls) { if (S.cls!==cls) { delete S.who; delete S.spk; delete S.ask; delete S.slb; delete S.stg; delete S.up; for (const k in S.gear) for (const l of S.gear[k].lines) if (l&&l[0]==='SKILL') l.length=2; } S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;
+  for (const b in S.dn) setBoard(S,b,S.dn[b]); if (!S.slb&&Object.keys(S.rest||{}).length) S.slb=skBaseNow(S); }

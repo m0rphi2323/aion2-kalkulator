@@ -22,6 +22,9 @@ function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
 // Sammlung und echte Endwerte in einen Build übernehmen.
 // same: Questlog und Build zeigen denselben Stand. Sonst ist der Build (von NC) neuer: Questlog liefert nur Sammlung und genauere Nachkommastellen, Gear und Punkte bleiben.
 function applyQL(S, c, same=true, rest) { const ge=S.ge, gb=S.gb; applyQL0(S,c,same,rest); if (c.gv===2&&genHas(c.ge)) { S.ge=ge; S.gb=gb; genTake(S,c.ge,c.s,c.at||0); } return S; }
+// Welche Fertigkeit auf einer Linie steht, weiß oft erst Questlog. Bis dahin steckte die Stufe in den Skillpunkten, also von dort abziehen
+function skGear(S) { const w=S.who; if (!w||!w.sb||!S.spk) return; const n={}; for (const id in S.gear) if (S.gear[id].on) for (const l of S.gear[id].lines) if (l&&l[0]==='SKILL'&&l[2]>=0) n[l[2]]=(n[l[2]]||0)+1;
+  const o=w.sg||Object.fromEntries(Object.entries(n).map(([j,x])=>[j,Math.min(x,w.sb[j]||0)])); for (const j in {...n,...o}) { const d=(n[j]||0)-(o[j]||0); if (!d) continue; if (S.spk[j]!=null) S.spk[j]=Math.max(0,S.spk[j]-d); w.sb[j]=Math.max(0,(w.sb[j]||0)+d); } w.sg=n; }
 function applyQL0(S, c, same, rest) {
   if (same&&S.who&&!(S.who.sk&&S.who.sk.length)&&c.sk&&c.sk.length) { S.who.sk=c.sk; S.who.ak=c.ak; S.who.sb=skCount(S,false); skInit(S); }
   const pts=[...MAIN,...DEITY], t0=totals(S), has=Object.keys(c.st).length>0;
@@ -35,7 +38,9 @@ function applyQL0(S, c, same, rest) {
     g.enh=Math.min(x[1],it.enhMax); g.amp=Math.min(Math.max(0,x[1]-it.enhMax),it.ampMax);
     if (it.lines&&own.length+sk<=it.lines&&[...own,...f].every(ok)&&own.length) { g.lines=[...own,...Array.from({length:sk},()=>['SKILL',1])]; if (it.fuse&&f.length) { while (g.lines.length<it.lines) g.lines.push(null); g.lines.push(f[0]); g.fuse=true; } }
     const no=x[4]||[], sl=g.lines.filter(l=>l&&l[0]==='SKILL'); if (no.length===sl.length) sl.forEach((l,i)=>{ if (no[i]>=0) l[2]=no[i]; }); }
+  if (same) skGear(S);
   if (!same&&rest) S.rest={...rest};
+  if (has||rest) S.slb=c.sk&&c.sk.length?skBase(S.cls,c.sk):skBaseNow(S);
   if (!has) return S;
   const src=totals(S,{src:1}).src; for (const k of pts) { const v=((same?c.st:t0)[k]||0)-(src[k]||[]).reduce((a,x)=>a+x[1],0)+(S.attr[k]||0); if (v) S.attr[k]=v; else delete S.attr[k]; }
   if (!same) return S;

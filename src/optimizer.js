@@ -176,8 +176,8 @@ function rollWeights(id, it, used) {
 // Daevanion: was ein Knoten wert ist. foc: 'dmg' Schaden, 'def' Schaden und Schutz, 'cp' Kampfkraft
 const daeView = (S,b) => b==='Azphel'&&S.target.mode!=='pvp'?{...S,target:{...S.target,mode:'pvp'}}:S;
 function nodeWorth(S0, b, foc='dmg') { const S=daeView(S0,b), N=nodesOf(S,b), f=valOf(S,foc==='cp'?'cp':'dmg'), t0=totals(S), b0=f(t0), pvp=S.target.mode==='pvp', C={}, one=(k,v)=>C[k+v]??=Math.max(0,f({...t0,[k]:(t0[k]||0)+v})/b0-1);
-  const atk=one('FixingDamage',3), big=Math.max(one('AmplifyAllDamage',150),one('AmplifyWeaponDamage',150)), uncap=S.target.crit<50;
-  const fx=(k,v)=>{ let x=one(k,v); if (foc!=='cp'&&uncap&&/Critical$/.test(k)) x+=.0006*v; // unter der Grenze von 50 % ist ein Krit-Knoten je Splitter etwa so viel wert wie ein Eckknoten
+  const atk=one('FixingDamage',3), big=Math.max(one('AmplifyAllDamage',150),one('AmplifyWeaponDamage',150));
+  const fx=(k,v)=>{ let x=one(k,v);
     if (foc==='def') { if (/Decrease(Damage|CriticalDamage|WeaponDamage)$/.test(k)) x+=/Weapon|Critical/.test(k)&&!pvp||/^PvP/.test(k)&&!pvp||/^(PvE|Boss)/.test(k)&&pvp?0:big*.9*v/150; else if (k==='HPMax'||k==='MaxHPRatio') x+=atk*(k==='HPMax'?.9*v/100:2.5*v/100); else if (/Defense$/.test(k)) x+=atk*.25; } return x; };
   return N.map(n=>n.sk>=0?atk*n.p*1.6*(n.sk<DB_SK[S.cls].length?Math.max(.05,skShare(S,n.sk)):.05):n.fx.reduce((a,[k,v])=>a+fx(k,v)+(k==='CoolTimeDecrease'?big*.6:0),0)*(foc!=='cp'&&/[lu]/.test(n.g)?1.6:1)); } // Eckknoten zuerst
 // ein Schritt: der Weg mit dem meisten Nutzen je Splitter. rho lenkt den Weg über nützliche Knoten
