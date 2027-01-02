@@ -21,7 +21,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Aion2-Live")]
 [assembly: AssemblyProduct("Aion 2 Charakter-Kalkulator")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 static class Aion2Live {
   const int Port = 47862;
@@ -40,7 +40,12 @@ static class Aion2Live {
 
   [STAThread] static void Main() {
     bool first; using (var one = new Mutex(true, "Aion2-Live-Kalkulator", out first)) {
-      if (!first) return; // läuft schon
+      if (!first) { // eine ältere Fassung läuft noch: ablösen
+        int me = Process.GetCurrentProcess().Id;
+        foreach (var p in Process.GetProcesses()) try { if (p.Id != me && p.ProcessName.StartsWith("Aion2-Live", StringComparison.OrdinalIgnoreCase)) { p.Kill(); p.WaitForExit(3000); } } catch { }
+        bool mine = false; try { mine = one.WaitOne(3000); } catch (AbandonedMutexException) { mine = true; }
+        if (!mine) { MessageBox.Show(T("Aion2-Live läuft schon. Bitte unten rechts neben der Uhr per Rechtsklick beenden und noch einmal starten.", "Aion2-Live is already running. Please right-click its icon next to the clock, quit it and start again."), "Aion2-Live"); return; }
+      }
       var server = new TcpListener(IPAddress.Loopback, Port);
       try { server.Start(); } catch (SocketException) { MessageBox.Show(T("Aion2-Live kann nicht starten, der Anschluss 47862 ist belegt.", "Aion2-Live cannot start, port 47862 is in use."), "Aion2-Live"); return; }
       var th = new Thread(() => Serve(server)); th.IsBackground = true; th.Start();
@@ -96,7 +101,7 @@ static class Aion2Live {
     }
     void Put(Label l, int x, int y, int w, int h, float size, FontStyle st) { l.SetBounds(x, y, w, h); l.Font = new Font("Segoe UI", size, st); l.BackColor = Color.Transparent; Controls.Add(l); }
     static void Set(Label l, string t, Color c) { if (l.Text != t) l.Text = t; if (l.ForeColor != c) l.ForeColor = c; }
-    public void Show(bool c) { string d = "1.2  ·  " + T("Anfragen: ", "Requests: ") + asked + (refused != "" ? T(", abgewiesen: ", ", refused: ") + refused : ""); if (dia.Text != d) dia.Text = d;
+    public void Show(bool c) { string d = "1.3  ·  " + T("Anfragen: ", "Requests: ") + asked + (refused != "" ? T(", abgewiesen: ", ", refused: ") + refused : ""); if (dia.Text != d) dia.Text = d;
       bool any = HasQuest || HasShugo;
       Set(lamp, "● " + (c ? T("Verbunden", "Connected") : T("Nicht verbunden", "Not connected")), c ? Ok : No);
       string h = c ? T("Dein Charakter aktualisiert sich jetzt von selbst, solange die Seite offen ist.", "Your character now updates by itself while the page is open.") : any ? T("Klick auf den Knopf. Der Kalkulator öffnet sich und verbindet sich von selbst.", "Click the button. The calculator opens and connects by itself.") : T("Starte zuerst Questlog oder Shugo.GG und geh einmal ins Spiel.", "First start Questlog or Shugo.GG and enter the game once."); if (hint.Text != h) hint.Text = h;
