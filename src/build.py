@@ -10,4 +10,3 @@ shutil.copy(src+'/grab.js',out+'/api/_grab.js'); shutil.copy(src+'/nc.js',out+'/
 shutil.copy(src+'/aion2-live.cmd',out+'/aion2-live.cmd')
 
 open(out+'/version.txt','w').write(v)
-shutil.copy(src+'/Aion2-Live.exe',out+'/Aion2-Live.exe')
