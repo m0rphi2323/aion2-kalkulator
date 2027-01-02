@@ -57,7 +57,7 @@ main{display:grid;gap:14px;padding-block:12px 24px;grid-template-columns:minmax(
   <details class="pop" id="colors"><summary><i class="dot"></i><span class="de">Farben</span><span class="en">Colors</span></summary><div id="colbox"></div></details>
   <div class="lg" role="group" aria-label="Sprache / Language"><button data-a="lang" data-k="de" id="lang-de" aria-label="Deutsch">DE</button><button data-a="lang" data-k="en" id="lang-en" aria-label="English">EN</button></div></div>
 </div><div class="w"><div id="hits" role="status"></div></div></header>
-<div class="shell w"><div id="side"><section id="who" aria-label="Charakter / Character"></section>
+<div class="shell w"><div id="side"><section id="who" aria-label="Charakter / Character"></section><div id="chars"></div>
   <details id="clsbox"><summary id="clssum"></summary><div class="cls" id="cls" role="group" aria-label="Klasse / Class"></div></details>
   <nav><div class="sum" id="sum"></div><div class="tabs" role="tablist" id="tabs"></div></nav></div>
 <main><div id="view"></div><aside id="stats" aria-label="Werte / Stats"></aside></main></div>
@@ -290,6 +290,8 @@ select.fic{background-repeat:no-repeat!important;background-size:24px;background
 .dic{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:7px;overflow:hidden;color:oklch(.84 .11 var(--c));background:oklch(.55 .13 var(--c)/.35)}html[data-m=light] .dic{color:oklch(.45 .14 var(--c))}.dic svg{width:18px}.dic.pi{background:var(--bg)}.dic img{width:100%;height:100%;object-fit:cover}.k .dic{width:22px;height:22px;margin:0 3px}.k .dic svg{width:14px}.x .dic{filter:grayscale(.8);opacity:.7}
 #dd .dr{grid-template-columns:minmax(0,1fr) 54px 60px}#dd.one .dr{grid-template-columns:minmax(0,1fr) 60px}#dd.non .dr{grid-template-columns:minmax(0,1fr)}#dd .nw{grid-column:2/-1;background:var(--a2);color:#fff}#dd .nw+b{display:none}
 #livebox>p{margin-bottom:9px}#livebox .stp small{font-size:12px}
+#chars:empty{display:none}#chars{padding-bottom:10px;flex-basis:100%}#chars>small{display:block;margin-bottom:4px}#chars>div{display:grid;gap:4px;max-height:246px;overflow:auto;scrollbar-width:thin}.chr{position:relative;display:block}.chr>button:first-child{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:3px 26px 3px 5px;text-align:left;background:color-mix(in oklab,var(--ink) 4%,transparent);border-color:transparent}.chr>button:first-child:hover{border-color:var(--a)}.chr>button[aria-pressed=true]{background:color-mix(in oklab,var(--a2) 32%,var(--pan))!important;border-color:var(--a)!important;color:var(--ink)}.chr .rnd{width:30px;height:30px;flex:none}.chr span{min-width:0}.chr b,.chr small{display:block;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chr small{font-size:11.5px;font-weight:400}.chx{position:absolute;right:2px;top:50%;translate:0 -50%;min-height:24px!important;width:24px;padding:0;border:0;background:none;color:var(--mut);opacity:0;font-size:12px}.chr:hover .chx,.chx:focus-visible{opacity:1}
+@media(max-width:1099px){#chars>div{display:flex;max-height:none;overflow-x:auto;padding-bottom:3px}.chr{flex:0 0 auto}}@media(hover:none){.chx{opacity:.7}}
 </style>
 <div id="cmp" role="region" aria-label="Vergleich / Compare"></div>
 <div id="tip" role="tooltip" hidden></div>
