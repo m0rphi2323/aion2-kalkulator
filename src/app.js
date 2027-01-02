@@ -331,7 +331,7 @@ document.addEventListener('drop',async e=>{ if (!hasFiles(e)) return; e.preventD
   R.wait=false; live.err=''; if (!R.L.length) return dropCard();
   live.dir=dropDir(F); live.tray=false; store.set('a2kalk.tray',false); live.on=true; live.m=''; live.st=''; store.set('a2kalk.live',true); const keep={}; for (const n in F) if (F[n].kind) keep[n]=F[n]; try { await idb('readwrite',h=>h.put({files:keep},'dir')); } catch {} dropCard(); liveStart(true); });
 // Weg 2: Aion2-Live.exe, kleines Programm, gibt die Dateien der Apps auf 127.0.0.1 an die Seite
-const TRAY = window.A2_TRAY||'http://127.0.0.1:47862', EXE='https://github.com/m0rphi2323/aion2-kalkulator/releases/latest/download/Aion2-Live.exe'; let trayC={m:'',f:{}};
+const TRAY = window.A2_TRAY||'http://127.0.0.1:47862', EXE='https://m0rphi2323.github.io/aion2-kalkulator/Aion2-Live.exe'; let trayC={m:'',f:{}};
 async function trayGet() { const ab=new AbortController(), t=setTimeout(()=>ab.abort(),60e3); try { const j=await (await fetch(TRAY+'/live?m='+trayC.m,{signal:ab.signal,cache:'no-store'})).json(); if (!j||j.v!==1) throw 0; if (j.f) trayC=j; return trayC.f; } finally { clearTimeout(t); } }
 const trayNo = async () => { for (const n of ['loopback-network','local-network-access']) try { if ((await navigator.permissions.query({name:n})).state==='denied') return 'no'; } catch {} return 'off'; }; // abgelehnt oder Programm aus?
 function trayGo() { live.on=live.tray=true; live.m=''; live.st=''; live.err=''; live.bad=0; trayC={m:'',f:{}}; store.set('a2kalk.tray',true); $('livepop').open=false; dropR={tray:true}; dropCard(); liveStart(true); }

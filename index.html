@@ -311,7 +311,7 @@ select.fic{background-repeat:no-repeat!important;background-size:24px;background
 <p><span class="de">Quellen</span><span class="en">Sources</span>: <a href="https://docs.google.com/spreadsheets/d/1IdRSs9i2LlLL1GkeZQOOIoxdfokJmIVItAwrCbUZ5ec/htmlview">Soulbind Stat Scaling</a>, <a href="https://aion2hub.com/database">AION2 Hub</a>, <a href="https://metabot.gg/de_DE/aion-2/stats">MetaBot</a>, <a href="https://zazenss.github.io/aion2bible/">Kanon's Aion 2 Bible</a>, <a href="https://note.com/aida8/n/ne7995f21540c">Aida</a> (CP), <a href="https://aion2data.com/titles">Aion2Data</a> <span class="de">(Titel, Flügel, Genus Insight, Bilder)</span><span class="en">(titles, wings, Genus Insight, images)</span>, <a href="https://gamewith.ai/aion2/en/items/110630036">GameWith</a>, <a href="https://wikily.gg/aion-2/pets">wikily</a> (Pets), <a href="https://aion2.plaync.com/">NC</a>. <span class="de">Charakterdaten und Spielbilder kommen direkt von NC, Bilder © NCSOFT.</span><span class="en">Character data and game images come straight from NC, images © NCSOFT.</span> <span class="de">Inoffizielles Fan-Projekt, nicht mit NC verbunden.</span><span class="en">Unofficial fan project, not affiliated with NC.</span></p></details>
 </div></footer>
 <div id="msg" role="status"></div>
-<script>window.A2_VER="3d3738e0";</script>
+<script>window.A2_VER="24afe2e9";</script>
 <script>
 // Spieldaten AION 2 Global (Client 2.0.16, Stand 16.12.2026, über aion2hub.com). Prozentwerte sind x100 gespeichert (1125 = 11,25 %).
 // Stat: [Deutsch, Englisch, 'p' = Prozent / 'n' = Punkte, Gruppe]
@@ -2840,7 +2840,7 @@ document.addEventListener('drop',async e=>{ if (!hasFiles(e)) return; e.preventD
   R.wait=false; live.err=''; if (!R.L.length) return dropCard();
   live.dir=dropDir(F); live.tray=false; store.set('a2kalk.tray',false); live.on=true; live.m=''; live.st=''; store.set('a2kalk.live',true); const keep={}; for (const n in F) if (F[n].kind) keep[n]=F[n]; try { await idb('readwrite',h=>h.put({files:keep},'dir')); } catch {} dropCard(); liveStart(true); });
 // Weg 2: Aion2-Live.exe, kleines Programm, gibt die Dateien der Apps auf 127.0.0.1 an die Seite
-const TRAY = window.A2_TRAY||'http://127.0.0.1:47862', EXE='https://github.com/m0rphi2323/aion2-kalkulator/releases/latest/download/Aion2-Live.exe'; let trayC={m:'',f:{}};
+const TRAY = window.A2_TRAY||'http://127.0.0.1:47862', EXE='https://m0rphi2323.github.io/aion2-kalkulator/Aion2-Live.exe'; let trayC={m:'',f:{}};
 async function trayGet() { const ab=new AbortController(), t=setTimeout(()=>ab.abort(),60e3); try { const j=await (await fetch(TRAY+'/live?m='+trayC.m,{signal:ab.signal,cache:'no-store'})).json(); if (!j||j.v!==1) throw 0; if (j.f) trayC=j; return trayC.f; } finally { clearTimeout(t); } }
 const trayNo = async () => { for (const n of ['loopback-network','local-network-access']) try { if ((await navigator.permissions.query({name:n})).state==='denied') return 'no'; } catch {} return 'off'; }; // abgelehnt oder Programm aus?
 function trayGo() { live.on=live.tray=true; live.m=''; live.st=''; live.err=''; live.bad=0; trayC={m:'',f:{}}; store.set('a2kalk.tray',true); $('livepop').open=false; dropR={tray:true}; dropCard(); liveStart(true); }
