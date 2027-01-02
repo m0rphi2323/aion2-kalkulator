@@ -37,12 +37,23 @@ function bestPan(S, goal='dmg') { // Plätze mit unbekannten Stücken bleiben, w
   return T.pan;
 }
 // Genus Insight: je Platz alle möglichen Werte mit Höchstwert, bester zuerst -> {Art: [[k, max, Plus], ...] je Platz}
-function genusSlot(S, goal, g, i, C=genusCtx(S,goal)) { const {cls,d,f,t0,b0}=C, P=GEN_P[g][i], t={...t0}, c=S.ge[g]&&S.ge[g][i]; if (c&&c[0][0]!=='~') t[c[0]]=(t[c[0]]||0)-c[1]; const b=f(t), pr=cls?genPrio(S,g,i):[], def=cls&&(i===6||S.target.mode==='pvp'&&i!==0&&i!==4&&i!==3); // im Klassen-Ziel bleiben Schutz-Plätze beim Schutz
-  return Object.entries(P).filter(([k])=>k[0]!=='~').map(([k,m])=>{ const n=pr.indexOf(k); return [k,m,(f({...t,[k]:(t[k]||0)+m})-b)*(def?.05:1)+(n<0?0:b0*(.003-.0005*n))]; }).sort((a,b)=>b[2]-a[2]); }
-function genusCtx(S, goal) { const d=genDmg(S,goal); cpS(S); const t0=totals(S); return {cls:goal==='cls',d,f:goal==='cp'?t=>cpScore(t):t=>d(t)+cpScore(t)*1e-6,t0,b0:d(t0)}; }
-function genusRank(S, goal='dmg') { const C=genusCtx(S,goal), R={}; for (const g in GEN) R[g]=GEN_P[g].map((P,i)=>genusSlot(S,goal,g,i,C)); return R; }
+// [Wert, Höchstwert, Plus, 'g'|'o'|'n'], beste Stufe zuerst
+function genusSlot(S, g, i, C=genusCtx(S)) { const {pvp,f,t0,b0,need}=C, P=GEN_P[g][i], t={...t0}, c=S.ge[g]&&S.ge[g][i]; if (c&&c[0][0]!=='~') t[c[0]]=(t[c[0]]||0)-c[1];
+  const b=f(t), L=genLim(S,t), v={}; for (const k in P) if (k[0]!=='~') v[k]=f({...t,[k]:(t[k]||0)+P[k]})-b;
+  const tier=genTiers(S.cls,pvp,i,P,k=>v[k]/Math.max(1e-9,b),{pos:S.target.pos,capC:!pvp&&L.crit>=need[0],capA:!pvp&&L.acc>=need[1]}), pr=genPrio(S.cls,pvp,i), def=i===1||i===6||i===7||pvp&&i!==0&&i!==4&&i!==3;
+  return Object.keys(v).map(k=>{ const n=pr.indexOf(k), q=tier(k); return [k,P[k],def?(q==='g'?b0*(.0016-.0002*Math.max(0,n)):q==='o'?b0*.0005:0)+v[k]*.02:v[k],q]; }).sort((a,b)=>'gon'.indexOf(a[3])-'gon'.indexOf(b[3])||b[2]-a[2]); }
+function genusCtx(S) { const d=genDmg(S); cpS(S); const t0=totals(S); return {pvp:S.target.mode==='pvp',need:genNeed(S),f:t=>d(t)+cpScore(t)*1e-6,t0,b0:d(t0)}; }
+function genusRank(S) { const C=genusCtx(S), R={}; for (const g in GEN) R[g]=GEN_P[g].map((P,i)=>genusSlot(S,g,i,C)); return R; }
 // Plätze mit Krit und Präzision nacheinander füllen: Ist die Grenze erreicht, bekommt der nächste Platz etwas anderes
-function bestGenus(S, goal) { const T=copyS(S), R=genusRank(S,goal); for (const g in R) { T.ge[g]=R[g].map((l,i)=>i===2||i===5||i===8?null:[l[0][0],l[0][1]]); } for (const i of [2,5,8]) for (const g in R) { const l=genusSlot(T,goal,g,i); T.ge[g][i]=[l[0][0],l[0][1]]; } return T.ge; }
+const genTierOf = (R,c) => { const x=c&&R.find(x=>x[0]===c[0]); return x?x[3]:'n'; }, genDone = (R,i,c) => { const x=c&&R.find(x=>x[0]===c[0]); return !!x&&x[3]==='g'&&(!!R.hold||(i===0||i===3||i===4?genNow(R,c)>=Math.max(...R.map(x=>x[2]))*GEN_OK-1e-12:c[1]>=x[1]*genEnough(i))); }, genNow = (R,c) => { const x=c&&R.find(x=>x[0]===c[0]); return x?x[2]*c[1]/x[1]:0; };
+// Zielwert je Platz vom jetzigen Board aus: Fertige Plätze bleiben, die anderen werden nacheinander gefüllt. So bekommen nur so viele Plätze Krit oder Präzision als Ziel, wie wirklich noch fehlen
+// P Ziel je Platz, RK die Bewertung an der Stelle im Plan
+function genPlan(S, R=genusRank(S)) { const T=copyS(S), P={}, RK={}, rest=[], L0=genLim(S,totals(S)), N0=genNeed(S), full=S.target.mode==='boss'?[L0.crit>=N0[0],L0.acc>=N0[1]]:[false,false]; for (const f in GEN) { T.ge[f]=Array.from({length:9},(_,i)=>(T.ge[f]||[])[i]||null); RK[f]=[...R[f]]; P[f]=R[f].map((l,i)=>{ const c=T.ge[f][i]; if (i%3===2&&!genDone(l,i,c)) rest.push([f,i,c?'nog'.indexOf(genTierOf(l,c)):-1,c?c[1]/(GEN_P[f][i][c[0]]||c[1]):0]); return l[0]; }); }
+  for (const [f,i] of rest.sort((a,b)=>a[2]-b[2]||a[3]-b[3])) { const l=RK[f][i]=genusSlot(T,f,i), c=T.ge[f][i], e=c&&l.find(x=>x[0]===c[0]); if (e&&e[3]==='n'&&genTierOf(R[f][i],c)!=='n') e[3]='o'; // jetzt bringt es noch was, nach dem Umbau nicht mehr
+    if (e&&e[3]==='g'&&(/Critical$/.test(c[0])&&full[0]||/^(PvE)?Accuracy$/.test(c[0])&&full[1])) l.hold=true; // Grenze ist erreicht und die Zeile hält sie: höher rollen bringt nichts
+    const same=genTierOf(l,c)==='g'; P[f][i]=same?l.find(x=>x[0]===c[0]):l[0]; if (!same) T.ge[f][i]=[l[0][0],Math.round(l[0][1]*GEN_OK)]; }
+  return {P,RK}; }
+function bestGenus(S) { const T=copyS(S), R=genusRank(S); for (const g in R) { T.ge[g]=R[g].map((l,i)=>i===2||i===5||i===8?null:[l[0][0],l[0][1]]); } for (const i of [2,5,8]) for (const g in R) { const l=genusSlot(T,g,i); T.ge[g][i]=[l[0][0],l[0][1]]; } return T.ge; }
 function bestWing(S, goal='dmg') { const t={...totals(S)}, f=valOf(S,goal), w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) t[k]-=v; let b=-1,bv=-1; WINGS.forEach((w,i)=>{ const x={...t}; for (const [k,v] of w.eq) x[k]=(x[k]||0)+v; const v=f(x); if (v>bv) { bv=v; b=i; } }); return b; }
 const titleFor = (S,t) => t.f.includes(S.race==='L'?'1':'2')||t.f.includes('3');
 // ---- Chancen beim Verstärken (Global, Stand Dezember 2026: wikily.gg, metabot.gg, aion2timers.com) ----
@@ -91,7 +102,7 @@ const AREA = { // was "am besten" für jeden Bereich heißt
   rune(S){ for (const [id,g,it] of gearOn(S)) if (!it.custom&&isRune(id)) g.enh=Math.max(g.enh,Math.min(it.enhMax,RUNE_GOAL)); },
   arc(S,goal){ S.arc=bestArcana(S,goal); }, pan(S,goal){ if (panKnown(S)) S.pan=bestPan(S,goal); },
   dae(S,goal){ daeBest(S,goal==='cp'?'cp':'dmg'); },
-  gen(S,goal){ const B=bestGenus(S,goal), RK=genusRank(S,goal); for (const f in B) { const a=S.ge[f]||[], R=RK[f]; S.ge[f]=B[f].map((b,i)=>{ const c=a[i], top=R[i][0][2], w=b&&[b[0],Math.round(b[1]*.75)], rk=c&&R[i].find(x=>x[0]===c[0]), now=rk?rk[2]*c[1]/rk[1]:0; return !w||c&&now>=top*.75?c||null:w; }); } },
+  gen(S){ const {P,RK}=genPlan(S); for (const f in P) { const a=S.ge[f]||[]; S.ge[f]=P[f].map((b,i)=>{ const c=a[i], l=RK[f][i]; return genDone(l,i,c)||genTierOf(l,c)==='g'&&genNow(l,c)>=b[2]*GEN_OK?c:[b[0],Math.round(b[1]*GEN_OK)]; }); } },
   pets(S){ PETS.forEach((p,i)=>{ if (p.g!=='s'&&(petHere(S,p)||S.pets[i])) S.pets[i]=3; }); },
   wing(S,goal){ S.we=bestWing(S,goal); WINGS.forEach((w,i)=>{ S.wi[i]??=0; }); },
   ti(S){ TITLES.forEach((t,i)=>{ if (titleFor(S,t)) S.ti[i]=1; }); }
@@ -130,7 +141,7 @@ function nextSteps(S, goal='dmg') {
     if (it.sock) { const m=bestStones(S,id,sk,goal); go(id,w,TR('Steine: ','Stones: ')+[...new Set(m.filter(Boolean).map(x=>nm(x[0])))].join(', '),X=>{X.gear[id].ms=m},TR('hochwertige Steine ab mittlerem Wert','superior stones from mid value')); } }
   { const arc=bestArcana(S,goal); go(null,TR('Arkana','Arcana'),TR('Beste Kombination auf +5: ','Best combination at +5: ')+Object.entries(arc.reduce((a,x)=>(a[x.set]=(a[x.set]||0)+1,a),{})).map(([k,n])=>n+'× '+TR(ARC_SETS[k][2],ARC_SETS[k][0])).join(', '),T=>{T.arc=arc});
     if (panKnown(S)) { const p=bestPan(S,goal); go(null,'Pantheon',TR('Beste Stücke einsetzen','Use the best pieces'),T=>{T.pan=p}); }
-    if (known(S,'gen')) { const R=genusRank(S,goal); for (const f in GEN) { let w=null; R[f].forEach((l,i)=>{ const c=S.ge[f]&&S.ge[f][i], h=c?(l.find(x=>x[0]===c[0])||[0,1,0]):[0,1,0], now=c?h[2]*c[1]/h[1]:0, d=l[0][2]*.75-now; if (d>0&&(!w||d>w.d)) w={d,i,l}; }); if (w) go(null,'Genus Insight',TR(`${GEN[f][0]}, Platz ${w.i+1}: ${kn(w.l[0][0])}`,`${GEN[f][1]}, slot ${w.i+1}: ${kn(w.l[0][0])}`),T=>{ T.ge[f]??=Array(9).fill(null); T.ge[f][w.i]=[w.l[0][0],Math.round(w.l[0][1]*.75)]; },TR('auch gut: ','also good: ')+w.l.slice(1,4).map(x=>kn(x[0])).join(', ')+TR('; mittlerer Roll','; average roll')); } }
+    if (known(S,'gen')) { const {P,RK:R}=genPlan(S); for (const f in GEN) { let w=null; P[f].forEach((b,i)=>{ const c=S.ge[f]&&S.ge[f][i], d=b[2]*GEN_OK-genNow(R[f][i],c); if (!genDone(R[f][i],i,c)&&d>0&&(!w||d>w.d)) w={d,i,b}; }); if (w) { const also=R[f][w.i].filter(x=>x[3]==='g'&&x[0]!==w.b[0]).slice(0,3); go(null,'Genus Insight',TR(`${GEN[f][0]}, Platz ${w.i+1}: ${kn(w.b[0])}`,`${GEN[f][1]}, slot ${w.i+1}: ${kn(w.b[0])}`),T=>{ T.ge[f]??=Array(9).fill(null); T.ge[f][w.i]=[w.b[0],Math.round(w.b[1]*GEN_OK)]; },(also.length?TR('auch gut: ','also good: ')+also.map(x=>kn(x[0])).join(', ')+'; ':'')+TR('guter Roll','good roll')); } } }
     if (S.who?S.who.q:Object.keys(S.wi).length) { const b=bestWing({...S},goal), own=WINGS.map((w,i)=>i).filter(i=>i in S.wi); let best=S.we,bv=-1; const f=valOf(S,goal); for (const i of own) { const v=f(totals({...S,we:i})); if (v>bv) { bv=v; best=i; } } if (best!==S.we&&best>=0) go(null,TR('Flügel','Wings'),TR('Anlegen: ','Equip: ')+TR(WINGS[best].de,WINGS[best].en),T=>{T.we=best},TR('hast du schon','you already own them')); if (b!==S.we&&!(b in S.wi)) go(null,TR('Flügel','Wings'),TR('Besorgen und anlegen: ','Get and equip: ')+TR(WINGS[b].de,WINGS[b].en),T=>{T.we=b;T.wi[b]=0}); }
     for (const b of DAE_BOARDS) { const w=bestWay(S,b); if (w) go(null,'Daevanion',TR(`${b}, ${w.c} Splitter bis ${w.t}`,`${b}, ${w.c} crystals to ${w.t}`),T=>setBoard(T,b,[...(T.dn[b]||[]),...w.p].sort((x,y)=>x-y))); }
     const P=known(S,'pets')&&petPlan(S)[0]; if (P) go(null,'Pets',TR(`${PETS[P.i].de} auf Stufe 3`,`${PETS[P.i].en} to level 3`),T=>{T.pets[P.i]=3},TR(`${P.souls} Seelen`,`${P.souls} souls`)); }
