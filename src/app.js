@@ -294,7 +294,7 @@ const genBar = (v,m) => `<i class="gq" title="${TR('Roll','Roll')} ${Math.round(
 function vGen() {
   const {P:PL,RK:R}=genPlan(S), t0=genTot(S), c0g=cpScore(t0), D=genDmg(S), d0=D(t0), [nC,nA]=genNeed(S), bossy=S.target.mode==='boss', pvp=S.target.mode==='pvp', B=genBoards(S), have=genHas(S.ge), L=genLim(S,t0);
   const eff=(t,k,v)=>{ const x={...t}; if (k&&k[0]!=='~') x[k]=(x[k]||0)+v; return x; }, out=(f,i)=>{ const c=S.ge[f]&&S.ge[f][i], t={...t0}; if (c&&c[0][0]!=='~') t[c[0]]=(t[c[0]]||0)-c[1]; return t; }, gG=(f,i,k,v)=>{ const t=eff(out(f,i),k,v); return [cpScore(t)-c0g,d0>0?D(t)/d0-1:0]; }, worth=(f,i,k,v)=>{ const a=out(f,i), b=eff(a,k,v), x=D(a); return [cpScore(b)-cpScore(a),x>0?D(b)/x-1:0]; };
-  const GT=[['gb','Dein Board','Your board'],['gr','Gut oder schlecht','Good or bad'],['gw','Alle Werte','All stats'],['go','Andere Spieler und Guides','Other players and guides'],['gk','Kosten und Chancen','Costs and odds']], gt=genTab||(have?'gb':'gr');
+  const GT=[['gb','Dein Board','Your board'],['gr','Gut oder schlecht','Good or bad'],['gw','Alle Werte','All stats'],['go','Andere Spieler und Guides','Other players and guides'],['gk','Kosten und Chancen','Costs and odds']], gt=genTab||'gb';
   const bare=genBare(S);
   // Boards
   const e0=genTot({...S,ge:{}}), ed=D(e0), ec=cpScore(e0), BV=B.b.map(g=>{ if (!genHas(g)) return null; const t=genTot({...S,ge:g}); return {c:cpScore(t)-ec,d:ed>0?D(t)/ed-1:0,n:Object.values(g).flat().filter(Boolean).length,t}; }), full=BV.filter(Boolean).length>1, bestB=full?BV.reduce((m,x,i)=>x&&(m<0||x.d>BV[m].d)?i:m,-1):-1;
