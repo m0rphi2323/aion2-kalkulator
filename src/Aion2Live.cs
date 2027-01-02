@@ -21,7 +21,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Aion2-Live")]
 [assembly: AssemblyProduct("Aion 2 Charakter-Kalkulator")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 static class Aion2Live {
   const int Port = 47862;
@@ -101,7 +101,7 @@ static class Aion2Live {
     }
     void Put(Label l, int x, int y, int w, int h, float size, FontStyle st) { l.SetBounds(x, y, w, h); l.Font = new Font("Segoe UI", size, st); l.BackColor = Color.Transparent; Controls.Add(l); }
     static void Set(Label l, string t, Color c) { if (l.Text != t) l.Text = t; if (l.ForeColor != c) l.ForeColor = c; }
-    public void Show(bool c) { string d = "1.3  ·  " + T("Anfragen: ", "Requests: ") + asked + (refused != "" ? T(", abgewiesen: ", ", refused: ") + refused : ""); if (dia.Text != d) dia.Text = d;
+    public void Show(bool c) { string d = "1.4  ·  " + T("Anfragen: ", "Requests: ") + asked + (refused != "" ? T(", abgewiesen: ", ", refused: ") + refused : ""); if (dia.Text != d) dia.Text = d;
       bool any = HasQuest || HasShugo;
       Set(lamp, "● " + (c ? T("Verbunden", "Connected") : T("Nicht verbunden", "Not connected")), c ? Ok : No);
       string h = c ? T("Dein Charakter aktualisiert sich jetzt von selbst, solange die Seite offen ist.", "Your character now updates by itself while the page is open.") : any ? T("Klick auf den Knopf. Der Kalkulator öffnet sich und verbindet sich von selbst.", "Click the button. The calculator opens and connects by itself.") : T("Starte zuerst Questlog oder Shugo.GG und geh einmal ins Spiel.", "First start Questlog or Shugo.GG and enter the game once."); if (hint.Text != h) hint.Text = h;
@@ -126,11 +126,11 @@ static class Aion2Live {
   static void Answer(TcpClient c) {
     c.ReceiveTimeout = c.SendTimeout = 5000; var s = c.GetStream(); var buf = new byte[8192]; int n = 0; string head = "";
     while (n < buf.Length && head.IndexOf("\r\n\r\n") < 0) { int r = s.Read(buf, n, buf.Length - n); if (r <= 0) return; n += r; head = Encoding.ASCII.GetString(buf, 0, n); }
-    var lines = head.Split(new[] { "\r\n" }, StringSplitOptions.None); var first = lines[0].Split(' '); string origin = "", host = "";
+    var lines = head.Split(new[] { "\r\n" }, StringSplitOptions.None); var first = lines[0].Split(new[] { ' ' }); string origin = "", host = "";
     string site = ""; foreach (var l in lines) { if (l.StartsWith("Origin:", StringComparison.OrdinalIgnoreCase)) origin = l.Substring(7).Trim(); if (l.StartsWith("Host:", StringComparison.OrdinalIgnoreCase)) host = l.Substring(5).Trim(); if (l.StartsWith("Sec-Fetch-Site:", StringComparison.OrdinalIgnoreCase)) site = l.Substring(15).Trim(); }
     Interlocked.Increment(ref asked); if (first.Length < 2) return;
     bool here = host == "127.0.0.1:" + Port || host == "localhost:" + Port, own = here && (origin == "" ? site == "same-origin" : origin == "http://" + host); // die Seite, die dieses Programm selbst anzeigt
-    string path = first[1].Split('?')[0];
+    string path = first[1].Split(new[] { '?' })[0];
     if (here && first[0] == "GET" && (path == "/" || path == "/index.html" || path == "/version.txt")) { string h = path == "/version.txt" ? Load("version.txt", false) : Load("index.html", true); Send(s, h == null ? "502 Bad Gateway" : "200 OK", "", h ?? NoPage(), path == "/version.txt" ? "text/plain" : "text/html"); return; }
     if (here && path == "/favicon.ico") { Send(s, "204 No Content", "", ""); return; }
     bool ok = own || here && Array.IndexOf(Origins, origin) >= 0; // nur die Kalkulator-Seite
