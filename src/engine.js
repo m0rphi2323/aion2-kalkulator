@@ -179,20 +179,24 @@ function finals(t) {
     acc:f(g('WeaponAccuracy')+g('Accuracy'),'AccuracyRatio'), eva:f(g('ArmorEvasion')+g('Evasion'),'EvasionRatio'), crit:f(g('Critical'),'CriticalRatio'), cres:f(g('CriticalResist'),'CriticalResistRatio'),
     hp:f(g('HPMax'),'MaxHPRatio',0,1), mp:f(g('MPMax'),'MaxMPRatio',0,1), block:f(g('Block'),'BlockRatio'), cs:g('CombatSpeed'), ms:g('MoveSpeed') };
 }
-// Schadensindex nach der Community-Formel (Kanon's Aion 2 Bible), ohne Skill-Koeffizient und Gegner-Verteidigung
-// Was Bosse abziehen: [deutsch, englisch, Schadensresistenz, Resistenz gegen Krit-Schaden, gegen Wucht, Kritischer Treffer für 50 %]. Messwerte aus Global, Dezember 2026 (aion2maps.com)
-const BOSSES = {nn:['Saison 2','Season 2',.74,.05,.05,1460],nh:['Saison 2, Schwer','Season 2, Hard',.96,.075,.07,1615],lu:['Ludra','Ludra',.78,.1,.1,1800],ol:['ältere Dungeons, Schwer','older dungeons, Hard',.62,.05,.05,1555]};
+// Schadensindex nach der auf Global gemessenen Formel (aion2maps.com, 24.12.2026), für eine durchschnittliche Fertigkeit
+// Was Bosse abziehen: [deutsch, englisch, Schadensresistenz, Resistenz gegen Krit-Schaden, gegen Wucht, Kritischer Treffer für 50 %, Verteidigung]. Messwerte aus Global, Dezember 2026 (aion2maps.com)
+const BOSSES = {nn:['Saison 2','Season 2',.74,.05,.05,1460,16700],nh:['Saison 2, Schwer','Season 2, Hard',.96,.075,.07,1615,19900],st:['Versunkener Lebenstempel, Stufe 3','Submerged Life Temple, Stage 3',.97,.07,.07,1640,21400],lu:['Ludra','Ludra',.78,.1,.1,1800,13000],ol:['ältere Dungeons, Schwer','older dungeons, Hard',.62,.05,.05,1555,9500]};
+const critSide = (t,T) => T.pos==='back'?t.BackAttackCritical||0:T.pos==='front'?t.FrontAttackCritical||0:0; // zählt nur bei Treffern von dieser Seite
 const critAt = (crit,T) => { const n=T.mode==='boss'&&foeOf(T)[5]; return n?Math.round(Math.max(0,Math.min(50,50-(n-crit)/10))):null; }; // 100 Punkte sind 10 %
-const foeOf = T => T.mode==='boss'?BOSSES[T.b]||BOSSES.nn:T.mode==='mob'?['','',.1,0,0]:['','',0,0,0];
+const foeOf = T => T.mode==='boss'?BOSSES[T.b]||BOSSES.nn:T.mode==='mob'?['','',.1,0,0,0,1800]:['','',0,0,0,0,0];
+// Übliche Fertigkeit auf Stufe 18 bis 20: dreifacher Anteil am Angriff, dazu ein fester Teil (umgerechnet 1.200 Angriff). Bedingte Werte und Verteidigung kommen erst nach dem Anteil dazu
+const SKILL_X = 3, SKILL_FLAT = 1200;
+const extraHits = m => { const a=Math.min(1,.2+m), b=Math.min(1,.5+m); return a*(1+b*(1+b*(1+b))); }; // erster Zusatztreffer 20 % + Wert, jeder weitere 50 % + Wert, höchstens vier
 function index(t, tgt, parts) { // parts: Liste, in die die einzelnen Faktoren für die Erklärung kommen
   const g=k=>t[k]||0, p=k=>g(k)/10000, pvp=tgt.mode==='pvp', boss=tgt.mode==='boss', cc=Math.min(.5,Math.max(0,tgt.crit/100));
-  const lo=g('WeaponMin'), hi=g('WeaponMax'), avg=(lo+hi)/2, pure = avg+(hi-avg)*Math.min(1,p('Perfect'))+g('WeaponFixingDamage');
-  let A = (pure*(1+p('AmplifyWeaponDamage'))*(1+.33*p('AdditionalHitRate'))+g('FixingDamage'))*(1+p('DamageRatio'));
+  const lo=g('WeaponMin'), hi=g('WeaponMax'), avg=(lo+hi)/2, wf=g('WeaponFixingDamage'), W=1+p('AmplifyWeaponDamage'), R=1+p('DamageRatio'), pf=Math.min(1,p('Perfect')), F=foeOf(tgt);
+  let A = ((avg+(hi-avg)*pf+wf)*W+g('FixingDamage'))*R + .1*pf*(hi+wf)*W + .1*extraHits(p('AdditionalHitRate'))*(avg+wf)*R; // Perfektion: Höchstwert der Waffe und 10 % obendrauf. Mehrfachtreffer: je Zusatztreffer 10 %
   A += pvp ? g('PvPAddDamage') : g('PvEAddDamage')+(boss?g('BossNpcAddDamage'):0);
-  A += cc*g('CriticalAddDamage') + (tgt.pos==='back'?g('BackAttackDamage'):tgt.pos==='front'?g('FrontAttackDamage'):0);
-  const F=foeOf(tgt), D = Math.max(.2,1+p('AmplifyAllDamage')+(pvp?p('PvPAmplifyDamage'):p('PvEAmplifyDamage')+(boss?p('BossNpcAmplifyDamage'):0))-F[2]); // ein Topf, der Boss zieht seine Resistenz davon ab
-  const C=1+cc*Math.max(0,(pvp?.25:.5)+p('AmplifyCriticalDamage')-F[3]), H=1+Math.max(0,p('HardHit')-F[4])*(pvp?.5:1), // gegen Spieler zählt Krit ab 1,25×, Wucht 1,5×
+  const D = Math.max(.2,1+p('AmplifyAllDamage')+(pvp?p('PvPAmplifyDamage'):p('PvEAmplifyDamage')+(boss?p('BossNpcAmplifyDamage'):0))-F[2]); // ein Topf, der Boss zieht seine Resistenz davon ab
+  const cd=Math.max(0,(pvp?.25:.5)+p('AmplifyCriticalDamage')-F[3]), C=1+cc*cd, H=1+Math.max(0,p('HardHit')-F[4])*(pvp?.5:1), // gegen Spieler zählt Krit ab 1,25×, Wucht 1,5×
     P=1+(tgt.pos==='back'?p('AmplifyBackAttack'):tgt.pos==='front'?p('AmplifyFrontAttack'):0), V=1+p('CombatSpeed');
+  A += SKILL_FLAT+(cc*g('CriticalAddDamage')*(1+cd)/C+(tgt.pos==='back'?g('BackAttackDamage'):tgt.pos==='front'?g('FrontAttackDamage'):0)-.1*Math.max(0,F[6]-g('DefensePierce')))/SKILL_X;
   if (parts) parts.push(A,D,C,H,P,V);
   return A*D*C*H*P*V;
 }
@@ -209,14 +213,15 @@ function skInit(S) { const w=S.who; if (!w||!w.sk||!w.sk.length) return S; const
   S.spk={}; for (const [n,lv] of w.sk) { const j=no(n); if (j>=0) S.spk[j]=Math.max(0,lv-(c[j]||0)-(card[j]||0)); } return S; }
 function skLevel(S, j, cnt) { return S.spk&&S.spk[j]!=null?S.spk[j]+((cnt||skCount(S))[j]||0):null; }
 const arcTakes = (S,i,j) => { const x=DB_SK[S.cls][j], A=ARC_SK[S.cls], pas=skPas(x); return i===1||i===5||(pas?i===0?A[0].includes(x[0]):i===3&&!A[0].includes(x[0]):i===2?A[1].includes(x[0]):i===4&&A[2].includes(x[0])); };
-const arcUsed = (S,i) => ((S.ask||{})[i]||[]).reduce((a,x)=>a+x[1],0), arcMax = (S,i) => S.arc[i]?4+S.arc[i].enh:0; // vier Fertigkeiten, dazu eine Stufe je Verstärkung
+const arcUsed = (S,i) => ((S.ask||{})[i]||[]).reduce((a,x)=>a+x[1],0), arcMax = (S,i) => S.arc[i]?+S.arc[i].grade+S.arc[i].enh:0; // gewöhnlich eine, selten zwei, episch drei, einzigartig vier Fertigkeiten, dazu eine Stufe je Verstärkung
 const skTarget = (S,j) => { const k=GUIDE[S.cls].sk[DB_SK[S.cls][j][0]]; return k?k[klPvp(S)]:0; };
 const skShare = (S,j) => { const k=KL_SK[S.cls][DB_SK[S.cls][j][0]]; return k?k[klPvp(S)]:0; };
 // Welche Spezialität kommt beim Erreichen von Stufe b dazu? Plätze gibt es ab 8, 12 und 20
 function skGain(S, j, b) { const k=GUIDE[S.cls].sk[DB_SK[S.cls][j][0]]; if (!k||![8,12,16,20].includes(b)) return []; const L=klPvp(S)&&k[3].length?k[3]:k[2], at=v=>L.filter(i=>k[5][i]&&k[5][i][0]<=v).slice(0,v>=20?3:v>=12?2:v>=8?1:0), old=at(b-1); return at(b).filter(i=>!old.includes(i)).map(i=>k[5][i]); }
 // Wert einer Fertigkeits-Linie von 0 bis 1. lv: Stufe mit dieser Linie. Aktive zählen bis zur Zielstufe voll, darüber kaum noch. Passive wirken auch über 20 weiter
 function klSkill(S, j, lv) { const x=DB_SK[S.cls][j], sh=skShare(S,j)/100; if (skPas(x)) return sh; const t=skTarget(S,j); if (lv==null||!t) return sh; if (lv>t) return sh*(t>=20?.35:.5); const far=(t-lv)*.006; return t>=20?(lv===t?Math.max(sh,.96):Math.max(sh,.83)-far):t>=16?(lv===t?.72:.62-far):.3; }
-const klStat = (S,id,k) => { const K=KL_LN[S.cls][klBase(id)]; return K&&K[k]||0; };
+// Global statt Korea (RiftWave, Top 100 EU, 2.1.2027): Die Krit-Grenze liegt bei 50 statt 80 %, darum tragen Präzision nur 7 bis 27 %, Perfektion kommt nach den besten passiven Fertigkeiten
+const KL_GL = {AGI:.3,Perfect:.74}, klStat = (S,id,k) => { const K=KL_LN[S.cls][klBase(id)]; return K&&K[k]?Math.round(K[k]*(KL_GL[k]||1)):0; };
 function klVal(S, id, it, P, l, cnt) { if (!l) return 0; if (l[0]!=='SKILL') return P[l[0]]?klStat(S,id,l[0])/100*Math.min(1,l[1]/P[l[0]][1]):0; return l[2]>=0?klSkill(S,l[2],skLevel(S,l[2],cnt)):.1; }
 // Alles, was auf diesem Teil gut wäre, das Beste zuerst: {l: Linie, v: Wert, sh: Anteil der Besten, lv: Stufe mit dieser Linie}
 function klRank(S, id) { const g=S.gear[id], it=findItem(id,g.item,S.cls), P=pool(id,it), T={...S,gear:{...S.gear,[id]:{...g,lines:[]}}}, cnt=skCount(T), base=klBase(id), R=Object.keys(P).map(k=>({l:[k,P[k][1]],v:klStat(S,id,k)/100,sh:klStat(S,id,k)})).filter(x=>x.v>0);
@@ -239,7 +244,8 @@ function bestLines(S, slotId, by) { // by: 'dmg' | 'cp' | 'cls'
   const g=S.gear[slotId], it=findItem(slotId,g.item,S.cls), P=pool(slotId,it), n=it.lines+(g.fuse&&it.fuse?1:0);
   const tmp={...S,gear:{...S.gear,[slotId]:{...g,on:true,lines:[]}}}, t0=totals(tmp), c0=cpScore(t0), C={};
   for (const k in P) C[k]=cpScore(totals(tmp,{add:[[k,P[k][1]]]}))-c0;
-  const keys = Object.keys(P).sort((a,b)=>C[b]-C[a]), out=[], val = by==='dmg' ? t=>index(t,S.target) : cpScore;
+  const up = Math.max(0,foeOf(S.target)[4]*1e4-(t0.HardHit||0)); // unter dem Wucht-Widerstand des Ziels wäre eine einzelne Linie 0 wert, zusammen mit den anderen Teilen zählt sie voll
+  const keys = Object.keys(P).sort((a,b)=>C[b]-C[a]), out=[], val = by==='dmg' ? t=>index(up?{...t,HardHit:(t.HardHit||0)+up}:t,S.target) : cpScore;
   while (out.length<n) { let best=null,bv=val(totals(tmp,{add:out}))*1.00001;
     for (const k of keys) if (!out.some(l=>l[0]===k)) { const v=val(totals(tmp,{add:[...out,[k,P[k][1]]]})); if (v>bv) { bv=v; best=k; } }
     if (!best) break; if (by==='dmg'&&best!=='AdditionalHitRate'&&P.AdditionalHitRate&&!out.some(l=>l[0]==='AdditionalHitRate')) { const v0=val(totals(tmp,{add:out})), vm=val(totals(tmp,{add:[...out,['AdditionalHitRate',P.AdditionalHitRate[1]]]})); if ((vm/v0-1)>=.85*(bv/v0-1)) best='AdditionalHitRate'; } // fast gleichauf: Mehrfachtreffer zuerst, bei Fertigkeiten mit eigenem Mehrfachtreffer-Bonus zählt er mehr

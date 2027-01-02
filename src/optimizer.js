@@ -14,8 +14,8 @@ function bestStones(S0, id, keys=stoneKeys(S0), goal='dmg') { // erreichbares Zi
   const b=val(null), T=keys.map(k=>[k,2,1]).map(m=>[m,val(m)]).filter(x=>x[1]>b).sort((a,b)=>b[1]-a[1])[0];
   for (let i=0;i<it.sock;i++) { const m=S0.gear[id].ms[i]||null; out.push(T&&(!m||val(m)<T[1]*(1-1e-9))?[...T[0]]:m); } return out; }
 // Arkana je Klasse: im PvE immer 4x Bestrafung und 2x Schutz. Der Spiegel entscheidet: Weisheit (Wucht) oder Illusion (Abklingzeit). Reihenfolge wie ARC_TYPES.
-// Empfehlung: wakayashi.gg (Arkana-Guide), gegengeprüft mit den Karten der besten 1 % Global (cfnboost.com, 27.12.2026). PvP: häufigste Karten der Korea-Rangliste (aion2-meta.com).
-const ARC_KIND = {w:[5,6,5,5,6,5],c:[5,6,5,6,5,5],p:[6,6,7,6,6,7]}, ARC_CD=['Assassin','Sorcerer'], ARC_BOTH=['Ranger','Cleric','Chanter'];
+// Empfehlung: wakayashi.gg (Arkana-Guide), gegengeprüft mit den Karten der besten 1 % Global (cfnboost.com, 27.12.2026). PvP: RiftWave (Global, Season-2-Guide, 30.12.2026).
+const ARC_KIND = {w:[5,6,5,5,6,5],c:[5,6,5,6,5,5],p:[7,6,6,6,6,7]}, ARC_CD=['Assassin','Sorcerer'], ARC_BOTH=['Ranger','Cleric','Chanter'];
 let arcPick={};
 const arcDef = S => S.target.mode==='pvp'?'p':ARC_CD.includes(S.cls)?'c':'w', arcKind = S => arcPick[S.cls+(S.target.mode==='pvp'?'p':'')]||arcDef(S);
 function bestArcana(S, goal='dmg', kind=arcKind(S)) {
