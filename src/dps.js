@@ -61,6 +61,7 @@ function dpsCtx(S, up) { const D=DPS_L[S.cls], lv=dpsLv(S,up), p={}, q={}; let f
   const base=S.slb&&S.rest&&Object.keys(S.rest).length?S.slb:null; // Werte aus dem Spiel enthalten dauerhafte Passive schon, da zählt nur die Änderung seitdem. Was nur zeitweise wirkt (Anteil unter 1), steht nicht im Wertefenster und zählt immer ganz
   for (const [j,E] of D.P) { const l=lv(j); for (const [k,a,s,u] of E) { const v=(l>0?a+s*(l-1):0)*u-(u===1&&base&&base[j]!=null?(base[j]>0?a+s*(base[j]-1):0):0); if (v) p[k]=(p[k]||0)+v; } }
   for (const b of bufOn(S,lv,up)) for (const [k,v] of b.E) q[k]=(q[k]||0)+v*b.u;
+  if (S.who&&S.who.g&&!Object.keys(S.rest||{}).length) for (const k in S.who.g) p[k]=(p[k]||0)+S.who.g[k]; // nur der Name geladen: übliche Werte für Pets, Pantheon und Schrank
   return {c:S.cls,f,m,p,q,cd:D.cd}; }
 // Aktive Buffs: [{n, l Stufe, d, c, u Anteil der Zeit ohne Abklingzeit-Verringerung, E [[Wert, Menge], ...]}]. up.off: diesen Buff weglassen
 function bufOn(S, lv, up) { const B=DPS_BUF[S.cls], out=[], grp=S.target&&S.target.grp!==0; for (const n in B) { const b=B[n], l=lv(dpsId(S.cls,n)); if (!(l>0)||b.solo&&grp||up&&up.off===n) continue; const c=b.c-(b.cl||[]).reduce((a,x)=>a+(l>=x[0]?x[1]:0),0), E=b.e.filter(x=>l>=(x[2]||1)&&!(x[4]&&grp)).map(x=>[x[0],x[1]+(x[3]||0)*(l-1)]);
@@ -96,7 +97,9 @@ function dpsSwaps(S, n=8) { const t0=totals(S), c0=(cpS(S),cpScore(t0)), x0=inde
 // Die ein bis zwei wichtigsten Passiven je Klasse, die zuerst bis Stufe 30 sollen (PvE). Aus dem Gewinn je Stufe in dpsPassives und dem Anteil bei den Top 100, abgeglichen mit Guides (aion2turkiye.com, aion2maps.com, metaroad.gg, daevaos.com, aoeah.com, Stand 2.1.2027). Magier: nur eine
 const TOP30 = {Gladiator:['Experienced Counterstrike','Murderous Burst'],Templar:['Fury','Insulting Roar'],Assassin:['Rear Smite','Assault Stance'],Ranger:['Focused Eye',"Hunter's Resolve"],Sorcerer:['Robe of Flame'],Elementalist:['Spirit Strike','Mental Focus'],Cleric:["Empyrean Lord's Grace","Earth's Grace"],Chanter:["Wind's Promise",'Attack Preparation'],Fighter:['Dominance','Rampage Boost']}, TOP_LV = 30;
 // Nur der Name geladen: Pets, Pantheon, Genus und Schrank fehlen, die echte Kampfkraft steht aber fest. Dann kommt die Höhe der DPS-Zahl aus dem JaMeter-Zusammenhang mit der Kampfkraft (Saison 2, normal), die Änderungen weiter aus dem Index
-const DPS_V = 1, DPS_REF = {mode:'boss',pos:'side',crit:50,b:'nn',grp:1}, dpsEst = (c,cp) => 1000*DPS_N[c]/1.09*(cp/240000)**3.2;
-const whoMark = S => { S.who.b=cpS(S); S.who.dx=Math.round(index(totals(S),DPS_REF)); S.who.dv=DPS_V; }; // Stand beim Laden
+const DPS_V = 2, DPS_REF = {mode:'boss',pos:'side',crit:50,b:'nn',grp:1}, dpsEst = (c,cp) => 1000*DPS_N[c]/1.09*(cp/240000)**3.2;
+const DPS_MISS = ['WeaponFixingDamage','FixingDamage','DamageRatio','AmplifyAllDamage','PvEAmplifyDamage','BossNpcAmplifyDamage','AmplifyWeaponDamage','AmplifyCriticalDamage','HardHit','Perfect','AdditionalHitRate','CombatSpeed','Critical','CriticalRatio','Accuracy','AccuracyRatio','PvEAddDamage','BossNpcAddDamage','DefensePierce'];
+// Stand beim Laden merken. Fehlen die Werte aus dem Spiel, füllt g auf, was bei dieser Kampfkraft üblich ist, sonst hielte die Seite Krit für viel zu wertvoll
+const whoMark = S => { const w=S.who; delete w.g; w.b=cpS(S); if (w.cp>3e4&&!Object.keys(S.rest||{}).length) { const t=totals(S), f=Math.min(1.15,Math.max(.3,w.cp/245e3)), g={}; for (const k of DPS_MISS) { const d=Math.round(GEN_REF[k]*f+(k==='Accuracy'?190*f:0)-(t[k]||0)-(t.$p&&t.$p[k]||0)); if (d>0) g[k]=d; } w.g=g; } w.dx=Math.round(index(totals(S),DPS_REF)); w.dv=DPS_V; };
 const dpsPart = S => !!(S.who&&S.who.cp>3e4&&S.who.dx>0&&!Object.keys(S.rest||{}).length);
-const dpsFix = S => dpsPart(S)?Math.min(3,Math.max(1,dpsEst(S.cls,S.who.cp)/(S.who.dx*dpsK(S.cls)))):1;
+const dpsFix = S => dpsPart(S)?Math.min(3,Math.max(.6,dpsEst(S.cls,S.who.cp)/(S.who.dx*dpsK(S.cls)))):1;
