@@ -325,7 +325,7 @@ function clean(o) {
   { const g=o.stg&&typeof o.stg==='object'&&!Array.isArray(o.stg)?Object.entries(o.stg):S.who&&S.who.sk?S.who.sk.filter(x=>x[2]===2).map(x=>[x[0],x[1]]):[]; if (g.length) S.stg=Object.fromEntries(g.slice(0,8).filter(skOk).map(([n,l])=>[n,Math.round(num(l,0,40))||1])); } // ausgerüstete Stigmas
   if (o.up&&typeof o.up==='object') { const u=Object.entries(o.up).filter(([j])=>sj(j)||own(GUIDE[S.cls].sg,j)).map(([j,v])=>[j,Math.round(num(v,-40,40))]).filter(x=>x[1]); if (u.length) S.up=Object.fromEntries(u); }
   if (Object.keys(S.rest).length) S.slb=o.slb&&typeof o.slb==='object'?Object.fromEntries(Object.entries(o.slb).filter(([j])=>sj(j)).map(([j,v])=>[j,Math.round(num(v,0,60))])):S.who&&S.who.sk&&S.who.sk.length?skBase(S.cls,S.who.sk):skBaseNow(S);
-  if (S.who) { S.who.gs=Math.round(num(w.gs,0,1e5)); S.who.bv=2; S.who.b=Number.isFinite(w.b)&&w.bv===2?w.b:cpS(S); }
+  if (S.who) { S.who.gs=Math.round(num(w.gs,0,1e5)); S.who.bv=2; const dx=w.dv===DPS_V&&num(w.dx,0,1e7); whoMark(S); if (Number.isFinite(w.b)&&w.bv===2) S.who.b=w.b; if (dx>0) S.who.dx=dx; }
   return S;
 }
 function switchClass(S, cls) { if (S.cls!==cls) { delete S.who; delete S.spk; delete S.ask; delete S.slb; delete S.stg; delete S.up; for (const k in S.gear) for (const l of S.gear[k].lines) if (l&&l[0]==='SKILL') l.length=2; } S.cls=cls; const g=S.gear.weapon; if (g && (g.item[0]==='~'||!findItem('weapon',g.item,cls))) delete S.gear.weapon;

@@ -95,3 +95,8 @@ function dpsSwaps(S, n=8) { const t0=totals(S), c0=(cpS(S),cpScore(t0)), x0=inde
   return out.sort((a,b)=>b.d-a.d).slice(0,n); }
 // Die ein bis zwei wichtigsten Passiven je Klasse, die zuerst bis Stufe 30 sollen (PvE). Aus dem Gewinn je Stufe in dpsPassives und dem Anteil bei den Top 100, abgeglichen mit Guides (aion2turkiye.com, aion2maps.com, metaroad.gg, daevaos.com, aoeah.com, Stand 2.1.2027). Magier: nur eine
 const TOP30 = {Gladiator:['Experienced Counterstrike','Murderous Burst'],Templar:['Fury','Insulting Roar'],Assassin:['Rear Smite','Assault Stance'],Ranger:['Focused Eye',"Hunter's Resolve"],Sorcerer:['Robe of Flame'],Elementalist:['Spirit Strike','Mental Focus'],Cleric:["Empyrean Lord's Grace","Earth's Grace"],Chanter:["Wind's Promise",'Attack Preparation'],Fighter:['Dominance','Rampage Boost']}, TOP_LV = 30;
+// Nur der Name geladen: Pets, Pantheon, Genus und Schrank fehlen, die echte Kampfkraft steht aber fest. Dann kommt die Höhe der DPS-Zahl aus dem JaMeter-Zusammenhang mit der Kampfkraft (Saison 2, normal), die Änderungen weiter aus dem Index
+const DPS_V = 1, DPS_REF = {mode:'boss',pos:'side',crit:50,b:'nn',grp:1}, dpsEst = (c,cp) => 1000*DPS_N[c]/1.09*(cp/240000)**3.2;
+const whoMark = S => { S.who.b=cpS(S); S.who.dx=Math.round(index(totals(S),DPS_REF)); S.who.dv=DPS_V; }; // Stand beim Laden
+const dpsPart = S => !!(S.who&&S.who.cp>3e4&&S.who.dx>0&&!Object.keys(S.rest||{}).length);
+const dpsFix = S => dpsPart(S)?Math.min(3,Math.max(1,dpsEst(S.cls,S.who.cp)/(S.who.dx*dpsK(S.cls)))):1;
