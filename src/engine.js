@@ -286,6 +286,8 @@ function exampleState() {
 }
 // Fremde Daten (Build-Code, Speicher) auf bekannte Werte zurückführen
 const skOk = x => Array.isArray(x)&&/^[A-Za-z][\w' :\-]{1,48}$/.test(x[0]);
+const genOk = x => Array.isArray(x)&&/^~?\w{2,40}$/.test(x[0])&&(x[0][0]==='~'||x[0]==='WeaponMax'||Object.prototype.hasOwnProperty.call(STAT,x[0]))?[String(x[0]),Math.round(Math.min(1e5,Math.max(0,Number.isFinite(+x[1])?+x[1]:0)))]:null;
+const genClean = x => { const g={}; for (const f in GEN) { const a=x&&x[f]; if (Array.isArray(a)&&a.some(Boolean)) g[f]=Array.from({length:9},(_,i)=>genOk(a[i])); } return g; };
 function clean(o) {
   if (!o || typeof o!=='object') return null;
   const S=emptyState(CLS.some(c=>c[0]===o.cls)?o.cls:'Elementalist'), num=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(+v)?+v:0)), own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
@@ -305,7 +307,7 @@ function clean(o) {
   for (const i in o.pets||{}) if (PETS[i]&&[1,2,3].includes(+o.pets[i])) S.pets[i]=+o.pets[i];
   for (const i in o.ti||{}) if (own(TITLES,i)&&o.ti[i]) S.ti[i]=1;
   for (const i in o.wi||{}) if (own(WINGS,i)) S.wi[i]=0; if (own(WINGS,o.we)) S.we=+o.we;
-  for (const f in GEN) { const a=o.ge&&o.ge[f]; if (Array.isArray(a)&&a.some(Boolean)) S.ge[f]=Array.from({length:9},(_,i)=>Array.isArray(a[i])&&/^~?\w{2,40}$/.test(a[i][0])&&(a[i][0][0]==='~'||a[i][0]==='WeaponMax'||own(STAT,a[i][0]))?[String(a[i][0]),Math.round(num(a[i][1],0,1e5))]:null); }
+  S.ge=genClean(o.ge); if (o.gb&&Array.isArray(o.gb.b)) { const a=[0,1,2].includes(o.gb.a)?o.gb.a:0; genPut(S,{a,b:[0,1,2].map(i=>i===a?S.ge:genClean(o.gb.b[i]))}); }
   for (const i in o.pu||{}) if (+i>=0&&+i<17&&!S.pan[i]) S.pu[i]=Math.round(num(o.pu[i],0,1e5));
   for (const f of ['rest']) for (const k in o[f]||{}) if (own(STAT,k)&&k!=='SKILL'||k==='WeaponMin'||k==='WeaponMax') { const v=num(o[f][k],-1e6,1e6); if (v) S[f][k]=v; }
   if (Array.isArray(o.extra)) S.extra=o.extra.slice(0,80).filter(e=>Array.isArray(e)&&own(STAT,e[1])&&e[1]!=='SKILL').map(e=>[String(e[0]).slice(0,40),e[1],num(e[2],-1e6,1e6)]);

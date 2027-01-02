@@ -37,11 +37,12 @@ function bestPan(S, goal='dmg') { // Plätze mit unbekannten Stücken bleiben, w
   return T.pan;
 }
 // Genus Insight: je Platz alle möglichen Werte mit Höchstwert, bester zuerst -> {Art: [[k, max, Plus], ...] je Platz}
-function genusRank(S, goal='dmg') {
-  const f=valOf(S,goal), t0=totals(S), R={}; for (const g in GEN) R[g]=GEN_P[g].map((P,i)=>{ const t={...t0}, c=S.ge[g]&&S.ge[g][i]; if (c&&c[0][0]!=='~') t[c[0]]=(t[c[0]]||0)-c[1]; const b=f(t);
-    return Object.entries(P).filter(([k])=>k[0]!=='~').map(([k,m])=>[k,m,f({...t,[k]:(t[k]||0)+m})-b]).sort((a,b)=>b[2]-a[2]); }); return R;
-}
-const bestGenus = (S,goal) => Object.fromEntries(Object.entries(genusRank(S,goal)).map(([g,L])=>[g,L.map(l=>[l[0][0],l[0][1]])]));
+function genusSlot(S, goal, g, i, C=genusCtx(S,goal)) { const {cls,d,f,t0,b0}=C, P=GEN_P[g][i], t={...t0}, c=S.ge[g]&&S.ge[g][i]; if (c&&c[0][0]!=='~') t[c[0]]=(t[c[0]]||0)-c[1]; const b=f(t), pr=cls?genPrio(S,g,i):[], def=cls&&(i===6||S.target.mode==='pvp'&&i!==0&&i!==4&&i!==3); // im Klassen-Ziel bleiben Schutz-Plätze beim Schutz
+  return Object.entries(P).filter(([k])=>k[0]!=='~').map(([k,m])=>{ const n=pr.indexOf(k); return [k,m,(f({...t,[k]:(t[k]||0)+m})-b)*(def?.05:1)+(n<0?0:b0*(.003-.0005*n))]; }).sort((a,b)=>b[2]-a[2]); }
+function genusCtx(S, goal) { const d=genDmg(S,goal); cpS(S); const t0=totals(S); return {cls:goal==='cls',d,f:goal==='cp'?t=>cpScore(t):t=>d(t)+cpScore(t)*1e-6,t0,b0:d(t0)}; }
+function genusRank(S, goal='dmg') { const C=genusCtx(S,goal), R={}; for (const g in GEN) R[g]=GEN_P[g].map((P,i)=>genusSlot(S,goal,g,i,C)); return R; }
+// Plätze mit Krit und Präzision nacheinander füllen: Ist die Grenze erreicht, bekommt der nächste Platz etwas anderes
+function bestGenus(S, goal) { const T=copyS(S), R=genusRank(S,goal); for (const g in R) { T.ge[g]=R[g].map((l,i)=>i===2||i===5||i===8?null:[l[0][0],l[0][1]]); } for (const i of [2,5,8]) for (const g in R) { const l=genusSlot(T,goal,g,i); T.ge[g][i]=[l[0][0],l[0][1]]; } return T.ge; }
 function bestWing(S, goal='dmg') { const t={...totals(S)}, f=valOf(S,goal), w=WINGS[S.we]; if (w) for (const [k,v] of w.eq) t[k]-=v; let b=-1,bv=-1; WINGS.forEach((w,i)=>{ const x={...t}; for (const [k,v] of w.eq) x[k]=(x[k]||0)+v; const v=f(x); if (v>bv) { bv=v; b=i; } }); return b; }
 const titleFor = (S,t) => t.f.includes(S.race==='L'?'1':'2')||t.f.includes('3');
 // ---- Chancen beim Verstärken (Global, Stand Dezember 2026: wikily.gg, metabot.gg, aion2timers.com) ----

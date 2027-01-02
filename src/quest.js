@@ -21,10 +21,11 @@ function parseQL(j) { // -> Liste der eigenen Charaktere, neuester zuerst
 }
 // Sammlung und echte Endwerte in einen Build übernehmen.
 // same: Questlog und Build zeigen denselben Stand. Sonst ist der Build (von NC) neuer: Questlog liefert nur Sammlung und genauere Nachkommastellen, Gear und Punkte bleiben.
-function applyQL(S, c, same=true, rest) {
+function applyQL(S, c, same=true, rest) { const ge=S.ge, gb=S.gb; applyQL0(S,c,same,rest); if (c.gv===2&&genHas(c.ge)) { S.ge=ge; S.gb=gb; genTake(S,c.ge,c.s,c.at||0); } return S; }
+function applyQL0(S, c, same, rest) {
   if (same&&S.who&&!(S.who.sk&&S.who.sk.length)&&c.sk&&c.sk.length) { S.who.sk=c.sk; S.who.ak=c.ak; S.who.sb=skCount(S,false); skInit(S); }
   const pts=[...MAIN,...DEITY], t0=totals(S), has=Object.keys(c.st).length>0;
-  if (!same&&!rest&&has) { const T=copyS(S); applyQL(T,c,true); rest=T.rest; } // Schrank, Monolith usw. aus dem alten Stand
+  if (!same&&!rest&&has) { const T=copyS(S); applyQL0(T,c,true); rest=T.rest; } // Schrank, Monolith usw. aus dem alten Stand
   S.pets={...c.pets}; S.ti=Object.fromEntries(c.ti.map(i=>[i,1])); S.wi={...c.wi}; if (same||S.we<0) S.we=c.we; S.ge=c.gv===2?copyS(c.ge):{}; S.rest={};
   if (c.pan&&c.pan.length) { S.pan.fill(null); S.pu={}; const R={L:[0],S:[1,2,3,4],F:[5,6,7,8,9,10,11,12,13,14,15,16]}, un=[]; for (const d of c.pan) { const n=DECO[d], p=n&&PAN.find(p=>p.t===n[0]&&p.n===n.slice(1)&&(p.r==='A'||p.r===S.race)), t=p?p.t:d>=5000?'L':d>=1000?'S':'F'; if (p&&R[t].length&&!S.pan.includes(p.id)) S.pan[R[t].shift()]=p.id; else un.push([t,d]); } for (const [t,d] of un) if (R[t].length) S.pu[R[t].shift()]=d; }
   const used=new Set();
