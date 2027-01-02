@@ -29,8 +29,10 @@ function bestArcana(S, goal='dmg', kind=arcKind(S)) {
 const panKnown = S => !S.who||(S.who.q?S.pan.some(Boolean)||Object.keys(S.pu).length>0:S.pan.every(Boolean)); // NC zeigt das Pantheon nicht, erst die Daten aus dem Spiel
 // Nur per Name geladen: NC zeigt Pets, Titel, Flügelsammlung und Genus Insight nicht. Unbekannt ist nicht dasselbe wie leer
 const known = (S,k) => k==='pan'?panKnown(S):!S.who||!!S.who.q||!/^(gen|pets|ti|wing)$/.test(k)||(k==='gen'?Object.keys(S.ge).length:k==='pets'?Object.keys(S.pets).length>20:k==='ti'?Object.keys(S.ti).length>20:Object.keys(S.wi).length>3)>0;
+let panMax = false; // true: auch extrem seltene Stücke vorschlagen
+const panHard = (S,p) => p.g==='H'||p.t==='F'&&((PAN_WO.F_L||[]).includes(p.n)&&S.race==='D'||(PAN_WO.F_D||[]).includes(p.n)&&S.race==='L');
 function bestPan(S, goal='dmg') { // Plätze mit unbekannten Stücken bleiben, wie sie sind
-  const T={...S,pan:S.pan.map(()=>null)}, A=PAN.filter(p=>p.r==='A'||p.r===S.race), sum=p=>Object.values(p.v).reduce((a,b)=>a+b,0), f=valOf(S,goal);
+  const T={...S,pan:S.pan.map(()=>null)}, A=PAN.filter(p=>(p.r==='A'||p.r===S.race)&&!PAN_NO.has(p.id)&&(panMax||S.pan.includes(p.id)||!panHard(S,p))), sum=p=>Object.values(p.v).reduce((a,b)=>a+b,0), f=valOf(S,goal);
   T.pan.forEach((_,i)=>{ if (S.pu[i]) return; const t=i?i<5?'S':'F':'L'; let b=null,bv=-1; for (const p of A) { if (p.t!==t||T.pan.includes(p.id)) continue; T.pan[i]=p.id; const v=f(totals(T))*(1+sum(p)*1e-9); T.pan[i]=null; if (v>bv) { bv=v; b=p.id; } } T.pan[i]=b; });
   return T.pan;
 }
@@ -87,7 +89,7 @@ const AREA = { // was "am besten" für jeden Bereich heißt
   enh(S){ for (const [id,g,it] of gearOn(S)) if (!it.custom&&!isRune(id)) { g.enh=it.enhMax; g.amp=it.ampMax; } },
   rune(S){ for (const [id,g,it] of gearOn(S)) if (!it.custom&&isRune(id)) g.enh=Math.max(g.enh,Math.min(it.enhMax,RUNE_GOAL)); },
   arc(S,goal){ S.arc=bestArcana(S,goal); }, pan(S,goal){ if (panKnown(S)) S.pan=bestPan(S,goal); },
-  dae(S){ for (const b of DAE_BOARDS) setBoard(S,b,allNodes(S,b)); },
+  dae(S,goal){ daeBest(S,goal==='cp'?'cp':'dmg'); },
   gen(S,goal){ const B=bestGenus(S,goal), RK=genusRank(S,goal); for (const f in B) { const a=S.ge[f]||[], R=RK[f]; S.ge[f]=B[f].map((b,i)=>{ const c=a[i], top=R[i][0][2], w=b&&[b[0],Math.round(b[1]*.75)], rk=c&&R[i].find(x=>x[0]===c[0]), now=rk?rk[2]*c[1]/rk[1]:0; return !w||c&&now>=top*.75?c||null:w; }); } },
   pets(S){ PETS.forEach((p,i)=>{ if (p.g!=='s'&&(petHere(S,p)||S.pets[i])) S.pets[i]=3; }); },
   wing(S,goal){ S.we=bestWing(S,goal); WINGS.forEach((w,i)=>{ S.wi[i]??=0; }); },
@@ -129,7 +131,7 @@ function nextSteps(S, goal='dmg') {
     if (panKnown(S)) { const p=bestPan(S,goal); go(null,'Pantheon',TR('Beste Stücke einsetzen','Use the best pieces'),T=>{T.pan=p}); }
     if (known(S,'gen')) { const R=genusRank(S,goal); for (const f in GEN) { let w=null; R[f].forEach((l,i)=>{ const c=S.ge[f]&&S.ge[f][i], h=c?(l.find(x=>x[0]===c[0])||[0,1,0]):[0,1,0], now=c?h[2]*c[1]/h[1]:0, d=l[0][2]*.75-now; if (d>0&&(!w||d>w.d)) w={d,i,l}; }); if (w) go(null,'Genus Insight',TR(`${GEN[f][0]}, Platz ${w.i+1}: ${kn(w.l[0][0])}`,`${GEN[f][1]}, slot ${w.i+1}: ${kn(w.l[0][0])}`),T=>{ T.ge[f]??=Array(9).fill(null); T.ge[f][w.i]=[w.l[0][0],Math.round(w.l[0][1]*.75)]; },TR('auch gut: ','also good: ')+w.l.slice(1,4).map(x=>kn(x[0])).join(', ')+TR('; mittlerer Roll','; average roll')); } }
     if (S.who?S.who.q:Object.keys(S.wi).length) { const b=bestWing({...S},goal), own=WINGS.map((w,i)=>i).filter(i=>i in S.wi); let best=S.we,bv=-1; const f=valOf(S,goal); for (const i of own) { const v=f(totals({...S,we:i})); if (v>bv) { bv=v; best=i; } } if (best!==S.we&&best>=0) go(null,TR('Flügel','Wings'),TR('Anlegen: ','Equip: ')+TR(WINGS[best].de,WINGS[best].en),T=>{T.we=best},TR('hast du schon','you already own them')); if (b!==S.we&&!(b in S.wi)) go(null,TR('Flügel','Wings'),TR('Besorgen und anlegen: ','Get and equip: ')+TR(WINGS[b].de,WINGS[b].en),T=>{T.we=b;T.wi[b]=0}); }
-    for (const b of DAE_BOARDS) { const w=bestWay(S,b); if (w) go(null,'Daevanion',TR(`${b}, ${w.p.length} Punkte bis ${w.t}`,`${b}, ${w.p.length} points to ${w.t}`),T=>setBoard(T,b,[...(T.dn[b]||[]),...w.p].sort((x,y)=>x-y))); }
+    for (const b of DAE_BOARDS) { const w=bestWay(S,b); if (w) go(null,'Daevanion',TR(`${b}, ${w.c} Splitter bis ${w.t}`,`${b}, ${w.c} crystals to ${w.t}`),T=>setBoard(T,b,[...(T.dn[b]||[]),...w.p].sort((x,y)=>x-y))); }
     const P=known(S,'pets')&&petPlan(S)[0]; if (P) go(null,'Pets',TR(`${PETS[P.i].de} auf Stufe 3`,`${PETS[P.i].en} to level 3`),T=>{T.pets[P.i]=3},TR(`${P.souls} Seelen`,`${P.souls} souls`)); }
   return out.sort((a,b)=>b.d-a.d);
 }
@@ -159,11 +161,35 @@ function rollWeights(id, it, used) {
   if (sh.SKILL) w.push(['SKILL',Math.max(5,100-w.reduce((a,x)=>a+x[1],0))]);
   return w.filter(x=>!used.includes(x[0]));
 }
-// Daevanion: der Weg mit dem meisten Schaden je Punkt
-function bestWay(S, b) { const N=nodesOf(S,b), open=new Set(S.dn[b]||[]), base=score(S,'dmg'), nm=k=>TR(STAT[k][0],STAT[k][1]); let best=null;
-  if (S.dae[b]&&!S.dn[b]) return null;
-  N.forEach((n,i)=>{ if (n.start||open.has(i)||!n.fx.length) return; const p=pathTo(N,open,i); if (!p.length||p.length>14) return; const add=p.flatMap(x=>N[x].fx), d=(index(totals(S,{add}),S.target)/base-1)/p.length; if (d>1e-7&&(!best||d>best.d)) best={d,p,t:n.fx.map(f=>nm(f[0])).join(', ')}; });
-  return best; }
+// Daevanion: was ein Knoten wert ist. foc: 'dmg' Schaden, 'def' Schaden und Schutz, 'cp' Kampfkraft
+const daeView = (S,b) => b==='Azphel'&&S.target.mode!=='pvp'?{...S,target:{...S.target,mode:'pvp'}}:S;
+function nodeWorth(S0, b, foc='dmg') { const S=daeView(S0,b), N=nodesOf(S,b), f=valOf(S,foc==='cp'?'cp':'dmg'), t0=totals(S), b0=f(t0), pvp=S.target.mode==='pvp', C={}, one=(k,v)=>C[k+v]??=Math.max(0,f({...t0,[k]:(t0[k]||0)+v})/b0-1);
+  const atk=one('FixingDamage',3), big=Math.max(one('AmplifyAllDamage',150),one('AmplifyWeaponDamage',150)), uncap=S.target.crit<50;
+  const fx=(k,v)=>{ let x=one(k,v); if (foc!=='cp'&&uncap&&/Critical$/.test(k)) x+=.0006*v; // unter der Grenze von 50 % ist ein Krit-Knoten je Splitter etwa so viel wert wie ein Eckknoten
+    if (foc==='def') { if (/Decrease(Damage|CriticalDamage|WeaponDamage)$/.test(k)) x+=/Weapon|Critical/.test(k)&&!pvp||/^PvP/.test(k)&&!pvp||/^(PvE|Boss)/.test(k)&&pvp?0:big*.9*v/150; else if (k==='HPMax'||k==='MaxHPRatio') x+=atk*(k==='HPMax'?.9*v/100:2.5*v/100); else if (/Defense$/.test(k)) x+=atk*.25; } return x; };
+  return N.map(n=>n.sk>=0?atk*n.p*1.6*(n.sk<DB_SK[S.cls].length?Math.max(.05,skShare(S,n.sk)):.05):n.fx.reduce((a,[k,v])=>a+fx(k,v)+(k==='CoolTimeDecrease'?big*.6:0),0)*(foc!=='cp'&&/[lu]/.test(n.g)?1.6:1)); } // Eckknoten zuerst
+// ein Schritt: der Weg mit dem meisten Nutzen je Splitter. rho lenkt den Weg über nützliche Knoten
+function daeStep(N, V, open, left, rho, only) { const D=new Map(), from={}, real={}, done=new Set(), Q=[]; const put=(i,d)=>{ let a=0, z=Q.length; while (a<z) { const m=a+z>>1; Q[m][0]>d?a=m+1:z=m; } Q.splice(a,0,[d,i]); };
+  for (const i of open) { D.set(i,0); real[i]=[0,0]; put(i,0); } let best=null;
+  while (Q.length) { const [d,u]=Q.pop(); if (done.has(u)) continue; done.add(u); const R=real[u]; if (R[0]&&R[0]<=left) { const q=R[1]/R[0]; if (!best||q>best.q*1.0000001) best={q,u,c:R[0],v:R[1]}; }
+    for (const j of N[u].nb) { if (open.has(j)||done.has(j)||only&&!only.has(j)) continue; const x=d+Math.max(.04,N[j].p-rho*V[j]); if (!(D.get(j)<=x)) { D.set(j,x); from[j]=u; real[j]=[R[0]+N[j].p,R[1]+V[j]]; put(j,x); } } }
+  if (!best) return null; const p=[]; for (let x=best.u;!open.has(x);x=from[x]) p.unshift(x); return {...best,p}; }
+function daeFill(N, V, start, budget, rho, only) { const open=new Set(start), out=[]; let left=budget; for (let s;left>0&&(s=daeStep(N,V,open,left,rho,only));) { left-=s.c; for (const i of s.p) { open.add(i); out.push(i); } } return out; }
+const daeMemo = new Map();
+// Reihenfolge zum Setzen: erst das Beste, was heute mit den holbaren Splittern geht, danach der Rest des Bretts
+function daeOrder(S, b, foc='dmg', own=S.dn[b]||[]) { const N=nodesOf(S,b), V=nodeWorth(S,b,foc), key=b+foc+own+'|'+V.map(v=>v.toPrecision(4)); if (daeMemo.has(key)) return daeMemo.get(key);
+  const s0=[...own,N.findIndex(n=>n.start)], top=Math.max(...N.map((n,i)=>n.p?V[i]/n.p:0))||1, room=DAE_CAP[b]?Math.max(0,DAE_CAP[b]-nodeSum(N,own)):0, sum=L=>L.reduce((a,i)=>a+V[i],0); let set=[], bv=-1, seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647, rhos=[0,.3,.6,.9,1.3,2].map(x=>x/top);
+  if (room) { for (const r of rhos) { const L=daeFill(N,V,s0,room,r), v=sum(L); if (v>bv) { bv=v; set=L; } }
+    for (let n=0;n<90&&set.length;n++) { const cut=new Set(set); for (let c=1+Math.floor(rnd()*3);c--;) cut.delete(set[Math.floor(rnd()*set.length)]); const ok=reach(N,new Set([...own,...cut])), keep=set.filter(i=>cut.has(i)&&ok.has(i)), L=[...keep,...daeFill(N,V,[...s0,...keep],room-nodeSum(N,keep),rhos[Math.floor(rnd()*rhos.length)])], v=sum(L); if (v>bv*1.0000001) { bv=v; set=L; } } }
+  const a=set.length?daeFill(N,V,s0,1e9,.9/top,new Set(set)):[], z=daeFill(N,V,[...s0,...a],1e9,.6/top), out=[...a,...z]; daeMemo.size>40&&daeMemo.clear(); daeMemo.set(key,out); return out; }
+function daeTake(N, order, room) { const out=[]; for (const i of order) { if (N[i].p>room) break; room-=N[i].p; out.push(i); } return out; }
+// Alle Bretter mit den Splittern, die es heute gibt, ohne Gesetztes zurückzunehmen
+function daeBest(S, foc) { const B=DAE_BOARDS.filter(b=>S.dn[b]||!S.dae[b]), open={}, V={}, N={}; for (const b of B) { N[b]=nodesOf(S,b); if (DAE_CAP[b]) { const left=daeLeft(S,b); if (left>0) setBoard(S,b,[...(S.dn[b]||[]),...daeTake(N[b],daeOrder(S,b,foc),left)].sort((x,y)=>x-y)); } else { V[b]=nodeWorth(S,b,foc); open[b]=new Set([...(S.dn[b]||[]),N[b].findIndex(n=>n.start)]); } }
+  const P=Object.keys(open); let left=P.length?daeLeft(S,P[0]):0; while (left>0) { let w=null; for (const b of P) { const s=daeStep(N[b],V[b],open[b],left,0); if (s&&(!w||s.q>w.q)) w={...s,b}; } if (!w) break; w.p.forEach(i=>open[w.b].add(i)); left-=w.c; }
+  for (const b of P) setBoard(S,b,[...open[b]].filter(i=>!N[b][i].start).sort((x,y)=>x-y)); }
+// Der beste nächste Schritt für „Nächste Schritte“: nur was es heute auch gibt
+function bestWay(S, b) { const N=nodesOf(S,b), nm=k=>TR(STAT[k][0],STAT[k][1]); if (S.dae[b]&&!S.dn[b]) return null; const left=daeLeft(S,b); if (left<1) return null; const V=nodeWorth(S,b), top=Math.max(...N.map((n,i)=>n.p?V[i]/n.p:0))||1, open=new Set([...(S.dn[b]||[]),N.findIndex(n=>n.start)]), s=daeStep(N,V,open,Math.min(left,24),.9/top); if (!s) return null;
+  const base=score(S,'dmg'), g=index(totals(S,{add:s.p.flatMap(x=>N[x].fx)}),S.target)/base-1; if (g<1e-6) return null; const e=N[s.p[s.p.length-1]]; return {d:g/s.c,g,c:s.c,p:s.p,t:e.sk>=0?TR(DB_SK[S.cls][e.sk][1],DB_SK[S.cls][e.sk][0]):e.fx.map(f=>nm(f[0])).join(', ')}; }
 // Pets nach Kampfkraft je Seele; nur was man in der eigenen Fraktion oder im Abgrund findet
 const petHere = (S,p) => p.r!=='-'&&(p.r.includes('X')||p.r.includes('B')||p.r.includes(S.race==='L'?'V':'A'));
 function petPlan(S) { return PETS.flatMap((p,i)=>{ const lv=S.pets[i]||0; if (lv===3||p.g==='s'||!petHere(S,p)) return []; const cp=petCP(p.g,3)-petCP(p.g,lv), souls=105-PET_SOULS[lv]; return [{i,cp,souls}]; }).sort((a,b)=>b.cp/b.souls-a.cp/a.souls); }

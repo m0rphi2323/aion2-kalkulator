@@ -101,8 +101,12 @@ const allNodes = (S,b) => nodesOf(S,b).flatMap((n,i)=>n.start?[]:[i]);
 function setBoard(S, b, ids) { const N=nodesOf(S,b), o={}; for (const i of ids) for (const [k,v] of N[i].fx) o[k]=(o[k]||0)+v;
   if (ids.length) { S.dn[b]=ids; S.dae[b]=o; } else { delete S.dn[b]; delete S.dae[b]; } }
 function reach(N, open) { const seen=new Set(N.flatMap((n,i)=>n.start?[i]:[])), q=[...seen]; while (q.length) for (const j of N[q.pop()].nb) if (open.has(j)&&!seen.has(j)) { seen.add(j); q.push(j); } return seen; }
-function pathTo(N, open, to) { const seen=reach(N,open), from={}, q=[...seen]; // kürzester Weg von den gesetzten Knoten zum Ziel
-  for (let h=0;h<q.length;h++) { if (q[h]===to) { const p=[]; for (let x=to;x!==undefined&&!seen.has(x);x=from[x]) p.push(x); return p; } for (const j of N[q[h]].nb) if (!seen.has(j)&&from[j]===undefined) { from[j]=q[h]; q.push(j); } } return []; }
+const nodeSum = (N,ids) => ids.reduce((a,i)=>a+N[i].p,0), daePts = (S,b) => nodeSum(nodesOf(S,b),S.dn[b]||[]), daeMax = (S,b) => nodeSum(nodesOf(S,b),allNodes(S,b));
+// So viele Splitter gibt es heute (Global, Saison 2): die ersten vier Bretter teilen sich einen Topf
+const DAE_CAP = {Ariel:180,Azphel:162,Marchutan:90}, DAE_POOL = 416, daeLeft = (S,b) => DAE_CAP[b]?DAE_CAP[b]-daePts(S,b):DAE_POOL-DAE_BOARDS.filter(x=>!DAE_CAP[x]).reduce((a,x)=>a+daePts(S,x),0);
+function pathTo(N, open, to, w=i=>N[i].p) { const seen=reach(N,open), D=new Map([...seen].map(i=>[i,0])), from={}, done=new Set(); // billigster Weg von den gesetzten Knoten zum Ziel
+  for (;;) { let u=-1, d=Infinity; for (const [i,x] of D) if (!done.has(i)&&x<d) { d=x; u=i; } if (u<0) return []; if (u===to) break; done.add(u); for (const j of N[u].nb) if (!seen.has(j)) { const x=d+w(j); if (!(D.get(j)<=x)) { D.set(j,x); from[j]=u; } } }
+  const p=[]; for (let x=to;x!==undefined&&!seen.has(x);x=from[x]) p.push(x); return p; }
 function toggleNode(S, b, i) { const N=nodesOf(S,b), open=new Set(S.dn[b]||[]); if (N[i].start) return; if (open.has(i)) { open.delete(i); const r=reach(N,open); for (const x of [...open]) if (!r.has(x)) open.delete(x); } else for (const x of pathTo(N,open,i)) open.add(x); setBoard(S,b,[...open].sort((a,b)=>a-b)); }
 
 // ---- Pets: S.pets[Nummer] = Stufe 1-3. Jedes Pet einer Art gibt dasselbe ----
@@ -176,14 +180,19 @@ function finals(t) {
     hp:f(g('HPMax'),'MaxHPRatio',0,1), mp:f(g('MPMax'),'MaxMPRatio',0,1), block:f(g('Block'),'BlockRatio'), cs:g('CombatSpeed'), ms:g('MoveSpeed') };
 }
 // Schadensindex nach der Community-Formel (Kanon's Aion 2 Bible), ohne Skill-Koeffizient und Gegner-Verteidigung
+// Was Bosse abziehen: [deutsch, englisch, Schadensresistenz, Resistenz gegen Krit-Schaden, gegen Wucht, Kritischer Treffer für 50 %]. Messwerte aus Global, Dezember 2026 (aion2maps.com)
+const BOSSES = {nn:['Saison 2','Season 2',.74,.05,.05,1460],nh:['Saison 2, Schwer','Season 2, Hard',.96,.075,.07,1615],lu:['Ludra','Ludra',.78,.1,.1,1800],ol:['ältere Dungeons, Schwer','older dungeons, Hard',.62,.05,.05,1555]};
+const critAt = (crit,T) => { const n=T.mode==='boss'&&foeOf(T)[5]; return n?Math.round(Math.max(0,Math.min(50,50-(n-crit)/10))):null; }; // 100 Punkte sind 10 %
+const foeOf = T => T.mode==='boss'?BOSSES[T.b]||BOSSES.nn:T.mode==='mob'?['','',.1,0,0]:['','',0,0,0];
 function index(t, tgt, parts) { // parts: Liste, in die die einzelnen Faktoren für die Erklärung kommen
   const g=k=>t[k]||0, p=k=>g(k)/10000, pvp=tgt.mode==='pvp', boss=tgt.mode==='boss', cc=Math.min(.5,Math.max(0,tgt.crit/100));
   const lo=g('WeaponMin'), hi=g('WeaponMax'), avg=(lo+hi)/2, pure = avg+(hi-avg)*Math.min(1,p('Perfect'))+g('WeaponFixingDamage');
   let A = (pure*(1+p('AmplifyWeaponDamage'))*(1+.33*p('AdditionalHitRate'))+g('FixingDamage'))*(1+p('DamageRatio'));
   A += pvp ? g('PvPAddDamage') : g('PvEAddDamage')+(boss?g('BossNpcAddDamage'):0);
   A += cc*g('CriticalAddDamage') + (tgt.pos==='back'?g('BackAttackDamage'):tgt.pos==='front'?g('FrontAttackDamage'):0);
-  const D = 1+p('AmplifyAllDamage')+(pvp?p('PvPAmplifyDamage'):p('PvEAmplifyDamage')+(boss?p('BossNpcAmplifyDamage'):0));
-  const C=1+cc*(.5+p('AmplifyCriticalDamage')), H=1+p('HardHit'), P=1+(tgt.pos==='back'?p('AmplifyBackAttack'):tgt.pos==='front'?p('AmplifyFrontAttack'):0), V=1+p('CombatSpeed');
+  const F=foeOf(tgt), D = Math.max(.2,1+p('AmplifyAllDamage')+(pvp?p('PvPAmplifyDamage'):p('PvEAmplifyDamage')+(boss?p('BossNpcAmplifyDamage'):0))-F[2]); // ein Topf, der Boss zieht seine Resistenz davon ab
+  const C=1+cc*Math.max(0,(pvp?.25:.5)+p('AmplifyCriticalDamage')-F[3]), H=1+Math.max(0,p('HardHit')-F[4])*(pvp?.5:1), // gegen Spieler zählt Krit ab 1,25×, Wucht 1,5×
+    P=1+(tgt.pos==='back'?p('AmplifyBackAttack'):tgt.pos==='front'?p('AmplifyFrontAttack'):0), V=1+p('CombatSpeed');
   if (parts) parts.push(A,D,C,H,P,V);
   return A*D*C*H*P*V;
 }
@@ -275,7 +284,7 @@ function clean(o) {
   if (!o || typeof o!=='object') return null;
   const S=emptyState(CLS.some(c=>c[0]===o.cls)?o.cls:'Elementalist'), num=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(+v)?+v:0)), own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
   S.race = o.race==='L'?'L':'D'; S.arcCond=!!o.arcCond; S.shard=Math.round(num(o.shard,0,2));
-  const T=o.target||{}; S.target={mode:['boss','mob','pvp'].includes(T.mode)?T.mode:'boss',pos:['side','back','front'].includes(T.pos)?T.pos:'side',crit:num(T.crit??50,0,50)};
+  const T=o.target||{}; S.target={mode:['boss','mob','pvp'].includes(T.mode)?T.mode:'boss',pos:['side','back','front'].includes(T.pos)?T.pos:'side',crit:num(T.crit??50,0,50),b:BOSSES[T.b]?T.b:'nn'};
   for (const s of SLOTS) { const g=o.gear&&o.gear[s.id]; if (!g) continue; const it=findItem(s.id,String(g.item).slice(0,900),S.cls); if (!it) continue; const P=pool(s.id,it);
     S.gear[s.id]={on:!!g.on,item:it.id,enh:Math.round(num(g.enh,0,it.enhMax)),amp:Math.round(num(g.amp,0,it.ampMax)),fuse:!!g.fuse&&it.fuse,
       lines:(Array.isArray(g.lines)?g.lines:[]).slice(0,7).map(l=>!Array.isArray(l)?null:l[0]==='SKILL'?(Number.isInteger(l[2])&&l[2]>=0&&l[2]<DB_SK[S.cls].length?['SKILL',1,l[2]]:['SKILL',1]):own(P,l[0])?[l[0],Math.round(num(l[1],P[l[0]][0],P[l[0]][1]))]:null),
